@@ -1,0 +1,16 @@
+{
+  "version": "g09-smoke-state/v2",
+  "clock_us": {
+    "first_start": 0,
+    "second_start": 10000000,
+    "snapshot": 20000000,
+    "spare_capacity_input_now": 40000000,
+    "later_start": 50000000,
+    "first_expiry_start": 130000000
+  },
+  "provenance": [
+    "G09-T rework 2: complete logical-clock, immutable-replacement, validation, and recovery contract",
+    "specs/05-weapons-and-bonuses.md:SMOKE-01..06",
+    "specs/10-acceptance-scenarios.md:ITM-08,MAP-07"
+  ]
+}

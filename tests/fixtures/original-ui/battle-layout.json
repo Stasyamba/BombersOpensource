@@ -1,0 +1,47 @@
+{
+  "source_revision": "e4ac8519f332fec311d887f693e719fd3d595c03",
+  "sources": [
+    {
+      "path": "src/components/pages/game/GamePage.mxml",
+      "sha256": "2976184ad0e9be300cd6484d57f52146f5c6c5e68e6e40b0c1736593c8b0a04e"
+    },
+    {
+      "path": "src/components/pages/game/leftpanel/LeftPanelView.mxml",
+      "sha256": "69f9e2f3af4389a4fb7c14404baa60d2fafd37db6b6ff912896d1677c97d8ac8"
+    },
+    {
+      "path": "src/engine/ui/GameFieldView.as",
+      "sha256": "7630b1bfe897d75a6716de19c8ffc6e7493b510fb2ff853449fa26869a662a87"
+    },
+    {
+      "path": "src/engine/maps/MapView.as",
+      "sha256": "c525fc22692a14ff49ed683c7f8250d6f8ca5249f103f34a9be61cf472894a6f"
+    }
+  ],
+  "rectangles": {
+    "arena": [
+      106,
+      43,
+      680,
+      440
+    ],
+    "left": [
+      0,
+      41,
+      106,
+      444
+    ],
+    "right": [
+      787,
+      41,
+      21,
+      444
+    ],
+    "bottom": [
+      0,
+      485,
+      808,
+      41
+    ]
+  }
+}

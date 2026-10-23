@@ -1,0 +1,43 @@
+{
+  "id": "content-01",
+  "location": {"code": "fields", "name": "Поля"},
+  "characters": [
+    {"code": "joe", "name": "Джо", "max_health": 15, "base_bomb_capacity": 1, "base_bomb_range_cells": 1, "speed_milli_cells_per_second": 2500, "price_gold": 0, "required_level": 1, "starter_owned": true},
+    {"code": "r2-d3", "name": "R2-D3", "max_health": 15, "base_bomb_capacity": 1, "base_bomb_range_cells": 1, "speed_milli_cells_per_second": 2500, "price_gold": 0, "required_level": 1, "starter_owned": true},
+    {"code": "zombie", "name": "Зомби", "max_health": 20, "base_bomb_capacity": 1, "base_bomb_range_cells": 1, "speed_milli_cells_per_second": 2500, "price_gold": 300, "required_level": 3, "starter_owned": false}
+  ],
+  "items": [
+    {"code": "dynamite", "name": "Динамит", "price_gold": 100, "price_increase_gold": 50, "max_uses_per_match": 5, "required_level": 1},
+    {"code": "mine", "name": "Мина", "price_gold": 120, "price_increase_gold": 60, "max_uses_per_match": 5, "required_level": 1},
+    {"code": "smoke", "name": "Дым", "price_gold": 100, "price_increase_gold": 50, "max_uses_per_match": 3, "required_level": 1, "effect_duration_seconds": 130, "growth_seconds": 10, "existence_seconds": 110, "dissipation_seconds": 10},
+    {"code": "chameleon", "name": "Хамелеон", "price_gold": 200, "price_increase_gold": 100, "max_uses_per_match": 3, "required_level": 1, "effect_duration_seconds": 15},
+    {"code": "small-medkit", "name": "Малая аптечка", "price_gold": 80, "price_increase_gold": 40, "max_uses_per_match": 5, "required_level": 1},
+    {"code": "medium-medkit", "name": "Средняя аптечка", "price_gold": 150, "price_increase_gold": 75, "max_uses_per_match": 3, "required_level": 1}
+  ],
+  "offers": [
+    {"code": "small-gold", "premium_price": 1, "granted_currency": "gold", "granted_amount": 100},
+    {"code": "large-gold", "premium_price": 5, "granted_currency": "gold", "granted_amount": 600},
+    {"code": "crystals", "premium_price": 1, "granted_currency": "crystal", "granted_amount": 10},
+    {"code": "small-energy", "premium_price": 1, "granted_currency": "energy", "granted_amount": 10},
+    {"code": "large-energy", "premium_price": 3, "granted_currency": "energy", "granted_amount": 40}
+  ],
+  "starter_profile": {"experience": 0, "level": 1, "gold": 0, "crystals": 0, "adamant": 0, "antimatter": 0, "premium": 100, "energy": 40, "owned_character_codes": ["joe", "r2-d3"], "selected_character": "joe", "additional_uses": 0},
+  "levels": [
+    {"number": 1, "required_xp": 0, "reward_gold": 0, "minimum_energy": 0},
+    {"number": 2, "required_xp": 50, "reward_gold": 25, "minimum_energy": 40},
+    {"number": 3, "required_xp": 150, "reward_gold": 25, "minimum_energy": 40},
+    {"number": 4, "required_xp": 300, "reward_gold": 25, "minimum_energy": 40},
+    {"number": 5, "required_xp": 500, "reward_gold": 25, "minimum_energy": 40},
+    {"number": 6, "required_xp": 800, "reward_gold": 25, "minimum_energy": 40},
+    {"number": 7, "required_xp": 1200, "reward_gold": 25, "minimum_energy": 40},
+    {"number": 8, "required_xp": 1700, "reward_gold": 25, "minimum_energy": 40},
+    {"number": 9, "required_xp": 2300, "reward_gold": 25, "minimum_energy": 40},
+    {"number": 10, "required_xp": 3000, "reward_gold": 25, "minimum_energy": 40}
+  ],
+  "match_rewards": {"winner": 20, "second": 10, "third": 5, "fourth": 0, "technical_defeat": 0, "simultaneous_final_defeat": 0},
+  "maps": [
+    {"code": "fields-1", "location_code": "fields", "width": 17, "height": 11, "rows": ["..+.#++.#.++#.+..", ".+#+.##+.+##.+#+.", "+#+#++#.#.#++#+#+", "+#.##+.+++.+##+#+", ".#+##.#####.##+#.", "+....+.+.+.+....+", ".#+##.#####.##+#.", "+#.##+.+++.+##+#+", "+#+#++#.#.#++#+#+", ".+#+.##+.+##.+#+.", "..+.#++.#.++#.+.."], "spawns": [{"column": 0, "row": 0}, {"column": 0, "row": 10}, {"column": 16, "row": 0}, {"column": 16, "row": 10}], "hidden_bonus_quotas": {"capacity": 8, "power": 8, "speed": 8, "heal": 4, "gold": 5}},
+    {"code": "fields-2", "location_code": "fields", "width": 17, "height": 11, "rows": ["..+.++.#..#.#.++.", ".#####.#.+#.####.", ".#.....#++#..+.+.", "+####.+.++.+.###.", ".+++++#.#.#.#++..", "..++++++++++++++.", "#.###.#.#.#..##+#", "#+##.+.+..+.+.#.#", "..#..###++#.###.#", ".###.+.#+.#.+#.+.", ".+.+++.#..#++.+.+"], "spawns": [{"column": 0, "row": 5}, {"column": 9, "row": 10}, {"column": 8, "row": 0}, {"column": 16, "row": 4}], "hidden_bonus_quotas": {"capacity": 8, "power": 8, "speed": 8, "heal": 4, "gold": 5}}
+  ],
+  "provenance": {"source_repository": "Bombers-Client-New", "source_commit": "e4ac8519f332fec311d887f693e719fd3d595c03", "maps": [{"code": "fields-1", "source": "src/engine/data/location1/maps/map1.xml", "sha256": "0b0646b564235e50e26412e2ad9f7e24bd81708c55401ae2139e719b86a77a19"}, {"code": "fields-2", "source": "src/engine/data/location1/maps/map2.xml", "sha256": "398704a199bd65a75cc3cad7cad0dfce011ae78820846c67064e1eeb9a50e10d"}]}
+}

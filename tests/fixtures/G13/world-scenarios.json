@@ -1,0 +1,50 @@
+{
+  "version": "g13-world-compose/v3",
+  "time_unit": "match-relative integer microseconds",
+  "ordinary_blast": {
+    "source_id": "ordinary-1",
+    "source_kind": "ordinary_bomb",
+    "placed_at_us": 0,
+    "ready_at_us": 2000000,
+    "pulse_at_us": 2400000,
+    "at_us": 2400000,
+    "range_cells": 1,
+    "damage": 5,
+    "fire_expires_at_us": 3400000,
+    "crate_cell": {"col": 0, "row": 1},
+    "crate_still_blocked_at_us": 3000000,
+    "crate_opens_at_us": 3400000,
+    "centre_entered_at_us": 3600000,
+    "hero": {"id": "anna", "health_before": 15, "health_after": 10, "immunity_until_us": 5400000}
+  },
+  "mine_contact": {
+    "mine_id": "mine-1",
+    "owner": "anna",
+    "placed_at_us": 0,
+    "move_started_at_us": 2000001,
+    "contact_at_us": 2200001,
+    "cell": {"col": 1, "row": 0},
+    "centre_x": 20000,
+    "contenders": [{"id": "anna"}, {"id": "boris"}],
+    "tie_draw": 1,
+    "winner": "boris",
+    "damage": 15,
+    "healing_same_moment": 5,
+    "winner_health_after": 0,
+    "winner_alive_after": false,
+    "immunity_until_us": 0
+  },
+  "gold_pickup": {
+    "bonus_id": "gold-1",
+    "event_id": "match-1/round-1/pickup/gold-1/2200001",
+    "cell": {"col": 1, "row": 0},
+    "recipient": "anna",
+    "amount": 7,
+    "replay_emits_intent": false,
+    "conflicting_replay_rejected": true
+  },
+  "reset": {
+    "transient": ["bombs", "mines", "smoke", "pickup_receipts", "equipment_actions", "damage_cursor", "round_result"],
+    "expected_round_status": "in_progress"
+  }
+}

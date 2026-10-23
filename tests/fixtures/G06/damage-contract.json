@@ -1,0 +1,43 @@
+{
+  "version": "g06-damage/v1",
+  "units": { "logical_time": "microseconds", "health": "whole_game_units" },
+  "source": {
+    "documents": [
+      "specs/04-bombs-and-damage.md HP-01..05, IMM-01..04, IMM-06..07",
+      "specs/05-weapons-and-bonuses.md HEAL-01..04",
+      "specs/11-smooth-movement-and-corners.md ROUTE-01..05",
+      "specs/10-acceptance-scenarios.md DMG-01..07, DMG-09..10",
+      "specs/tech/implementation.md 5.2",
+      "specs/decisions.md D-23, Q-04"
+    ],
+    "dependency": "G01 source 6aa3c6cb4171a0b953b906775dcd1254f18ec76c"
+  },
+  "constants": { "ordinary_damage_immunity_us": 3000000, "quarter_cell_world_units": 10000 },
+  "validation_boundary": {
+    "first_nonempty_batch_at_us": 0,
+    "negative_time": "invalid_batch",
+    "unknown_target": "invalid_batch",
+    "repeated_or_earlier_after_accepted_moment": "out_of_order",
+    "input_mutation": "forbidden"
+  },
+  "scenarios": [
+    { "id": "DMG-01", "resolver_test": "TestApplyMoment_DMG01ThreeSeparateHits", "resolver_evidence": "three ordered ordinary-damage batches" },
+    { "id": "DMG-02", "resolver_test": "TestApplyMoment_DMG02ImmunityBoundaries", "resolver_evidence": "before/equal/after exact logical microsecond boundary" },
+    { "id": "DMG-03", "resolver_test": "TestApplyMoment_DMG03ConsumesOwnBombContact", "resolver_evidence": "a supplied ordinary contact damages its living target regardless of ownership metadata", "producer_integration_obligation": "G05/G13 must produce the contact when a hero occupies own-bomb fire; setup/contact provenance is not run by this resolver." },
+    { "id": "DMG-04", "resolver_test": "TestApplyMoment_DMG04QuarterCellContactFromAcceptedG01", "resolver_evidence": "G01 FireBand 0.24/0.25 boundary and supplied resolver contact" },
+    { "id": "DMG-05", "resolver_test": "TestApplyMoment_G06K01SimultaneousDamageUsesMaximum/DMG-05", "resolver_evidence": "5 and 15 same-moment maximum" },
+    { "id": "DMG-06", "resolver_test": "TestApplyMoment_G06K01SimultaneousDamageUsesMaximum/DMG-06", "resolver_evidence": "two same-moment 5 values do not sum" },
+    { "id": "DMG-07", "resolver_test": "TestApplyMoment_G06K03HealingCaps/DMG-07", "resolver_evidence": "healing is capped at maximum" },
+    { "id": "DMG-09", "resolver_test": "TestApplyMoment_DMG09HealingKeepsOriginalExpiry", "resolver_evidence": "damage then healing then original expiry" },
+    { "id": "DMG-10", "resolver_test": "TestApplyMoment_DMG10DamagePrecedesHealingInBothPermutations", "resolver_evidence": "both simultaneous permutations and earlier-heal/later-damage branch" }
+  ],
+  "cases": [
+    { "id": "DMG-05", "at_us": 1000000, "health": 20, "max_health": 20, "contacts": [5, 15], "want_health": 5, "want_alive": true, "want_immunity_until_us": 4000000 },
+    { "id": "DMG-06", "at_us": 1000000, "health": 15, "max_health": 15, "contacts": [5, 5], "want_health": 10, "want_alive": true, "want_immunity_until_us": 4000000 },
+    { "id": "DMG-01", "at_us": 7000000, "health": 5, "max_health": 15, "contacts": [5], "want_health": 0, "want_alive": false, "want_immunity_until_us": 0 },
+    { "id": "DMG-07", "at_us": 1000000, "health": 14, "max_health": 15, "healing": 5, "want_health": 15, "want_alive": true },
+    { "id": "DMG-07-zombie", "at_us": 1000000, "health": 12, "max_health": 20, "healing": 10, "want_health": 20, "want_alive": true },
+    { "id": "DMG-09", "at_us": 4000001, "health": 10, "max_health": 15, "contacts": [5], "want_health": 5, "want_alive": true, "want_immunity_until_us": 7000001 },
+    { "id": "DMG-10", "at_us": 1000000, "health": 5, "max_health": 15, "contacts": [5], "healing": 5, "want_health": 0, "want_alive": false, "want_death": true }
+  ]
+}

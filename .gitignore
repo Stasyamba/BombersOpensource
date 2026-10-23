@@ -1,0 +1,19 @@
+server/bin/
+server/coverage.out
+.local/
+__pycache__/
+.claude/worktrees/
+
+# Local credentials, exports, archives and OS metadata
+.env
+.env.*
+*.env
+*.pem
+*.key
+*.p12
+*.pfx
+.DS_Store
+archive/
+*.bundle
+
+!deploy/empty-ca.pem

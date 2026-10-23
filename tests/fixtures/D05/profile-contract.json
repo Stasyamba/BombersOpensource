@@ -1,0 +1,30 @@
+{
+  "version": "d05-profile/v1",
+  "timeout": "20s",
+  "cleanup_timeout": "10s",
+  "catalog_release_id": "content-01",
+  "nickname": {
+    "display": "Бомбер",
+    "key": "бомбер"
+  },
+  "starter": {
+    "experience": 0,
+    "level": 1,
+    "gold": 0,
+    "crystal": 0,
+    "premium": 100,
+    "energy": 40,
+    "owned_characters": ["joe", "r2-d3"],
+    "selected_character": "joe",
+    "additional_uses": 0
+  },
+  "above_javascript_safe_integer": 9007199254740993,
+  "read_consistency": {
+    "required_isolation": "repeatable_read",
+    "missing_profile_error": "pgx.ErrNoRows"
+  },
+  "create_or_load_consistency": {
+    "caller_isolation": "read_committed",
+    "result": "one_committed_state"
+  }
+}

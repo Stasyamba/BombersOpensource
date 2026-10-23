@@ -1,0 +1,64 @@
+name: quality
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  server-and-game:
+    name: server and playable quality gate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v6
+        with:
+          go-version: '1.26.8'
+          check-latest: false
+          cache-dependency-path: |
+            server/go.sum
+            server/tools/httpgen/go.sum
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.20.0'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Install pinned Go quality tools
+        run: |
+          mkdir -p "$RUNNER_TEMP/bombers-tools"
+          GOBIN="$RUNNER_TEMP/bombers-tools" go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.12.2
+          GOBIN="$RUNNER_TEMP/bombers-tools" go install golang.org/x/vuln/cmd/govulncheck@v1.8.0
+          GOBIN="$RUNNER_TEMP/bombers-tools" go install github.com/pressly/goose/v3/cmd/goose@v3.27.3
+          printf '%s\n' "$RUNNER_TEMP/bombers-tools" >> "$GITHUB_PATH"
+      - name: Install database client, Web and Chrome
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client
+          npm ci --prefix web
+          web/node_modules/.bin/playwright install --with-deps chrome
+          docker pull postgres:18.1-trixie@sha256:1090bc3a8ccfb0b55f78a494d76f8d603434f7e4553543d6e807bc7bd6bbd17f
+      - name: Download pinned Go modules
+        env:
+          GOTOOLCHAIN: local
+        run: |
+          (cd server && go mod download)
+          (cd server/tools/httpgen && go mod download)
+      - name: Verify the acceptance runner's negative controls
+        run: python3 -m unittest discover -s tools/servercheck -p 'test_*.py'
+      - name: Run the same full acceptance command as locally
+        env:
+          GOTOOLCHAIN: local
+          GOOSE_BIN: ${{ runner.temp }}/bombers-tools/goose
+        run: python3 tools/servercheck/run.py --output .local/servercheck-ci
+      - name: Upload acceptance evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: server-and-game-evidence
+          path: .local/servercheck-ci
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 7

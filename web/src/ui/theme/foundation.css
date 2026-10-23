@@ -1,0 +1,230 @@
+@font-face {
+  font-family: "Russo One";
+  src: url("./assets/russoone-RussoOne-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "PT Sans";
+  src: url("./assets/ptsans-PT_Sans-Web-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "PT Sans";
+  src: url("./assets/ptsans-PT_Sans-Web-Bold.ttf") format("truetype");
+  font-weight: 700;
+  font-display: swap;
+}
+
+:root {
+  --ui-bg: #151b24;
+  --ui-bg: oklch(0.21 0.018 255);
+  --ui-surface: #222b36;
+  --ui-surface: oklch(0.27 0.018 255);
+  --ui-fg: #ecece6;
+  --ui-fg: oklch(0.94 0.006 100);
+  --ui-muted: #a4adba;
+  --ui-muted: oklch(0.74 0.02 245);
+  --ui-border: #4b5869;
+  --ui-border: oklch(0.45 0.025 255);
+  --ui-control-border: #6c7787;
+  --ui-control-border: oklch(0.57 0.025 255);
+  --ui-accent: #efbd39;
+  --ui-accent: oklch(0.82 0.16 85);
+  --ui-accent-fg: #151b24;
+  --ui-accent-fg: oklch(0.21 0.018 255);
+  --ui-success: #86cf89;
+  --ui-success: oklch(0.79 0.13 145);
+  --ui-error: #f58a82;
+  --ui-error: oklch(0.76 0.15 25);
+  --ui-space: 4px;
+  --ui-radius-small: 4px;
+  --ui-radius-large: 8px;
+  color: var(--ui-fg);
+  background: var(--ui-bg);
+  color-scheme: dark;
+  font-family: "PT Sans", sans-serif;
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  min-block-size: 100vh;
+  margin: 0;
+  background-color: var(--ui-bg);
+  color: var(--ui-fg);
+}
+
+.ui-action-button,
+.ui-field__input,
+.ui-panel,
+.ui-feedback {
+  transition-property: transform, opacity;
+  transition-duration: 100ms;
+  transition-delay: 0ms;
+  transition-timing-function: ease-out;
+}
+
+.ui-panel,
+.ui-feedback,
+.ui-field,
+.ui-action-control {
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+
+.ui-panel,
+.ui-feedback {
+  background-color: var(--ui-surface);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-large);
+}
+
+.ui-panel {
+  display: grid;
+  gap: calc(var(--ui-space) * 3);
+  padding: calc(var(--ui-space) * 4);
+}
+
+.ui-panel__title,
+.ui-feedback__title {
+  margin: 0;
+  font-family: "Russo One", sans-serif;
+  font-size: 19.2px;
+  font-weight: 400;
+  line-height: 1.2;
+}
+
+.ui-panel__content {
+  display: grid;
+  gap: calc(var(--ui-space) * 3);
+  min-inline-size: 0;
+}
+
+.ui-action-control,
+.ui-field {
+  display: grid;
+  gap: var(--ui-space);
+}
+
+.ui-action-button,
+.ui-field__input {
+  appearance: none;
+  border-radius: var(--ui-radius-small);
+  font: inherit;
+}
+
+.ui-action-button {
+  inline-size: 100%;
+  min-block-size: 44px;
+  min-inline-size: 44px;
+  padding: calc(var(--ui-space) * 2) calc(var(--ui-space) * 4);
+  border: 1px solid var(--ui-accent);
+  background-color: var(--ui-accent);
+  color: var(--ui-accent-fg);
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.ui-action-button:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.ui-action-button:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.ui-action-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.72;
+}
+
+.ui-action-control__busy,
+.ui-action-control__reason,
+.ui-field__message {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.ui-action-control__reason,
+.ui-field__message--reason {
+  color: var(--ui-muted);
+}
+
+.ui-action-control__busy {
+  color: var(--ui-accent-fg);
+}
+
+.ui-field__label {
+  color: var(--ui-fg);
+  font-weight: 700;
+}
+
+.ui-field__input {
+  inline-size: 100%;
+  min-block-size: 44px;
+  min-inline-size: 0;
+  padding: calc(var(--ui-space) * 2);
+  border: 1px solid var(--ui-control-border);
+  background-color: var(--ui-bg);
+  color: var(--ui-fg);
+}
+
+.ui-field__input:disabled {
+  cursor: not-allowed;
+  opacity: 0.72;
+}
+
+.ui-field__message--error {
+  color: var(--ui-error);
+}
+
+.ui-feedback {
+  display: grid;
+  gap: calc(var(--ui-space) * 2);
+  padding: calc(var(--ui-space) * 4);
+  color: var(--ui-fg);
+}
+
+.ui-feedback--error {
+  color: var(--ui-error);
+}
+
+.ui-feedback--loading,
+.ui-feedback--empty {
+  color: var(--ui-fg);
+}
+
+.ui-feedback__message {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.ui-feedback .ui-action-button {
+  margin-block-start: calc(var(--ui-space) * 2);
+}
+
+.ui-action-button:focus-visible,
+.ui-field__input:focus-visible {
+  outline: 2px solid var(--ui-accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-action-button,
+  .ui-field__input,
+  .ui-panel,
+  .ui-feedback {
+    transition: none;
+    animation: none;
+  }
+}

@@ -1,0 +1,23 @@
+/** Measurable candidate defaults, not a declaration of a production SLO. */
+export const policy = Object.freeze({
+  frameBudgetMS: 1000 / 60,
+  frameGapMS: 50,
+  visibleJumpCells: 0.05,
+  holdMS: 100,
+  inputLateMS: 1000 / 15,
+  staleWorldMS: 250,
+  aggregateIntervalMS: 10_000,
+  maxAggregateBytes: 8192,
+  maxPendingWindows: 6,
+  traceBeforeMS: 5000,
+  traceAfterMS: 3000,
+  traceIntervalMS: 60_000,
+  maxTraceMemoryBytes: 512 * 1024,
+  maxTraceEvents: 2000,
+  maxTraceBytes: 64 * 1024,
+  maxTraceDecodedBytes: 256 * 1024,
+  maxPendingTraces: 2,
+  deliveryTimeoutMS: 5000,
+  deliveryExpiryMS: 120_000,
+  maxDeliveryAttempts: 5,
+})

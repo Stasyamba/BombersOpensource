@@ -1,0 +1,27 @@
+{
+  "version": "d09-preparation/v1",
+  "temporary_database_prefix": "bombers_d09_",
+  "timeout": "20s",
+  "cleanup_timeout": "10s",
+  "acquire_timeout": "1s",
+  "sql_timeout": "2s",
+  "max_conn_idle_time": "1m",
+  "max_conn_lifetime": "1h",
+  "max_conn_lifetime_jitter": "10m",
+  "runtime_generation": 13,
+  "entry_energy": 3,
+  "content_release_id": "content-d09",
+  "map_code": "field-a",
+  "started_at": "2030-01-01T00:00:00Z",
+  "loadout": {
+    "format": "match-loadout/v1",
+    "character_code": "joe",
+    "snapshot": {
+      "format": "match-loadout/v1",
+      "character": {"code": "joe", "health": 100, "speed": 5},
+      "item_uses": {"smoke": 1},
+      "profile_version": 1,
+      "exact_integer": 9007199254740993
+    }
+  }
+}

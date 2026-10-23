@@ -1,0 +1,389 @@
+{
+  "version": "server-refactor-r1/scenarios-v3",
+  "time_unit": "match-relative integer microseconds",
+  "baseline_sha": "fa8973109ee06fe3cfb207cc43a541aa6e980bcc",
+  "manual_anchors": [
+    {
+      "name": "ordinary-fire-health",
+      "source": "server/internal/simulation/world/stub_test.go",
+      "scenario": "ordinary_blast_and_public_crate_open",
+      "step": 0,
+      "pointer": "/players/0/hp",
+      "want_json": "10"
+    },
+    {
+      "name": "technical-timeout-cause",
+      "source": "server/internal/simulation/world/stub.go",
+      "scenario": "technical_timeout",
+      "step": 0,
+      "pointer": "/outcome/participants/0/elimination_cause",
+      "want_json": "\"technical_timeout\""
+    },
+    {
+      "name": "same-time-spiral-places",
+      "source": "server/internal/simulation/world/stub_test.go",
+      "scenario": "spiral_simultaneous_end",
+      "step": 0,
+      "pointer": "/outcome/participants/1/place/To",
+      "want_json": "2"
+    },
+    {
+      "name": "prepared-smoke-lifetime",
+      "source": "tests/fixtures/G13/regressions-v7.json",
+      "scenario": "smoke_and_chameleon",
+      "step": 0,
+      "pointer": "/smoke/0/to_us",
+      "want_json": "130000000"
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "ordinary_blast_and_public_crate_open",
+      "seed": 1,
+      "requests": [
+        {
+          "until_us": 3600000,
+          "commands": [
+            {
+              "id": "r1-place",
+              "at_us": 0,
+              "player": "anna",
+              "kind": "place_bomb",
+              "bomb_id": "r1-ordinary",
+              "cell": {
+                "Col": 0,
+                "Row": 0
+              }
+            },
+            {
+              "id": "r1-right",
+              "at_us": 0,
+              "player": "anna",
+              "kind": "move",
+              "direction": "right",
+              "pressed": "press"
+            }
+          ]
+        }
+      ],
+      "initial": "ordinary"
+    },
+    {
+      "id": "mine_tie_with_same_moment_heal",
+      "seed": 2,
+      "requests": [
+        {
+          "until_us": 2200001,
+          "tie_draws": [
+            {
+              "subject": "r1-mine",
+              "value": 1
+            }
+          ],
+          "commands": [
+            {
+              "id": "r1-anna",
+              "at_us": 2000001,
+              "player": "anna",
+              "kind": "move",
+              "direction": "right",
+              "pressed": "press"
+            },
+            {
+              "id": "r1-boris",
+              "at_us": 2000001,
+              "player": "boris",
+              "kind": "move",
+              "direction": "right",
+              "pressed": "press"
+            },
+            {
+              "id": "r1-heal",
+              "at_us": 2200001,
+              "player": "boris",
+              "kind": "use_item",
+              "item": "small-medkit"
+            }
+          ]
+        }
+      ],
+      "initial": "mine_tie"
+    },
+    {
+      "id": "gold_pickup_replay",
+      "seed": 6,
+      "requests": [
+        {
+          "until_us": 200000,
+          "commands": [
+            {
+              "id": "r1-gold-move",
+              "at_us": 0,
+              "player": "anna",
+              "kind": "move",
+              "direction": "right",
+              "pressed": "press"
+            }
+          ]
+        },
+        {
+          "until_us": 200000,
+          "commands": [
+            {
+              "id": "r1-gold-move",
+              "at_us": 0,
+              "player": "anna",
+              "kind": "move",
+              "direction": "right",
+              "pressed": "press"
+            }
+          ]
+        }
+      ],
+      "initial": "gold_replay"
+    },
+    {
+      "id": "postdamage_input_continues",
+      "seed": 17,
+      "requests": [
+        {
+          "until_us": 100000
+        },
+        {
+          "until_us": 150000,
+          "commands": [
+            {
+              "id": "r1-postdamage-release",
+              "at_us": 100001,
+              "player": "anna",
+              "kind": "move",
+              "direction": "right",
+              "pressed": "release"
+            }
+          ]
+        }
+      ],
+      "initial": "postdamage"
+    },
+    {
+      "id": "full_health_item_rejection",
+      "seed": 5,
+      "requests": [
+        {
+          "until_us": 0,
+          "commands": [
+            {
+              "id": "r1-full",
+              "at_us": 0,
+              "player": "anna",
+              "kind": "use_item",
+              "item": "small-medkit"
+            }
+          ]
+        }
+      ],
+      "initial": "full_health"
+    },
+    {
+      "id": "technical_timeout",
+      "seed": 6,
+      "requests": [
+        {
+          "until_us": 25000,
+          "timeouts": [
+            {
+              "player": "anna",
+              "at_us": 10000
+            }
+          ]
+        }
+      ],
+      "initial": "timeout"
+    },
+    {
+      "id": "voluntary_leave",
+      "seed": 7,
+      "requests": [
+        {
+          "until_us": 25000,
+          "leaves": [
+            {
+              "player": "anna",
+              "at_us": 10000
+            }
+          ]
+        }
+      ],
+      "initial": "leave"
+    },
+    {
+      "id": "smoke_and_chameleon",
+      "seed": 8,
+      "requests": [
+        {
+          "until_us": 0,
+          "commands": [
+            {
+              "id": "r1-smoke",
+              "at_us": 0,
+              "player": "anna",
+              "kind": "use_item",
+              "item": "smoke"
+            }
+          ]
+        },
+        {
+          "until_us": 1,
+          "commands": [
+            {
+              "id": "r1-select-camo",
+              "at_us": 1,
+              "player": "anna",
+              "kind": "select_item",
+              "item": "chameleon"
+            },
+            {
+              "id": "r1-use-camo",
+              "at_us": 1,
+              "player": "anna",
+              "kind": "use_item",
+              "item": "chameleon"
+            }
+          ]
+        },
+        {
+          "until_us": 1,
+          "commands": [
+            {
+              "id": "r1-use-camo",
+              "at_us": 1,
+              "player": "anna",
+              "kind": "use_item",
+              "item": "chameleon"
+            }
+          ]
+        }
+      ],
+      "initial": "smoke_chameleon"
+    },
+    {
+      "id": "dynamite_and_charge_recovery",
+      "seed": 9,
+      "requests": [
+        {
+          "until_us": 1,
+          "commands": [
+            {
+              "id": "r1-dynamite",
+              "at_us": 0,
+              "player": "anna",
+              "kind": "use_item",
+              "item": "dynamite"
+            }
+          ]
+        },
+        {
+          "until_us": 2000000
+        }
+      ],
+      "initial": "dynamite"
+    },
+    {
+      "id": "bonus_movement_carry_and_stats",
+      "seed": 10,
+      "requests": [
+        {
+          "until_us": 200000,
+          "commands": [
+            {
+              "id": "r1-bonus-move",
+              "at_us": 0,
+              "player": "anna",
+              "kind": "move",
+              "direction": "right",
+              "pressed": "press"
+            }
+          ]
+        }
+      ],
+      "initial": "bonus_carry"
+    },
+    {
+      "id": "ordinary_charge_recovery",
+      "seed": 12,
+      "requests": [
+        {
+          "until_us": 2400000,
+          "commands": [
+            {
+              "id": "r1-charge-place",
+              "at_us": 0,
+              "player": "anna",
+              "kind": "place_bomb",
+              "bomb_id": "r1-charge-recovery",
+              "cell": {
+                "Col": 0,
+                "Row": 0
+              }
+            },
+            {
+              "id": "r1-charge-move",
+              "at_us": 0,
+              "player": "anna",
+              "kind": "move",
+              "direction": "right",
+              "pressed": "press"
+            }
+          ]
+        }
+      ],
+      "initial": "charge_recovery"
+    },
+    {
+      "id": "bomb_exit_continuation",
+      "seed": 13,
+      "requests": [
+        {
+          "until_us": 0,
+          "commands": [
+            {
+              "id": "r1-exit-place",
+              "at_us": 0,
+              "player": "anna",
+              "kind": "place_bomb",
+              "bomb_id": "r1-exit",
+              "cell": {
+                "Col": 0,
+                "Row": 0
+              }
+            }
+          ]
+        },
+        {
+          "until_us": 400000,
+          "commands": [
+            {
+              "id": "r1-exit-move",
+              "at_us": 1,
+              "player": "anna",
+              "kind": "move",
+              "direction": "right",
+              "pressed": "press"
+            }
+          ]
+        }
+      ],
+      "initial": "bomb_exit"
+    },
+    {
+      "id": "spiral_simultaneous_end",
+      "seed": 11,
+      "requests": [
+        {
+          "until_us": 90000000
+        }
+      ],
+      "initial": "spiral_simultaneous"
+    }
+  ]
+}

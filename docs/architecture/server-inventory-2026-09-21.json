@@ -1,0 +1,626 @@
+{
+  "status": "planning_inventory_not_acceptance",
+  "date": "2026-09-21",
+  "source_revision": "6ff47523eca55b1a2a01ec567e3fe0208d88db4d",
+  "method": "Physical lines including comments and blanks. Server nested module tools/httpgen excluded. Own-module import closure of cmd/playable excludes _test.go, testdata and explicitly build-tagged files; checked against go list -e metadata. External dependencies were not fully resolved. This is package reachability, not function-level dead-code proof.",
+  "server": {
+    "handwritten_non_test": {
+      "files": 64,
+      "physical_lines": 22992
+    },
+    "test": {
+      "files": 118,
+      "physical_lines": 32669
+    },
+    "generated": {
+      "files": 1,
+      "physical_lines": 1059
+    }
+  },
+  "playable_import_closure": {
+    "packages": 34,
+    "files": [
+      {
+        "path": "server/cmd/playable/main.go",
+        "lines": 163,
+        "test": false,
+        "generated": false
+      },
+      {
+        "path": "server/cmd/playable/web.go",
+        "lines": 40,
+        "test": false,
+        "generated": false
+      },
+      {
+        "path": "server/internal/catalog/catalog.go",
+        "lines": 507,
+        "test": false,
+        "generated": false
+      },
+      {
+        "path": "server/internal/energy/stub.go",
+        "lines": 168,
+        "test": false,
+        "generated": false
+      },
+      {
+        "path": "server/internal/identity/nickname/nickname.go",
+        "lines": 72,
+        "test": false,
+        "generated": false
+      },
+      {
+        "path": "server/internal/lobby/room/password.go",
+        "lines": 90,
+        "test": false,
+        "generated": false
+      },
+      {
+        "path": "server/internal/lobby/room/room.go",
+        "lines": 544,
+        "test": false,
+        "generated": false
+      },
+      {
+        "path": "server/internal/ownership/ownership.go",
+        "lines": 408,
+        "test": false,
+        "generated": false
+      },
+      {
+        "path": "server/internal/playable/accepted.go",
+        "lines": 1185,
+        "test": false,
+        "generated": false
+      },
+      {
+        "path": "server/internal/playable/active_actors.go",
+        "lines": 41,
+        "test": false,
+        "generated": false
+      },
+      {
+        "path": "server/internal/playable/actor.go",
+        "lines": 962,
+        "test": false,
+        "generated": false
+      },
+      {
+        "path": "server/internal/playable/canonical.go",
+        "lines": 73,
+        "test": false,
+        "generated": false
+      },
+      {
+        "path": "server/internal/playable/gear.go",
+        "lines": 81,
+        "test": false,
+        "generated": false
+      },
+      {
+        "path": "server/internal/playable/last_result.go",
+        "lines": 218,
+        "test": false,
+        "generated": false
+      },
+      {
+        "path": "server/internal/playable/notifications.go",
+        "lines": 518,
+        "test": false,
+        "generated": false
+      },
+      {
+        "path": "server/internal/playable/rooms.go",
+        "lines": 1032,
+        "test": false,
+        "generated": false
+      },
+      {
+        "path": "server/internal/playable/shared.go",
+        "lines": 143,
+        "test": false,
+        "generated": false
+      },
+      {
+        "path": "server/internal/playable/telemetry_runtime.go",
+        "lines": 221,
+        "test": false,
+        "generated": false
+      },
+      {
+        "path": "server/internal/profile/profile.go",
+        "lines": 66,
+        "test": false,
+        "generated": false
+      },
+      {
+        "path": "server/internal/progression/stub.go",
+        "lines": 122,
+        "test": false,
+        "generated": false
+      },
+      {
+        "path": "server/internal/session/stub.go",
+        "lines": 1018,
+        "test": false,
+        "generated": false
+      },
+      {
+        "path": "server/internal/simulation/blast/stub.go",
+        "lines": 286,
+        "test": false,
+        "generated": false
+      },
+      {
+        "path": "server/internal/simulation/bomb/stub.go",
+        "lines": 205,
+        "test": false,
+        "generated": false
+      },
+      {
+        "path": "server/internal/simulation/damage/stub.go",
+        "lines": 137,
+        "test": false,
+        "generated": false
+      },
+      {
+        "path": "server/internal/simulation/equipment/stub.go",
+        "lines": 477,
+        "test": false,
+        "generated": false
+      },
+      {
+        "path": "server/internal/simulation/geometry/stub.go",
+        "lines": 634,
+        "test": false,
+        "generated": false
+      },
+      {
+        "path": "server/internal/simulation/mapstate/clone.go",
+        "lines": 43,
+        "test": false,
+        "generated": false
+      },
+      {
+        "path": "server/internal/simulation/mapstate/state.go",
+        "lines": 393,
+        "test": false,
+        "generated": false
+      },
+      {
+        "path": "server/internal/simulation/mine/stub.go",
+        "lines": 312,
+        "test": false,
+        "generated": false
+      },
+      {
+        "path": "server/internal/simulation/movement/stub.go",
+        "lines": 591,
+        "test": false,
+        "generated": false
+      },
+      {
+        "path": "server/internal/simulation/pickup/stub.go",
+        "lines": 418,
+        "test": false,
+        "generated": false
+      },
+      {
+        "path": "server/internal/simulation/round/round.go",
+        "lines": 261,
+        "test": false,
+        "generated": false
+      },
+      {
+        "path": "server/internal/simulation/smoke/stub.go",
+        "lines": 255,
+        "test": false,
+        "generated": false
+      },
+      {
+        "path": "server/internal/simulation/spiral/stub.go",
+        "lines": 203,
+        "test": false,
+        "generated": false
+      },
+      {
+        "path": "server/internal/simulation/world/stub.go",
+        "lines": 1628,
+        "test": false,
+        "generated": false
+      },
+      {
+        "path": "server/internal/storage/energy/stub.go",
+        "lines": 370,
+        "test": false,
+        "generated": false
+      },
+      {
+        "path": "server/internal/storage/loot/stub.go",
+        "lines": 202,
+        "test": false,
+        "generated": false
+      },
+      {
+        "path": "server/internal/storage/operation/kernel.go",
+        "lines": 525,
+        "test": false,
+        "generated": false
+      },
+      {
+        "path": "server/internal/storage/operation/stub.go",
+        "lines": 241,
+        "test": false,
+        "generated": false
+      },
+      {
+        "path": "server/internal/storage/outbox/outbox.go",
+        "lines": 230,
+        "test": false,
+        "generated": false
+      },
+      {
+        "path": "server/internal/storage/pool/pool.go",
+        "lines": 218,
+        "test": false,
+        "generated": false
+      },
+      {
+        "path": "server/internal/storage/preparation/stub.go",
+        "lines": 502,
+        "test": false,
+        "generated": false
+      },
+      {
+        "path": "server/internal/storage/profile/stub.go",
+        "lines": 159,
+        "test": false,
+        "generated": false
+      },
+      {
+        "path": "server/internal/storage/progression/stub.go",
+        "lines": 90,
+        "test": false,
+        "generated": false
+      },
+      {
+        "path": "server/internal/storage/purchase/purchase.go",
+        "lines": 301,
+        "test": false,
+        "generated": false
+      },
+      {
+        "path": "server/internal/storage/result/stub.go",
+        "lines": 443,
+        "test": false,
+        "generated": false
+      },
+      {
+        "path": "server/internal/telemetry/actor_metrics.go",
+        "lines": 123,
+        "test": false,
+        "generated": false
+      },
+      {
+        "path": "server/internal/telemetry/archive.go",
+        "lines": 577,
+        "test": false,
+        "generated": false
+      },
+      {
+        "path": "server/internal/telemetry/http.go",
+        "lines": 467,
+        "test": false,
+        "generated": false
+      },
+      {
+        "path": "server/internal/telemetry/limiter.go",
+        "lines": 104,
+        "test": false,
+        "generated": false
+      },
+      {
+        "path": "server/internal/telemetry/server_timing.go",
+        "lines": 107,
+        "test": false,
+        "generated": false
+      },
+      {
+        "path": "server/internal/telemetry/wire.go",
+        "lines": 282,
+        "test": false,
+        "generated": false
+      }
+    ],
+    "physical_lines": 18456,
+    "package_imports": {
+      "cmd/playable": [
+        "internal/playable"
+      ],
+      "internal/catalog": [],
+      "internal/energy": [],
+      "internal/identity/nickname": [],
+      "internal/lobby/room": [
+        "internal/profile",
+        "internal/session"
+      ],
+      "internal/ownership": [
+        "internal/storage/pool"
+      ],
+      "internal/playable": [
+        "internal/catalog",
+        "internal/energy",
+        "internal/identity/nickname",
+        "internal/lobby/room",
+        "internal/ownership",
+        "internal/profile",
+        "internal/progression",
+        "internal/session",
+        "internal/simulation/bomb",
+        "internal/simulation/damage",
+        "internal/simulation/equipment",
+        "internal/simulation/geometry",
+        "internal/simulation/mapstate",
+        "internal/simulation/mine",
+        "internal/simulation/movement",
+        "internal/simulation/pickup",
+        "internal/simulation/round",
+        "internal/simulation/smoke",
+        "internal/simulation/spiral",
+        "internal/simulation/world",
+        "internal/storage/energy",
+        "internal/storage/loot",
+        "internal/storage/operation",
+        "internal/storage/outbox",
+        "internal/storage/pool",
+        "internal/storage/preparation",
+        "internal/storage/profile",
+        "internal/storage/progression",
+        "internal/storage/purchase",
+        "internal/storage/result",
+        "internal/telemetry"
+      ],
+      "internal/profile": [
+        "internal/catalog",
+        "internal/identity/nickname"
+      ],
+      "internal/progression": [
+        "internal/catalog"
+      ],
+      "internal/session": [
+        "internal/catalog",
+        "internal/identity/nickname",
+        "internal/ownership",
+        "internal/profile",
+        "internal/storage/operation",
+        "internal/storage/profile"
+      ],
+      "internal/simulation/blast": [
+        "internal/simulation/geometry",
+        "internal/simulation/mapstate"
+      ],
+      "internal/simulation/bomb": [
+        "internal/simulation/geometry"
+      ],
+      "internal/simulation/damage": [],
+      "internal/simulation/equipment": [
+        "internal/simulation/damage"
+      ],
+      "internal/simulation/geometry": [],
+      "internal/simulation/mapstate": [
+        "internal/catalog",
+        "internal/simulation/geometry"
+      ],
+      "internal/simulation/mine": [
+        "internal/simulation/damage",
+        "internal/simulation/geometry"
+      ],
+      "internal/simulation/movement": [
+        "internal/simulation/geometry"
+      ],
+      "internal/simulation/pickup": [
+        "internal/simulation/equipment",
+        "internal/simulation/geometry",
+        "internal/simulation/mapstate"
+      ],
+      "internal/simulation/round": [
+        "internal/catalog"
+      ],
+      "internal/simulation/smoke": [
+        "internal/simulation/geometry"
+      ],
+      "internal/simulation/spiral": [
+        "internal/simulation/geometry"
+      ],
+      "internal/simulation/world": [
+        "internal/catalog",
+        "internal/simulation/blast",
+        "internal/simulation/bomb",
+        "internal/simulation/damage",
+        "internal/simulation/equipment",
+        "internal/simulation/geometry",
+        "internal/simulation/mapstate",
+        "internal/simulation/mine",
+        "internal/simulation/movement",
+        "internal/simulation/pickup",
+        "internal/simulation/round",
+        "internal/simulation/smoke",
+        "internal/simulation/spiral"
+      ],
+      "internal/storage/energy": [
+        "internal/energy",
+        "internal/storage/operation"
+      ],
+      "internal/storage/loot": [
+        "internal/storage/operation"
+      ],
+      "internal/storage/operation": [
+        "internal/storage/pool"
+      ],
+      "internal/storage/outbox": [
+        "internal/storage/pool"
+      ],
+      "internal/storage/pool": [],
+      "internal/storage/preparation": [
+        "internal/storage/energy",
+        "internal/storage/operation"
+      ],
+      "internal/storage/profile": [
+        "internal/profile"
+      ],
+      "internal/storage/progression": [
+        "internal/progression",
+        "internal/storage/energy",
+        "internal/storage/operation"
+      ],
+      "internal/storage/purchase": [
+        "internal/storage/operation"
+      ],
+      "internal/storage/result": [
+        "internal/catalog",
+        "internal/progression",
+        "internal/storage/energy",
+        "internal/storage/operation",
+        "internal/storage/progression"
+      ],
+      "internal/telemetry": []
+    }
+  },
+  "reference": {
+    "repository": "reference/Bombers-Server",
+    "head": "b76c63aa6e4ab18d7fbfa73b3f4a64305b36d829",
+    "java_files": 71,
+    "physical_lines": 8720,
+    "scope_warning": "Includes VK/quests; SmartFox infrastructure is external. Not a like-for-like LOC comparison."
+  },
+  "largest_handwritten_files": [
+    {
+      "path": "server/internal/simulation/world/stub.go",
+      "lines": 1628,
+      "test": false,
+      "generated": false
+    },
+    {
+      "path": "server/internal/lab/movement/serve.go",
+      "lines": 1382,
+      "test": false,
+      "generated": false
+    },
+    {
+      "path": "server/internal/playable/accepted.go",
+      "lines": 1185,
+      "test": false,
+      "generated": false
+    },
+    {
+      "path": "server/internal/playable/rooms.go",
+      "lines": 1032,
+      "test": false,
+      "generated": false
+    },
+    {
+      "path": "server/internal/session/stub.go",
+      "lines": 1018,
+      "test": false,
+      "generated": false
+    },
+    {
+      "path": "server/internal/playable/actor.go",
+      "lines": 962,
+      "test": false,
+      "generated": false
+    },
+    {
+      "path": "server/cmd/loadplayable/main.go",
+      "lines": 934,
+      "test": false,
+      "generated": false
+    },
+    {
+      "path": "server/internal/testsupport/fixtures/harness.go",
+      "lines": 735,
+      "test": false,
+      "generated": false
+    },
+    {
+      "path": "server/internal/simulation/geometry/stub.go",
+      "lines": 634,
+      "test": false,
+      "generated": false
+    },
+    {
+      "path": "server/internal/simulation/movement/stub.go",
+      "lines": 591,
+      "test": false,
+      "generated": false
+    },
+    {
+      "path": "server/internal/telemetry/archive.go",
+      "lines": 577,
+      "test": false,
+      "generated": false
+    },
+    {
+      "path": "server/internal/lobby/room/room.go",
+      "lines": 544,
+      "test": false,
+      "generated": false
+    },
+    {
+      "path": "server/internal/storage/operation/kernel.go",
+      "lines": 525,
+      "test": false,
+      "generated": false
+    },
+    {
+      "path": "server/internal/playable/notifications.go",
+      "lines": 518,
+      "test": false,
+      "generated": false
+    },
+    {
+      "path": "server/internal/catalog/catalog.go",
+      "lines": 507,
+      "test": false,
+      "generated": false
+    },
+    {
+      "path": "server/internal/storage/preparation/stub.go",
+      "lines": 502,
+      "test": false,
+      "generated": false
+    },
+    {
+      "path": "server/cmd/loadplayable/metrics.go",
+      "lines": 501,
+      "test": false,
+      "generated": false
+    },
+    {
+      "path": "server/internal/simulation/equipment/stub.go",
+      "lines": 477,
+      "test": false,
+      "generated": false
+    },
+    {
+      "path": "server/internal/telemetry/http.go",
+      "lines": 467,
+      "test": false,
+      "generated": false
+    },
+    {
+      "path": "server/internal/storage/result/stub.go",
+      "lines": 443,
+      "test": false,
+      "generated": false
+    }
+  ],
+  "compile_probe": {
+    "command": "go test -run ^$ ./... (pinned Go1.26.8, GOPROXY=off; repeated with GOROOT unset)",
+    "status": "environment_setup_failed_before_tests",
+    "reason": "The offline probe could not resolve all pinned dependency metadata, including github.com/apapsch/go-jsonmerge/v2@v2.0.0. No behavioral verdict; cached source directories alone were insufficient.",
+    "gopls": "Not available via PATH or the discovered tools; no tool installation attempted."
+  },
+  "execution": "No implementation, integration acceptance, live deployment, data changes or sub-agent execution performed for this plan."
+}

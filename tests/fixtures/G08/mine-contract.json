@@ -1,0 +1,37 @@
+{
+  "version": "g08-mine/v1",
+  "units": { "logical_time": "microseconds", "position": "world_units", "damage": "whole_game_units" },
+  "sources": [
+    "specs/05-weapons-and-bonuses.md MINE-01..07",
+    "specs/10-acceptance-scenarios.md ITM-04..07",
+    "specs/tech/implementation.md 5.2",
+    "specs/decisions.md D-24",
+    "docs/mine-arming-source.md pinned primary-pair receipt"
+  ],
+  "dependencies": {
+    "geometry": "G01 source 6aa3c6cb4171a0b953b906775dcd1254f18ec76c",
+    "damage": "G06 source a775051ca11364805d576f7abf703ca0a48a25d8"
+  },
+  "constants": { "arm_delay_us": 2000000, "ordinary_damage": 15, "cell_units": 40000 },
+  "validation_boundary": {
+    "state": ["active mine IDs are nonempty and unique; owner IDs are nonempty and may repeat", "placed_at_us is nonnegative"],
+    "event": ["event ID is nonempty", "at_us is nonnegative", "contact/ray target ID is nonempty", "each entry ID is unique and nonempty", "entry time is in [0, at_us]"],
+    "nonmutation": "state mines and event entries are never mutated on success or rejection",
+    "no_business_limits": "no arena dimensions, maximum logical time, clock, I/O, lock, callback, wait, or global random source"
+  },
+  "scenarios": [
+    { "id": "ITM-04", "test": "TestResolve_G08K01ArmingBoundaryAndCentreEntry", "expectation": "before 2000000us no consumption; at 2000000us centre cell entry consumes once" },
+    { "id": "ITM-05", "test": "TestResolve_G08K02OwnerAndImmuneRecipients", "expectation": "owner is eligible; immunity suppresses G06 health loss but not mine consumption" },
+    { "id": "ITM-06", "test": "TestResolve_G08K02EarliestAndExactTie", "expectation": "earliest legal entry wins; exact ties select one actual contender from a supplied draw" },
+    { "id": "ITM-07", "test": "TestResolve_G08K03RayArmingBoundary", "expectation": "ray before arming preserves the mine; at arming it removes without mine blast or use refund" },
+    { "id": "MINE-07", "test": "TestResolve_MINE07OwnerDeathAndMatchCleanup", "expectation": "owner death alone leaves mine; match end removes temporary mines" }
+  ],
+  "cases": [
+    { "id": "pre-arm", "at_us": 1999999, "mine_id": "mine-1", "owner_id": "owner", "mine_cell": {"col":1,"row":0}, "placed_at_us": 0, "entry": {"hero_id":"owner","x":20000,"y":0,"entered_at_us":1999999}, "want_mines": 1, "want_outcomes": 0, "want_damage_contacts": 0 },
+    { "id": "armed-owner", "at_us": 2000000, "mine_id": "mine-1", "owner_id": "owner", "mine_cell": {"col":1,"row":0}, "placed_at_us": 0, "entry": {"hero_id":"owner","x":20000,"y":0,"entered_at_us":2000000}, "want_mines": 0, "want_outcome": {"kind":"triggered","mine_id":"mine-1","hero_id":"owner","at_us":2000000,"refunded_uses":0,"created_cross_blast":false}, "want_damage": {"hero_id":"owner","kind":"ordinary_damage","amount":15} },
+    { "id": "armed-immune", "at_us": 2000000, "mine_id": "mine-1", "owner_id": "owner", "mine_cell": {"col":1,"row":0}, "placed_at_us": 0, "entry": {"hero_id":"protected","x":20000,"y":0,"entered_at_us":2000000}, "want_mines": 0, "want_outcome": {"kind":"triggered","mine_id":"mine-1","hero_id":"protected","at_us":2000000,"refunded_uses":0,"created_cross_blast":false}, "want_damage": {"hero_id":"protected","kind":"ordinary_damage","amount":15} },
+    { "id": "pre-arm-ray", "at_us": 1999999, "mine_id": "mine-1", "owner_id": "owner", "mine_cell": {"col":1,"row":0}, "placed_at_us": 0, "want_mines": 1, "want_outcomes": 0, "want_damage_contacts": 0 },
+    { "id": "armed-ray", "at_us": 2000000, "mine_id": "mine-1", "owner_id": "owner", "mine_cell": {"col":1,"row":0}, "placed_at_us": 0, "want_mines": 0, "want_outcome": {"kind":"destroyed_by_ray","mine_id":"mine-1","at_us":2000000,"refunded_uses":0,"created_cross_blast":false}, "want_damage_contacts": 0 },
+    { "id": "centre-vs-fire-quarter", "at_us": 2000000, "mine_id": "mine-1", "owner_id": "owner", "mine_cell": {"col":1,"row":0}, "placed_at_us": 0, "entry": {"hero_id":"quarter-only","x":10000,"y":0,"entered_at_us":2000000}, "want_mines": 1, "want_outcomes": 0, "want_damage_contacts": 0 }
+  ]
+}

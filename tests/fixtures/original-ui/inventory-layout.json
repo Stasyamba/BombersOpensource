@@ -1,0 +1,44 @@
+{
+  "sources": [
+    "global/inventorynew/InventoryW.mxml",
+    "global/inventorynew/TopMenu.mxml",
+    "global/inventorynew/inventory/InventoryView.mxml",
+    "global/inventorynew/inventory/pack/PackView.mxml",
+    "global/inventorynew/inventory/pack/ItemsIR.mxml",
+    "global/inventorynew/inventory/equip/EquipView.mxml",
+    "global/inventorynew/market/MarketView.mxml",
+    "global/inventorynew/market/MarketIR.mxml",
+    "global/inventorynew/market/MarketBombersIR.mxml",
+    "global/inventorynew/market/leftmenu/LeftMenu.mxml",
+    "game/windows/results/FightResultW.mxml"
+  ],
+  "reference_window": {
+    "inventory": [
+      767,
+      421
+    ],
+    "tabs_height": 72,
+    "pack_width": 246,
+    "pack_slot": [
+      60,
+      60
+    ],
+    "pack_columns": 4,
+    "pack_rows": 5,
+    "equip_width": 471,
+    "market_slot": [
+      80,
+      80
+    ],
+    "market_columns": 3,
+    "result": [
+      486,
+      406
+    ],
+    "market_character": [
+      240,
+      80
+    ]
+  },
+  "adaptation": "Extra economy/room/result information may grow height; narrow view reflows with target minimum44."
+}

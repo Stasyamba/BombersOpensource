@@ -1,0 +1,48 @@
+{
+  "version": "g07-equipment/v1",
+  "units": {
+    "logical_time": "microseconds",
+    "health": "whole_game_units",
+    "speed": "milli_cells_per_second",
+    "range": "cells"
+  },
+  "source": {
+    "documents": [
+      "specs/05-weapons-and-bonuses.md ITEM-01..05, DYN-01..06, CAMO-01..04, HEAL-01..04",
+      "specs/06-characters-and-equipment.md CHAR-01..05, LOAD-01..03, EQUIP-01..06, PREP-01..04",
+      "specs/09-content-and-balance.md D-12, D-13, D-18, D-19",
+      "specs/10-acceptance-scenarios.md ITM-01..03, ITM-09..12, EQU-01..02, EQU-05",
+      "specs/tech/implementation.md 9.5"
+    ],
+    "catalog_dependency": "F04 source 133392b9af99c080c3f840972ed4626c6dd26913",
+    "damage_dependency": "G06 source a775051ca11364805d576f7abf703ca0a48a25d8"
+  },
+  "characters": [
+    {"code": "joe", "max_health": 15, "base_bomb_capacity": 1, "base_bomb_range_cells": 1, "speed_milli_cells_per_second": 2500},
+    {"code": "r2-d3", "max_health": 15, "base_bomb_capacity": 1, "base_bomb_range_cells": 1, "speed_milli_cells_per_second": 2500},
+    {"code": "zombie", "max_health": 20, "base_bomb_capacity": 1, "base_bomb_range_cells": 1, "speed_milli_cells_per_second": 2500}
+  ],
+  "items": [
+    {"code": "dynamite", "max_uses_per_match": 5},
+    {"code": "mine", "max_uses_per_match": 5},
+    {"code": "smoke", "max_uses_per_match": 3},
+    {"code": "chameleon", "max_uses_per_match": 3},
+    {"code": "small-medkit", "max_uses_per_match": 5},
+    {"code": "medium-medkit", "max_uses_per_match": 3}
+  ],
+  "dynamite": {"damage": 15, "base_range_cells": 5, "fuse_us": 2000000, "fire_duration_us": 1500000},
+  "chameleon": {"duration_us": 15000000},
+  "medkits": {"small_heal": 5, "medium_heal": 10},
+  "scenarios": [
+    {"id": "ITM-01", "test": "TestUse_G07K01ITM01ActionReplayDoesNotSpendTwice"},
+    {"id": "ITM-02", "test": "TestUse_G07K01ITM02DynamiteKeepsOrdinaryCharge"},
+    {"id": "ITM-03", "test": "TestUse_G07K01ITM03DynamitePreparedResult"},
+    {"id": "ITM-09", "test": "TestUse_G07K02ITM09ChameleonExactExpiryAndProhibitedRepeat"},
+    {"id": "ITM-10", "test": "TestUse_G07K02ITM10SmallMedkitCapsAndFullHealthRejects"},
+    {"id": "ITM-11", "test": "TestUse_G07K02ITM11MediumMedkitHealsCapsAndCannotHealDead"},
+    {"id": "ITM-12", "test": "TestSelectAndUse_ITM12AdditionalSelectionDoesNotReplaceOrdinaryAction"},
+    {"id": "EQU-01", "test": "TestStartMatch_G07K03EQU01CopiesChosenCharacterStats"},
+    {"id": "EQU-02", "test": "TestStartMatch_G07K03EQU02RestoresPersistentUsesForNewMatch"},
+    {"id": "EQU-05", "test": "TestStartMatch_G07K03EQU05DoesNotCarryPriorMatchHealthBoostsOrEffects"}
+  ]
+}

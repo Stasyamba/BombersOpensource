@@ -1,0 +1,492 @@
+export const movementMetricsContract = {
+  version: 'w09-movement-metrics/v2',
+  units: {
+    coordinates: 'world_units',
+    coordinateUnitsPerCell: 40_000n,
+    logicalTime: 'microseconds',
+    browserTime: 'milliseconds-monotonic',
+    distances: 'cells',
+    network: 'milliseconds-local-or-estimate-with-uncertainty',
+  },
+  limits: {
+    noProductionThreshold: true,
+    noProductionFrameBudget: true,
+    noTransportOrDelivery: true,
+    inputToRenderIsPhysicalPixelLatency: false,
+  },
+  sources: [
+    'specs/tech/implementation.md 15.2, 16.4',
+    'specs/10-acceptance-scenarios.md SMO-22, SMO-24',
+  ],
+} as const
+
+export const candidateConfig = {
+  coordinateUnitsPerCell: 40_000n,
+  visibleJumpThresholdCells: 0.05,
+  frameBudgetMS: 16.7,
+  detailPolicy: { maxDetailsPerWindow: 1, sampleEvery: 1 },
+  maxRetainedSummaries: 3,
+  histogramDefinitions: [
+    { name: 'prediction_error_cells', unit: 'cells' as const, bounds: [0, 0.1, 0.25] },
+    { name: 'render_discontinuity_cells', unit: 'cells' as const, bounds: [0.2, 0.25] },
+    { name: 'render_residual_cells', unit: 'cells' as const, bounds: [0.2, 0.25] },
+  ],
+} as const
+
+export const samplingConfig = {
+  coordinateUnitsPerCell: 40_000n,
+  visibleJumpThresholdCells: 0.05,
+  frameBudgetMS: 16.7,
+  detailPolicy: { maxDetailsPerWindow: 3, sampleEvery: 2 },
+  maxRetainedSummaries: 3,
+  histogramDefinitions: [
+    { name: 'render_discontinuity_cells', unit: 'cells' as const, bounds: [0.2, 0.25] },
+    { name: 'render_residual_cells', unit: 'cells' as const, bounds: [0.2, 0.25] },
+  ],
+} as const
+
+const topology = {
+  cellUnits: 40_000n,
+  cells: [
+    { col: 0, row: 0, passable: true },
+    { col: 1, row: 0, passable: true },
+    { col: 0, row: 1, passable: false },
+    { col: 1, row: 1, passable: true },
+  ],
+} as const
+
+const openTopology = {
+  cellUnits: 40_000n,
+  cells: [
+    { col: 0, row: 0, passable: true },
+    { col: 1, row: 0, passable: true },
+    { col: 0, row: 1, passable: true },
+    { col: 1, row: 1, passable: true },
+  ],
+} as const
+
+const collinearTopology = {
+  cellUnits: 40_000n,
+  cells: [
+    { col: 0, row: 0, passable: true },
+    { col: 1, row: 0, passable: true },
+    { col: 2, row: 0, passable: true },
+  ],
+} as const
+
+const visibleContext = {
+  cameraWorldAnchor: { x: 0n, y: 0n },
+  scale: 1,
+  viewportPixels: { width: 1280, height: 720 },
+  visibility: 'visible' as const,
+}
+
+export const rawScenarios = {
+  ownPredictionAndRebase: [
+    {
+      kind: 'prediction-comparison' as const,
+      actorId: 'hero-own',
+      updateId: 'own-raw-error-1',
+      predictedReference: { atUS: 50_000n, inputCursor: 7n },
+      authoritativeReference: { atUS: 50_000n, inputCursor: 7n },
+      predicted: { x: 8_000n, y: 0n },
+      authoritative: { x: 0n, y: 0n },
+      correction: { mode: 'smooth' as const, from: { x: 8_000n, y: 0n }, to: { x: 0n, y: 0n } },
+    },
+    {
+      kind: 'prediction-rebase' as const,
+      actorId: 'hero-own',
+      updateId: 'own-rebase-1',
+      targetReference: { atUS: 100_000n, inputCursor: 7n },
+      beforeCurrent: { x: 8_000n, y: 0n },
+      afterCurrent: { x: 0n, y: 0n },
+    },
+  ],
+  histogramBoundaries: [
+    { kind: 'prediction-comparison' as const, actorId: 'hero-own', updateId: 'zero-known-1', predictedReference: { atUS: 1n, inputCursor: 1n }, authoritativeReference: { atUS: 1n, inputCursor: 1n }, predicted: { x: 0n, y: 0n }, authoritative: { x: 0n, y: 0n } },
+    { kind: 'prediction-comparison' as const, actorId: 'hero-own', updateId: 'point-one-1', predictedReference: { atUS: 2n, inputCursor: 2n }, authoritativeReference: { atUS: 2n, inputCursor: 2n }, predicted: { x: 4_000n, y: 0n }, authoritative: { x: 0n, y: 0n } },
+    { kind: 'prediction-comparison' as const, actorId: 'hero-own', updateId: 'point-two-five-1', predictedReference: { atUS: 3n, inputCursor: 3n }, authoritativeReference: { atUS: 3n, inputCursor: 3n }, predicted: { x: 10_000n, y: 0n }, authoritative: { x: 0n, y: 0n } },
+    { kind: 'prediction-comparison' as const, actorId: 'hero-own', updateId: 'overflow-1', predictedReference: { atUS: 4n, inputCursor: 4n }, authoritativeReference: { atUS: 4n, inputCursor: 4n }, predicted: { x: 12_000n, y: 0n }, authoritative: { x: 0n, y: 0n } },
+    { kind: 'prediction-comparison' as const, actorId: 'hero-own', updateId: 'unknown-zero-1', predictedReference: { atUS: 5n, inputCursor: 5n }, authoritativeReference: { atUS: 4n, inputCursor: 4n }, predicted: { x: 0n, y: 0n }, authoritative: { x: 0n, y: 0n } },
+  ],
+  incomparableThenComparable: [
+    {
+      kind: 'prediction-comparison' as const,
+      actorId: 'hero-own',
+      updateId: 'bad-comparator-1',
+      predictedReference: { atUS: 100_000n, inputCursor: 7n },
+      authoritativeReference: { atUS: 0n, inputCursor: 6n },
+      predicted: { x: 0n, y: 0n },
+      authoritative: { x: 0n, y: 0n },
+    },
+    {
+      kind: 'prediction-comparison' as const,
+      actorId: 'hero-own',
+      updateId: 'fixed-comparator-1',
+      predictedReference: { atUS: 100_000n, inputCursor: 7n },
+      authoritativeReference: { atUS: 100_000n, inputCursor: 7n },
+      predicted: { x: 8_000n, y: 0n },
+      authoritative: { x: 0n, y: 0n },
+    },
+  ],
+  wrongOpponentRender: [{
+    kind: 'render-update' as const,
+    actorId: 'hero-opponent',
+    updateId: 'opponent-render-defect-1',
+    renderTimeUS: 100_000n,
+    expectedPathPosition: { x: 4_000n, y: 0n },
+    rendererBefore: { x: 4_000n, y: 0n },
+    rendererAfter: { x: 12_000n, y: 0n },
+    allowedPath: [{ from: { x: 0n, y: 0n }, to: { x: 40_000n, y: 0n } }],
+    topology,
+    contextBefore: visibleContext,
+    contextAfter: visibleContext,
+    authoritativeCorrectionApplied: false,
+  }],
+  diagonalCorner: [{
+    kind: 'render-update' as const,
+    actorId: 'hero-opponent',
+    updateId: 'corner-defect-1',
+    renderTimeUS: 40_000n,
+    expectedPathPosition: { x: 40_000n, y: 0n },
+    rendererBefore: { x: 0n, y: 0n },
+    rendererAfter: { x: 40_000n, y: 40_000n },
+    allowedPath: [
+      { from: { x: 0n, y: 0n }, to: { x: 40_000n, y: 0n } },
+      { from: { x: 40_000n, y: 0n }, to: { x: 40_000n, y: 40_000n } },
+    ],
+    topology,
+    contextBefore: visibleContext,
+    contextAfter: visibleContext,
+    authoritativeCorrectionApplied: false,
+  }],
+  openTopologyChord: [{
+    kind: 'render-update' as const, actorId: 'hero-opponent', updateId: 'open-chord-1', renderTimeUS: 80_000n,
+    expectedPathPosition: { x: 40_000n, y: 40_000n }, rendererBefore: { x: 0n, y: 0n }, rendererAfter: { x: 40_000n, y: 40_000n },
+    allowedPath: [{ from: { x: 0n, y: 0n }, to: { x: 40_000n, y: 0n } }, { from: { x: 40_000n, y: 0n }, to: { x: 40_000n, y: 40_000n } }],
+    topology: openTopology, contextBefore: visibleContext, contextAfter: visibleContext, authoritativeCorrectionApplied: false,
+  }],
+  openTopologyLegalL: [
+    { kind: 'render-update' as const, actorId: 'hero-opponent', updateId: 'open-L-horizontal-1', renderTimeUS: 40_000n, expectedPathPosition: { x: 40_000n, y: 0n }, rendererBefore: { x: 0n, y: 0n }, rendererAfter: { x: 40_000n, y: 0n }, allowedPath: [{ from: { x: 0n, y: 0n }, to: { x: 40_000n, y: 0n } }], topology: openTopology, contextBefore: visibleContext, contextAfter: visibleContext, authoritativeCorrectionApplied: false },
+    { kind: 'render-update' as const, actorId: 'hero-opponent', updateId: 'open-L-vertical-1', renderTimeUS: 80_000n, expectedPathPosition: { x: 40_000n, y: 40_000n }, rendererBefore: { x: 40_000n, y: 0n }, rendererAfter: { x: 40_000n, y: 40_000n }, allowedPath: [{ from: { x: 40_000n, y: 0n }, to: { x: 40_000n, y: 40_000n } }], topology: openTopology, contextBefore: visibleContext, contextAfter: visibleContext, authoritativeCorrectionApplied: false },
+  ],
+  collinearAllowedRun: [{
+    kind: 'render-update' as const,
+    actorId: 'hero-opponent',
+    updateId: 'collinear-run-1',
+    renderTimeUS: 80_000n,
+    expectedPathPosition: { x: 80_000n, y: 0n },
+    rendererBefore: { x: 0n, y: 0n },
+    rendererAfter: { x: 80_000n, y: 0n },
+    allowedPath: [
+      { from: { x: 0n, y: 0n }, to: { x: 40_000n, y: 0n } },
+      { from: { x: 40_000n, y: 0n }, to: { x: 80_000n, y: 0n } },
+    ],
+    topology: collinearTopology,
+    contextBefore: visibleContext,
+    contextAfter: visibleContext,
+    authoritativeCorrectionApplied: false,
+  }],
+  disconnectedCollinearRun: [{
+    kind: 'render-update' as const,
+    actorId: 'hero-opponent',
+    updateId: 'collinear-gap-1',
+    renderTimeUS: 80_000n,
+    expectedPathPosition: { x: 80_000n, y: 0n },
+    rendererBefore: { x: 0n, y: 0n },
+    rendererAfter: { x: 80_000n, y: 0n },
+    allowedPath: [
+      { from: { x: 0n, y: 0n }, to: { x: 20_000n, y: 0n } },
+      { from: { x: 60_000n, y: 0n }, to: { x: 80_000n, y: 0n } },
+    ],
+    topology: collinearTopology,
+    contextBefore: visibleContext,
+    contextAfter: visibleContext,
+    authoritativeCorrectionApplied: false,
+  }],
+  legalRenderAndTransitions: [
+    {
+      kind: 'render-update' as const,
+      actorId: 'hero-opponent',
+      updateId: 'legal-corner-axis-1',
+      renderTimeUS: 40_000n,
+      expectedPathPosition: { x: 40_000n, y: 0n },
+      rendererBefore: { x: 0n, y: 0n },
+      rendererAfter: { x: 40_000n, y: 0n },
+      allowedPath: [{ from: { x: 0n, y: 0n }, to: { x: 40_000n, y: 0n } }],
+      topology,
+      contextBefore: visibleContext,
+      contextAfter: visibleContext,
+      authoritativeCorrectionApplied: false,
+    },
+    {
+      kind: 'render-update' as const,
+      actorId: 'hero-opponent',
+      updateId: 'legal-bomb-stop-1',
+      renderTimeUS: 200_000n,
+      expectedPathPosition: { x: 79_996n, y: 0n },
+      rendererBefore: { x: 79_996n, y: 0n },
+      rendererAfter: { x: 79_996n, y: 0n },
+      allowedPath: [{ from: { x: 40_000n, y: 0n }, to: { x: 79_996n, y: 0n } }],
+      topology,
+      contextBefore: visibleContext,
+      contextAfter: visibleContext,
+      authoritativeCorrectionApplied: false,
+    },
+    {
+      kind: 'render-update' as const,
+      actorId: 'hero-own',
+      updateId: 'camera-scale-resize-background-1',
+      renderTimeUS: 220_000n,
+      expectedPathPosition: { x: 40_000n, y: 0n },
+      rendererBefore: { x: 40_000n, y: 0n },
+      rendererAfter: { x: 40_000n, y: 0n },
+      allowedPath: [{ from: { x: 0n, y: 0n }, to: { x: 40_000n, y: 0n } }],
+      topology,
+      contextBefore: visibleContext,
+      contextAfter: {
+        cameraWorldAnchor: { x: 80_000n, y: 40_000n },
+        scale: 1.5,
+        viewportPixels: { width: 375, height: 667 },
+        visibility: 'hidden' as const,
+      },
+      authoritativeCorrectionApplied: false,
+    },
+  ],
+  legalTwoAxisCorner: [{
+    kind: 'render-update' as const, actorId: 'hero-opponent', updateId: 'legal-two-axis-corner-1', renderTimeUS: 80_000n,
+    expectedPathPosition: { x: 40_000n, y: 40_000n }, rendererBefore: { x: 40_000n, y: 0n }, rendererAfter: { x: 40_000n, y: 40_000n },
+    allowedPath: [{ from: { x: 0n, y: 0n }, to: { x: 40_000n, y: 0n } }, { from: { x: 40_000n, y: 0n }, to: { x: 40_000n, y: 40_000n } }],
+    topology, contextBefore: visibleContext, contextAfter: visibleContext, authoritativeCorrectionApplied: false,
+  }],
+  visibleCameraMotion: [{
+    kind: 'render-update' as const, actorId: 'hero-own', updateId: 'visible-camera-motion-1', renderTimeUS: 100_000n,
+    expectedPathPosition: { x: 40_000n, y: 0n }, rendererBefore: { x: 40_000n, y: 0n }, rendererAfter: { x: 40_000n, y: 0n },
+    allowedPath: [{ from: { x: 0n, y: 0n }, to: { x: 40_000n, y: 0n } }], topology, contextBefore: visibleContext,
+    contextAfter: { ...visibleContext, cameraWorldAnchor: { x: 80_000n, y: 40_000n } }, authoritativeCorrectionApplied: false,
+  }],
+  visibleResizeScale: [{
+    kind: 'render-update' as const, actorId: 'hero-own', updateId: 'visible-resize-scale-1', renderTimeUS: 110_000n,
+    expectedPathPosition: { x: 40_000n, y: 0n }, rendererBefore: { x: 40_000n, y: 0n }, rendererAfter: { x: 40_000n, y: 0n },
+    allowedPath: [{ from: { x: 0n, y: 0n }, to: { x: 40_000n, y: 0n } }], topology, contextBefore: visibleContext,
+    contextAfter: { ...visibleContext, scale: 1.5, viewportPixels: { width: 375, height: 667 } }, authoritativeCorrectionApplied: false,
+  }],
+  backgroundEntry: [{
+    kind: 'render-update' as const, actorId: 'hero-own', updateId: 'background-entry-1', renderTimeUS: 120_000n,
+    expectedPathPosition: { x: 40_000n, y: 0n }, rendererBefore: { x: 40_000n, y: 0n }, rendererAfter: { x: 40_000n, y: 0n },
+    allowedPath: [{ from: { x: 0n, y: 0n }, to: { x: 40_000n, y: 0n } }], topology, contextBefore: visibleContext,
+    contextAfter: { ...visibleContext, visibility: 'hidden' as const }, authoritativeCorrectionApplied: false,
+  }],
+  backgroundReturn: [{
+    kind: 'render-update' as const, actorId: 'hero-own', updateId: 'background-return-1', renderTimeUS: 130_000n,
+    expectedPathPosition: { x: 40_000n, y: 0n }, rendererBefore: { x: 40_000n, y: 0n }, rendererAfter: { x: 40_000n, y: 0n },
+    allowedPath: [{ from: { x: 0n, y: 0n }, to: { x: 40_000n, y: 0n } }], topology,
+    contextBefore: { ...visibleContext, visibility: 'hidden' as const }, contextAfter: visibleContext, authoritativeCorrectionApplied: false,
+  }],
+  frameAndRecovery: [
+    {
+      kind: 'frame' as const,
+      actorId: 'hero-own',
+      updateId: 'frame-stall-1',
+      previousRafMS: 1_000,
+      rafMS: 1_100,
+    },
+    {
+      kind: 'interpolation-state' as const,
+      actorId: 'hero-opponent',
+      updateId: 'snapshot-recovery-1',
+      renderTimeUS: 200_000n,
+      underflowMS: 200,
+      extrapolationMS: 40,
+      holdMS: 160,
+      recoveryFrom: { x: 8_000n, y: 0n },
+      recoveryTo: { x: 0n, y: 0n },
+    },
+  ],
+  positiveLoAF: [{ kind: 'frame' as const, actorId: 'hero-own', updateId: 'frame-loaf-1', previousRafMS: 2_000, rafMS: 2_060, longAnimationFrameMS: 55 }],
+  inputAndNetwork: [
+    {
+      kind: 'input-render' as const,
+      actorId: 'hero-own',
+      updateId: 'input-rAF-1',
+      inputAtMS: 1_000,
+      handlerStartedMS: 1_002,
+      firstRafHandOffMS: 1_020,
+    },
+    {
+      kind: 'network' as const,
+      actorId: 'hero-own',
+      updateId: 'network-sample-1',
+      observedAtMS: 1_050,
+      connectionEpoch: 'connection-epoch-7',
+      inputSentMS: 1_005,
+      acknowledgementReceivedMS: 1_035,
+      inputCursor: 7n,
+      rttMS: 40,
+      previousSnapshotReceivedMS: 1_000,
+      previousSnapshotEpoch: 'connection-epoch-7',
+      snapshotReceivedMS: 1_030,
+      snapshotEpoch: 'connection-epoch-7',
+      snapshotAgeEstimateMS: 20,
+      snapshotAgeUncertaintyMS: 5,
+      wsBufferedBytes: 128,
+    },
+    {
+      kind: 'network' as const, actorId: 'hero-own', updateId: 'network-pending-2', observedAtMS: 1_050, connectionEpoch: 'connection-epoch-7',
+      pendingInputSinceMS: 1_005, pendingInputCursor: 8n,
+    },
+    {
+      kind: 'network' as const,
+      actorId: 'hero-own',
+      updateId: 'network-cross-epoch-1',
+      observedAtMS: 1_100,
+      connectionEpoch: 'connection-epoch-8',
+      previousSnapshotReceivedMS: 1_030,
+      previousSnapshotEpoch: 'connection-epoch-7',
+      snapshotReceivedMS: 1_100,
+      snapshotEpoch: 'connection-epoch-8',
+      snapshotAgeEstimateMS: 15,
+      snapshotAgeUncertaintyMS: 4,
+    },
+  ],
+  detailCap: [
+    {
+      kind: 'render-update' as const,
+      actorId: 'hero-opponent',
+      updateId: 'jump-a',
+      renderTimeUS: 100_000n,
+      expectedPathPosition: { x: 0n, y: 0n },
+      rendererBefore: { x: 0n, y: 0n },
+      rendererAfter: { x: 8_000n, y: 0n },
+      allowedPath: [{ from: { x: 0n, y: 0n }, to: { x: 40_000n, y: 0n } }],
+      topology,
+      contextBefore: visibleContext,
+      contextAfter: visibleContext,
+      authoritativeCorrectionApplied: false,
+    },
+    {
+      kind: 'render-update' as const,
+      actorId: 'hero-opponent',
+      updateId: 'jump-b',
+      renderTimeUS: 200_000n,
+      expectedPathPosition: { x: 0n, y: 0n },
+      rendererBefore: { x: 0n, y: 0n },
+      rendererAfter: { x: 10_000n, y: 0n },
+      allowedPath: [{ from: { x: 0n, y: 0n }, to: { x: 40_000n, y: 0n } }],
+      topology,
+      contextBefore: visibleContext,
+      contextAfter: visibleContext,
+      authoritativeCorrectionApplied: false,
+    },
+    {
+      kind: 'render-update' as const, actorId: 'hero-opponent', updateId: 'jump-c', renderTimeUS: 300_000n,
+      expectedPathPosition: { x: 0n, y: 0n }, rendererBefore: { x: 0n, y: 0n }, rendererAfter: { x: 12_000n, y: 0n },
+      allowedPath: [{ from: { x: 0n, y: 0n }, to: { x: 40_000n, y: 0n } }], topology, contextBefore: visibleContext, contextAfter: visibleContext, authoritativeCorrectionApplied: false,
+    },
+  ],
+} as const
+
+export const expectedSnapshots = {
+  histogramBoundaries: {
+    aggregate: { name: 'prediction_error_cells', unit: 'cells', bounds: [0, 0.1, 0.25], bucketCounts: [1, 1, 1, 1], count: 4, sum: 0.65, max: 0.3 },
+    unknown: { actorId: 'hero-own', updateId: 'unknown-zero-1', state: 'unknown', reason: 'reference_time_or_cursor_mismatch' },
+  },
+  ownPredictionAndRebase: {
+    histograms: {
+      prediction_error_cells: [0.2],
+      prediction_rebase_cells: [0.2],
+      render_correction_cells: [0.2],
+    },
+    counters: { render_correction_total: 1 },
+    classifications: [{ actorId: 'hero-own', updateId: 'own-raw-error-1', state: 'comparable' }],
+  },
+  incomparableThenComparable: {
+    histograms: { prediction_error_cells: [0.2] },
+    counters: { prediction_comparison_unknown_total: 1 },
+    classifications: [
+      { actorId: 'hero-own', updateId: 'bad-comparator-1', state: 'unknown', reason: 'reference_time_or_cursor_mismatch' },
+      { actorId: 'hero-own', updateId: 'fixed-comparator-1', state: 'comparable' },
+    ],
+  },
+  wrongOpponentRender: {
+    histograms: { render_discontinuity_cells: [0.2], render_residual_cells: [0.2] },
+    counters: { visible_jump_total: 1 },
+    incident: { actorId: 'hero-opponent', updateId: 'opponent-render-defect-1', detectors: ['render_discontinuity', 'render_residual', 'visible_jump'] },
+    buckets: { render_discontinuity_cells: { unit: 'cells', bounds: [0.2, 0.25], bucketCounts: [1, 0, 0] }, render_residual_cells: { unit: 'cells', bounds: [0.2, 0.25], bucketCounts: [1, 0, 0] } },
+  },
+  diagonalCorner: {
+    counters: { render_path_violation_total: 1, visible_jump_total: 1 },
+    incident: { actorId: 'hero-opponent', updateId: 'corner-defect-1', detectors: ['render_discontinuity', 'render_path_violation', 'visible_jump'] },
+  },
+  openTopologyChord: { counters: { render_path_violation_total: 1 }, histograms: { render_residual_cells: [] } },
+  openTopologyLegalL: { counters: { render_path_violation_total: 0 }, histograms: { render_residual_cells: [] } },
+  collinearAllowedRun: {
+    counters: { render_path_violation_total: 0, visible_jump_total: 0 },
+    histograms: { render_discontinuity_cells: [], render_residual_cells: [] },
+    incidents: [],
+  },
+  disconnectedCollinearRun: {
+    counters: { render_path_violation_total: 1, visible_jump_total: 0 },
+    histograms: { render_discontinuity_cells: [], render_residual_cells: [] },
+    incidents: [{
+      actorId: 'hero-opponent',
+      updateId: 'collinear-gap-1',
+      detectors: ['render_path_violation'],
+      detailStored: true,
+    }],
+  },
+  legalRenderAndTransitions: {
+    counters: { render_path_violation_total: 0, visible_jump_total: 0 },
+    histograms: { render_discontinuity_cells: [] },
+  },
+  legalIndependentTransition: { counters: { render_path_violation_total: 0, visible_jump_total: 0 }, histograms: { render_discontinuity_cells: [], render_residual_cells: [] } },
+  frameAndRecovery: {
+    histograms: { frame_interval_ms: [100], interp_underrun_ms: [200], extrapolation_ms: [40], render_hold_ms: [160], extrapolation_recovery_cells: [0.2] },
+    counters: { frame_over_budget_total: 1, long_animation_frame_total: 0, interpolation_underflow_total: 1, interpolation_recovery_total: 1 },
+  },
+  positiveLoAF: { histograms: { frame_interval_ms: [60], long_animation_frame_ms: [55] }, counters: { frame_over_budget_total: 1, long_animation_frame_total: 1 } },
+  inputAndNetwork: {
+    histograms: {
+      input_handler_delay_ms: [2], input_to_render_ms: [20], input_ack_ms: [30], input_pending_ms: [45], rtt_ms: [40],
+      snapshot_interval_ms: [30], snapshot_age_ms: [20], snapshot_age_uncertainty_ms: [5], ws_buffered_bytes: [128],
+    },
+    counters: { snapshot_epoch_unknown_total: 1 },
+    classifications: [{ actorId: 'hero-own', updateId: 'network-cross-epoch-1', state: 'unknown', reason: 'connection_epoch_mismatch' }],
+  },
+  detailCap: {
+    histograms: { render_discontinuity_cells: [0.2, 0.25, 0.3], render_residual_cells: [0.2, 0.25, 0.3] },
+    counters: { visible_jump_total: 3, telemetry_dropped_details_total: 2 },
+    incidents: [
+      { actorId: 'hero-opponent', updateId: 'jump-a', detectors: ['render_discontinuity', 'render_residual', 'visible_jump'], detailStored: true },
+      { actorId: 'hero-opponent', updateId: 'jump-b', detectors: ['render_discontinuity', 'render_residual', 'visible_jump'], detailStored: false },
+      { actorId: 'hero-opponent', updateId: 'jump-c', detectors: ['render_discontinuity', 'render_residual', 'visible_jump'], detailStored: false },
+    ],
+  },
+  detailSamplingBuckets: {
+    render_discontinuity_cells: { unit: 'cells', bounds: [0.2, 0.25], bucketCounts: [1, 1, 1] },
+    render_residual_cells: { unit: 'cells', bounds: [0.2, 0.25], bucketCounts: [1, 1, 1] },
+  },
+  detailSamplingOnly: {
+    histograms: { render_discontinuity_cells: [0.2, 0.25, 0.3], render_residual_cells: [0.2, 0.25, 0.3] },
+    counters: { visible_jump_total: 3, telemetry_dropped_details_total: 1 },
+    incidents: [
+      { actorId: 'hero-opponent', updateId: 'jump-a', detectors: ['render_discontinuity', 'render_residual', 'visible_jump'], detailStored: true },
+      { actorId: 'hero-opponent', updateId: 'jump-b', detectors: ['render_discontinuity', 'render_residual', 'visible_jump'], detailStored: false },
+      { actorId: 'hero-opponent', updateId: 'jump-c', detectors: ['render_discontinuity', 'render_residual', 'visible_jump'], detailStored: true },
+    ],
+  },
+} as const
+
+export const invalidHistogramDefinitions = [
+  { id: 'rejects unordered experimental bounds', value: [{ name: 'prediction_error_cells', unit: 'cells' as const, bounds: [0.25, 0.1] }] },
+  { id: 'rejects non-finite experimental bounds', value: [{ name: 'prediction_error_cells', unit: 'cells' as const, bounds: [Number.POSITIVE_INFINITY] }] },
+  { id: 'rejects a metric unit mismatch', value: [{ name: 'prediction_error_cells', unit: 'milliseconds' as const, bounds: [0.1] }] },
+] as const
+
+export const browserHarnessContract = {
+  provenance: 'programmatic-input-to-rAF-proxy',
+  intentionalStallMS: 100,
+  overheadSampleCount: 20,
+  requires: ['requestAnimationFrame', 'performance.now'],
+  doesNotClaim: ['SMT acceptance', 'physical pixel latency', 'device performance threshold', '500-duel lab result'],
+} as const

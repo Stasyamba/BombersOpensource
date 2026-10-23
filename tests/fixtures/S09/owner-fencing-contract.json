@@ -1,0 +1,14 @@
+{
+  "format": "s09-owner-fencing-v1",
+  "temporary_database_prefix": "bombers_s09_",
+  "advisory_lock_key": 614784903,
+  "probe_interval": "1s",
+  "probe_timeout": "1s",
+  "maximum_proof_age": "5s",
+  "harness_timeout": "5s",
+  "cleanup_timeout": "2s",
+  "first_generation": 1,
+  "existing_generation": 7,
+  "initial_runtime_state": "recovering",
+  "allowed_runtime_states": ["recovering", "serving", "draining"]
+}

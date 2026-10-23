@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>W00 shared component harness</title>
+    <style>
+      :root {
+        --w00-calibration-duration: 120ms;
+        --w00-calibration-too-slow: 2s;
+      }
+
+      [data-motion-calibration="valid"] {
+        animation: w00-calibration-fade var(--w00-calibration-duration) linear;
+        transition: transform var(--w00-calibration-duration) ease-out, opacity 80ms ease-out;
+      }
+
+      #adapter-motion-too-slow {
+        transition: transform var(--w00-calibration-too-slow) linear !important;
+      }
+
+      #adapter-motion-forbidden-property {
+        transition: width 80ms linear !important;
+      }
+
+      #adapter-motion-mismatched-valid {
+        transition-delay: 0ms, 20ms !important;
+        transition-duration: var(--w00-calibration-duration) !important;
+        transition-property: transform, opacity !important;
+      }
+
+      #adapter-motion-mismatched-forbidden {
+        transition-delay: 0ms !important;
+        transition-duration: 80ms !important;
+        transition-property: opacity, width !important;
+      }
+
+      #adapter-motion-retained {
+        animation: w00-calibration-fade 80ms linear !important;
+        transition: opacity 80ms linear !important;
+      }
+
+      #adapter-border-visible,
+      #adapter-border-none,
+      #adapter-border-zero {
+        border-color: rgb(18, 52, 86) !important;
+      }
+
+      #adapter-border-visible {
+        border-style: solid !important;
+        border-width: 2px !important;
+      }
+
+      #adapter-border-none {
+        border-style: none !important;
+        border-width: 2px !important;
+      }
+
+      #adapter-border-zero {
+        border-style: solid !important;
+        border-width: 0 !important;
+      }
+
+      @keyframes w00-calibration-fade {
+        from { opacity: 0.9; transform: translateY(1px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        [data-motion-calibration="valid"] {
+          animation: none !important;
+          transition: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="./shared-components.harness.tsx"></script>
+  </body>
+</html>

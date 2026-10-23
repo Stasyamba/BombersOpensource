@@ -1,0 +1,27 @@
+{
+  "version": "s01-session/v1",
+  "token_bytes": 32,
+  "heartbeat_seconds": 5,
+  "inactivity_microseconds": 30000000,
+  "first_expired_microseconds": 30000001,
+  "token_hash": "sha256",
+  "active_session_error": "session is already active",
+  "connection_active_error": "session control connection is active",
+  "operation": {
+    "key_prefix": "session:login:",
+    "hash_domain": "s01-login/v1\n",
+    "kind": "profile.create",
+    "outcome_status": "created",
+    "outbox_type": "profile.created"
+  },
+  "starter": {
+    "experience": 0,
+    "level": 1,
+    "gold": 0,
+    "crystal": 0,
+    "premium": 100,
+    "energy": 40,
+    "owned_characters": ["joe", "r2-d3"],
+    "selected_character": "joe"
+  }
+}

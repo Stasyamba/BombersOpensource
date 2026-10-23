@@ -1,0 +1,193 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bombers.local/contracts/fixtures/f03/v1/schema.json",
+  "title": "Bombers F03 shared fixture v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "units", "source", "case", "rules", "content", "seed", "phase", "expected"],
+  "properties": {
+    "version": { "const": "bombers.fixture/v1" },
+    "units": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["coordinate", "coordinate_units_per_cell", "time"],
+      "properties": {
+        "coordinate": { "const": "world_units" },
+        "coordinate_units_per_cell": { "const": 40000 },
+        "time": { "const": "microseconds" }
+      }
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["document", "sections"],
+      "properties": {
+        "document": { "enum": ["specs/tech/accepted-foundation.md", "specs/tech/implementation.md"] },
+        "sections": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } }
+      }
+    },
+    "case": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "title"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "title": { "type": "string", "minLength": 1 }
+      }
+    },
+    "rules": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["revision"],
+      "properties": { "revision": { "type": "string", "minLength": 1 } }
+    },
+    "content": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["movement", "hazards"],
+      "properties": {
+        "movement": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["start", "speed_units_per_second", "duration_us"],
+          "properties": {
+            "start": { "$ref": "#/$defs/point" },
+            "speed_units_per_second": { "$ref": "#/$defs/positiveSafeInteger" },
+            "duration_us": { "$ref": "#/$defs/positiveSafeInteger" }
+          }
+        },
+        "hazards": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "position"],
+            "properties": {
+              "id": { "type": "string", "minLength": 1 },
+              "position": { "$ref": "#/$defs/point" }
+            }
+          }
+        },
+        "movement_scene": { "$ref": "#/$defs/movementScene" }
+      }
+    },
+    "seed": { "type": "string", "pattern": "^(0|[1-9][0-9]*)$" },
+    "phase": { "enum": ["after_step"] },
+    "expected": { "$ref": "#/$defs/outcome" },
+    "control_defect": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "contacts", "reason"],
+      "properties": {
+        "path": { "$ref": "#/$defs/path" },
+        "contacts": { "$ref": "#/$defs/contacts" },
+        "reason": { "type": "string", "minLength": 1 }
+      }
+    }
+  },
+  "$defs": {
+    "safeInteger": { "type": "integer", "minimum": -9007199254740991, "maximum": 9007199254740991 },
+    "nonNegativeSafeInteger": { "type": "integer", "minimum": 0, "maximum": 9007199254740991 },
+    "positiveSafeInteger": { "type": "integer", "minimum": 1, "maximum": 9007199254740991 },
+    "point": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["x", "y"],
+      "properties": { "x": { "$ref": "#/$defs/safeInteger" }, "y": { "$ref": "#/$defs/safeInteger" } }
+    },
+    "pathPoint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["at_us", "position"],
+      "properties": {
+        "at_us": { "$ref": "#/$defs/nonNegativeSafeInteger" },
+        "position": { "$ref": "#/$defs/point" }
+      }
+    },
+    "contact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "first_contact_us", "position"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "first_contact_us": { "$ref": "#/$defs/nonNegativeSafeInteger" },
+        "position": { "$ref": "#/$defs/point" }
+      }
+    },
+    "path": { "type": "array", "minItems": 2, "items": { "$ref": "#/$defs/pathPoint" } },
+    "contacts": { "type": "array", "items": { "$ref": "#/$defs/contact" } },
+    "outcome": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "contacts"],
+      "properties": {
+        "path": { "$ref": "#/$defs/path" },
+        "contacts": { "$ref": "#/$defs/contacts" }
+      }
+    },
+    "cell": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["col", "row", "passable"],
+      "properties": {
+        "col": { "$ref": "#/$defs/nonNegativeSafeInteger" },
+        "row": { "$ref": "#/$defs/nonNegativeSafeInteger" },
+        "passable": { "type": "boolean" }
+      }
+    },
+    "mapTopology": {
+      "type": "object",
+      "description": "The loader requires every in-bounds (col,row) in width_cells×height_cells exactly once.",
+      "additionalProperties": false,
+      "required": ["width_cells", "height_cells", "cells"],
+      "properties": {
+        "width_cells": { "$ref": "#/$defs/positiveSafeInteger" },
+        "height_cells": { "$ref": "#/$defs/positiveSafeInteger" },
+        "cells": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/cell" } }
+      }
+    },
+    "initialActor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "position", "state"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "position": { "$ref": "#/$defs/point" },
+        "state": { "type": "string", "minLength": 1 }
+      }
+    },
+    "bombState": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "owner_id", "position", "occupies_cell", "state"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "owner_id": { "type": "string", "minLength": 1 },
+        "position": { "$ref": "#/$defs/point" },
+        "occupies_cell": { "type": "boolean" },
+        "state": { "type": "string", "minLength": 1 }
+      }
+    },
+    "timedDirection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["at_us", "direction"],
+      "properties": {
+        "at_us": { "$ref": "#/$defs/nonNegativeSafeInteger" },
+        "direction": { "enum": ["up", "down", "left", "right", "none"] }
+      }
+    },
+    "movementScene": {
+      "type": "object",
+      "description": "The loader requires actor.position to equal content.movement.start and inputs to have strictly increasing at_us.",
+      "additionalProperties": false,
+      "required": ["map", "actor", "bombs", "inputs"],
+      "properties": {
+        "map": { "$ref": "#/$defs/mapTopology" },
+        "actor": { "$ref": "#/$defs/initialActor" },
+        "bombs": { "type": "array", "items": { "$ref": "#/$defs/bombState" } },
+        "inputs": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/timedDirection" } }
+      }
+    }
+  }
+}

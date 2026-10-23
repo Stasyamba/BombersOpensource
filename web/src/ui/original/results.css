@@ -1,0 +1,37 @@
+.lobby.results-page.original-results{width:min(526px,100%);max-width:none;min-height:0;padding:20px;margin:0 auto;background:none;color:#ffeeca;font-family:OriginalRegular,sans-serif}
+.original-results .results-full{position:relative;width:486px;max-width:100%;min-height:406px;margin:0;padding:22px 18px 18px;border:3px solid #322a17;border-radius:60px;background:#302719 url('/original/windows/bg.jpg');overflow:hidden}
+.original-results .result-close{position:absolute;right:14px;top:10px;width:44px;height:44px;z-index:1;min-height:44px;border:0;padding:0;border-radius:0;clip-path:none;background:url('/original/commonbuttons/closeButton.png') center/44px 44px no-repeat}
+.original-results .result-close:hover{background-image:url('/original/commonbuttons/closeButtonOver.png')}
+.original-results .results-heading{display:block;text-align:center;margin:0 26px 12px}
+.original-result-caption{font:24px OriginalCondensed;color:#fcd14f}
+.original-results .results-heading h1{font:32px OriginalCondensed;color:#ffda69;line-height:1.1;margin:6px 0}
+.original-results .results-heading .kicker{font:12px OriginalRegular;color:#dfc69b;margin:6px 0;text-transform:none;letter-spacing:0}
+.original-results .results-heading .profile{font:15px OriginalCondensed;color:#d9bd90;overflow-wrap:anywhere;margin:8px 0 0;text-align:center}
+.original-results .results-heading .profile br{display:none}.original-results .results-heading .profile b{margin-left:8px}
+.original-results .result-explanation{font:14px OriginalRegular;color:#ead4ab;margin:10px 2px;line-height:1.4}
+.original-results .results-table-wrap{margin:12px 0 0}.original-results .results-table{font:16px OriginalCondensed;table-layout:fixed}
+.original-results .results-table caption{font:20px OriginalCondensed;color:#efcb7a;padding-bottom:8px}
+.original-results .results-table th,.original-results .results-table td{border-color:#786344;padding:10px 5px}
+.original-results .results-table thead{font:13px OriginalRegular;color:#d9bf8d}
+.original-results .results-table th:first-child,.original-results .results-table td:first-child{width:48px;padding-left:4px;white-space:nowrap}
+.original-results .results-table th:nth-child(3),.original-results .results-table th:nth-child(4),.original-results .results-table td:nth-child(3),.original-results .results-table td:nth-child(4){width:53px}
+.original-results .result-player{gap:6px;align-items:center}.original-results .result-portrait{width:32px;height:32px}
+.original-results .result-player small,.original-results .results-table td small{color:#dec69c;font:12px OriginalRegular}
+.original-results .result-nickname{font:18px OriginalCondensed;color:#ffe39a}.original-results .result-self{font:12px OriginalRegular;color:#ffdf68}
+.original-results .result-outcome{font:13px OriginalRegular;color:#f0d8ab}.original-results .own-result-row{background:#ffe3a511}
+.original-results .result-place b{font:22px OriginalCondensed;color:#f3d282}
+.original-results .own-result{display:block;margin:16px -18px -18px;padding:18px 16px 22px;border:0;background:#201b13 url('/original/windows/bgDark.jpg');text-align:center}
+.original-results .own-result h2{font:24px OriginalCondensed;color:#d5bf91;margin:0 0 8px}
+.original-results .original-loot{min-height:100px;padding:8px 0 22px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:url('/original/pagegame/windows/gameresult/sheild.png') bottom center/244px 60px no-repeat;color:#ffe89a;font:18px OriginalCondensed}
+.original-results .result-cup{width:48px;height:46px;object-fit:contain}.original-results .own-result .loot-receipt{margin-top:10px;font:14px OriginalRegular;color:#d4bf99}
+.original-results .level-awards{position:relative;margin:18px 0 0;padding:14px 0 0;border:0;border-top:1px solid #937245}
+.original-results .level-awards h2{font:23px OriginalCondensed;color:#ffda69}.original-results .level-awards li{font:16px OriginalCondensed}.original-results .level-awards p{color:#dbc49c}
+.original-results .profile-progress{border:2px solid #5c492d;border-radius:16px;padding:16px;background:#201b13 url('/original/windows/bgDark.jpg');margin:18px 0;color:#ffe6bb;font-family:OriginalRegular}
+.original-results .progress-level b{font:38px OriginalCondensed;color:#f8cc55}.original-results .progress-heading h2{font:23px OriginalCondensed;color:#e9c477}.original-results .progress-heading span,.original-results .next-level-reward{color:#dac398}
+.original-results .progress-track progress{background:#251d13;accent-color:#eabc48}.original-results .progress-track progress::-webkit-progress-bar{background:#251d13}.original-results .progress-track progress::-webkit-progress-value{background:#eabc48}.original-results .progress-track progress::-moz-progress-bar{background:#eabc48}
+.original-results .results-actions{gap:10px;margin-top:14px}.original-results .results-actions button{font:22px OriginalCondensed;color:#ffe39b;border:2px solid #937044;border-radius:3px;background:#443523 url('/original/windows/bgDark.jpg');min-height:48px;padding:8px 16px;white-space:normal}
+.original-results .results-actions p{font:15px OriginalRegular;color:#dec59e;line-height:1.4}
+.original-results button:focus-visible,.original-results h1:focus-visible{outline:3px solid #fff2ad;outline-offset:3px}
+@media(max-width:520px){
+ .lobby.results-page.original-results{padding:12px 8px}.original-results .results-full{padding:20px 10px 12px;border-radius:30px}.original-results .results-heading{margin-inline:25px}.original-results .results-heading h1{font-size:30px}.original-results .result-portrait{display:none}.original-results .results-table th:first-child,.original-results .results-table td:first-child{width:45px}.original-results .results-table th:nth-child(3),.original-results .results-table th:nth-child(4),.original-results .results-table td:nth-child(3),.original-results .results-table td:nth-child(4){width:43px}.original-results .own-result{margin-inline:-10px;margin-bottom:-12px}.original-results .profile-progress{padding:12px 10px;gap:10px}.original-results .results-actions button{padding-inline:8px;font-size:20px}.original-results .result-outcome{font-size:12px}
+}

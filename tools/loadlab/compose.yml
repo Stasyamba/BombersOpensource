@@ -1,0 +1,5 @@
+# Only used by the isolated load runner. Repeatable maps for before/after runs.
+services:
+  app:
+    environment:
+      BOMBERS_TEST_WORLD_SEED: '1'

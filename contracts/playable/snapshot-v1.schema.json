@@ -1,0 +1,498 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:bombers:playable:snapshot:v1",
+  "title": "Playable v1 snapshot. Text UTF-8 <=256KiB; unique player names and forward paths additionally checked by client. Optional HUD extensions use separate fallback validation.",
+  "type": "object",
+  "properties": {
+    "protocol_version": {
+      "const": 1
+    },
+    "type": {
+      "const": "snapshot"
+    },
+    "phase": {
+      "enum": [
+        "playing",
+        "result"
+      ]
+    },
+    "match_id": {
+      "type": "string",
+      "maxLength": 128,
+      "minLength": 1
+    },
+    "arena_code": {
+      "type": "string",
+      "maxLength": 64
+    },
+    "at_us": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "sequence": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "players": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "x": {
+            "type": "number",
+            "minimum": -0.5,
+            "maximum": 16.5
+          },
+          "y": {
+            "type": "number",
+            "minimum": -0.5,
+            "maximum": 10.5
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 96
+          },
+          "character": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "color": {
+            "type": "string",
+            "maxLength": 32
+          },
+          "health": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "max_health": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "charges": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "capacity": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "speed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "carry": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "invulnerable_until_us": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "cursor": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "alive": {
+            "type": "boolean"
+          },
+          "camouflage": {
+            "type": "boolean"
+          },
+          "held": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "up",
+                "down",
+                "left",
+                "right"
+              ]
+            },
+            "maxItems": 4,
+            "minItems": 0
+          },
+          "path": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "from_us": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "to_us": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "from_x": {
+                  "type": "number"
+                },
+                "from_y": {
+                  "type": "number"
+                },
+                "to_x": {
+                  "type": "number"
+                },
+                "to_y": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "from_us",
+                "to_us",
+                "from_x",
+                "from_y",
+                "to_x",
+                "to_y"
+              ],
+              "additionalProperties": true
+            },
+            "maxItems": 256,
+            "minItems": 0
+          },
+          "path_complete": {
+            "type": "boolean"
+          },
+          "applied_cursor": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "applied_at_us": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "ordinary_power_cells": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "level": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "bot_type": {
+            "type": "string",
+            "maxLength": 16
+          }
+        },
+        "required": [
+          "x",
+          "y",
+          "name",
+          "character",
+          "color",
+          "health",
+          "max_health",
+          "charges",
+          "capacity",
+          "speed",
+          "carry",
+          "invulnerable_until_us",
+          "cursor",
+          "alive",
+          "camouflage",
+          "held"
+        ],
+        "additionalProperties": true
+      },
+      "maxItems": 4,
+      "minItems": 1
+    },
+    "bombs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "x": {
+            "type": "number",
+            "minimum": -0.5,
+            "maximum": 16.5
+          },
+          "y": {
+            "type": "number",
+            "minimum": -0.5,
+            "maximum": 10.5
+          },
+          "kind": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "owner": {
+            "type": "string",
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "x",
+          "y",
+          "kind",
+          "owner"
+        ],
+        "additionalProperties": true
+      },
+      "maxItems": 512,
+      "minItems": 0
+    },
+    "fires": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "x": {
+            "type": "number",
+            "minimum": -0.5,
+            "maximum": 16.5
+          },
+          "y": {
+            "type": "number",
+            "minimum": -0.5,
+            "maximum": 10.5
+          },
+          "sprite": {
+            "enum": [
+              "cross",
+              "horizontal",
+              "vertical",
+              "left",
+              "right",
+              "up",
+              "down"
+            ]
+          }
+        },
+        "required": [
+          "x",
+          "y",
+          "sprite"
+        ],
+        "additionalProperties": true
+      },
+      "maxItems": 187,
+      "minItems": 0
+    },
+    "tiles": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "x": {
+            "type": "number",
+            "minimum": -0.5,
+            "maximum": 16.5
+          },
+          "y": {
+            "type": "number",
+            "minimum": -0.5,
+            "maximum": 10.5
+          },
+          "kind": {
+            "enum": [
+              "floor",
+              "crate",
+              "hard_wall",
+              "deadly_wall",
+              "visible_bonus"
+            ]
+          },
+          "bonus": {
+            "type": "string",
+            "maxLength": 64
+          }
+        },
+        "required": [
+          "x",
+          "y",
+          "kind"
+        ],
+        "additionalProperties": true
+      },
+      "maxItems": 187,
+      "minItems": 0
+    },
+    "mines": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "x": {
+            "type": "number",
+            "minimum": -0.5,
+            "maximum": 16.5
+          },
+          "y": {
+            "type": "number",
+            "minimum": -0.5,
+            "maximum": 10.5
+          },
+          "opacity": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "x",
+          "y",
+          "opacity"
+        ],
+        "additionalProperties": true
+      },
+      "maxItems": 512,
+      "minItems": 0
+    },
+    "smoke": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "x": {
+            "type": "number",
+            "minimum": -0.5,
+            "maximum": 16.5
+          },
+          "y": {
+            "type": "number",
+            "minimum": -0.5,
+            "maximum": 10.5
+          },
+          "id": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "starts_at_us": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "expires_at_us": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "x",
+          "y",
+          "id",
+          "starts_at_us",
+          "expires_at_us"
+        ],
+        "additionalProperties": true
+      },
+      "maxItems": 512,
+      "minItems": 0
+    },
+    "equipment": {
+      "type": "object",
+      "properties": {
+        "selected": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "items": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "type": "string",
+                    "maxLength": 64
+                  },
+                  "uses": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "total": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": [
+                  "code",
+                  "uses",
+                  "total"
+                ],
+                "additionalProperties": true
+              },
+              "maxItems": 64,
+              "minItems": 0
+            }
+          ]
+        },
+        "action": {
+          "type": "object",
+          "properties": {
+            "cursor": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "error": {
+              "type": "string",
+              "maxLength": 4096
+            }
+          },
+          "required": [
+            "cursor"
+          ],
+          "additionalProperties": true
+        }
+      },
+      "required": [
+        "selected",
+        "items",
+        "action"
+      ],
+      "additionalProperties": true
+    },
+    "server_epoch_id": {
+      "type": "string",
+      "maxLength": 128
+    },
+    "produced_at_ms": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "winner": {
+      "type": "string",
+      "maxLength": 96
+    }
+  },
+  "required": [
+    "type",
+    "phase",
+    "match_id",
+    "arena_code",
+    "at_us",
+    "sequence",
+    "players",
+    "bombs",
+    "fires",
+    "tiles",
+    "mines",
+    "smoke",
+    "equipment"
+  ],
+  "additionalProperties": true
+}

@@ -1,0 +1,34 @@
+{
+  "version": "g09-smoke/v1",
+  "units": {
+    "logical_time": "microseconds",
+    "lifetime_us": 130000000,
+    "growth_us": 10000000,
+    "hold_and_slow_growth_us": 110000000,
+    "dissipation_us": 10000000,
+    "maximum_visual_width_cells": 5.7
+  },
+  "non_goals": [
+    "collision radius or collision geometry",
+    "damage, speed, protection, fire, wall, or passability changes",
+    "owner movement, owner death, or owner-following",
+    "animation and personal UI rendering",
+    "full MAP-07 world composition"
+  ],
+  "areas": {
+    "first": {
+      "id": "smoke-joe",
+      "origin": {"col": 4, "row": 3}
+    },
+    "second": {
+      "id": "smoke-r2",
+      "origin": {"col": 5, "row": 3}
+    }
+  },
+  "provenance": [
+    "specs/05-weapons-and-bonuses.md:SMOKE-01..06",
+    "specs/03-world-and-movement.md:MAP-02 and section 7",
+    "specs/10-acceptance-scenarios.md:MAP-07,ITM-08",
+    "D-18: accepted 130-second first-catalog duration"
+  ]
+}

@@ -1,0 +1,13 @@
+**/.git
+**/node_modules
+**/dist
+**/test-results
+**/playwright-report
+**/*.tsbuildinfo
+**/bin
+.local
+.claude
+.env*
+docs
+pilot
+specs

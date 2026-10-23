@@ -1,0 +1,36 @@
+{
+  "version": "g03-mapstate/v1",
+  "seed": 938463,
+  "maps": [
+    {"code": "fields-1"},
+    {"code": "fields-2"}
+  ],
+  "participant_counts": [2, 3, 4],
+  "accepted_hidden_bonus_quotas": {
+    "capacity": 8,
+    "power": 8,
+    "speed": 8,
+    "heal": 4,
+    "gold": 5
+  },
+  "destruction": {
+    "map_code": "fields-1",
+    "cell": {"col": 2, "row": 0},
+    "effect_id": "ordinary-fire-17"
+  },
+  "effects": {
+    "map_code": "fields-1",
+    "first": {
+      "id": "fire-1s",
+      "kind": "fire",
+      "cell": {"col": 1, "row": 0},
+      "ends_at_us": 1000000
+    },
+    "second": {
+      "id": "smoke-1_5s",
+      "kind": "smoke",
+      "cell": {"col": 3, "row": 0},
+      "ends_at_us": 1500000
+    }
+  }
+}

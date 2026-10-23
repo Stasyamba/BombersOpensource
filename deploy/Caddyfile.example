@@ -1,0 +1,5 @@
+# Replace with the test server domain. Caddy runs on the same host.
+# Set BOMBERS_COOKIE_SECURE=true in .local/playable.env for HTTPS.
+game.example.com {
+    reverse_proxy 127.0.0.1:4303
+}

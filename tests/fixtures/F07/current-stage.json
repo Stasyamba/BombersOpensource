@@ -1,0 +1,42 @@
+{
+  "version": "bombers.ci-manifest/v1",
+  "scope": "current",
+  "require_git_head": true,
+  "pins": {
+    "go": "1.26.8",
+    "node": "22.20.0",
+    "npm": "10.9.3",
+    "postgres_image": "postgres:18.1-trixie@sha256:1090bc3a8ccfb0b55f78a494d76f8d603434f7e4553543d6e807bc7bd6bbd17f",
+    "golangci_lint": "2.12.2",
+    "govulncheck": "1.8.0"
+  },
+  "checks": [
+    {
+      "id": "f03-go-fixture-contract",
+      "kind": "go_test_json",
+      "required": true,
+      "working_directory": "server",
+      "command": ["go", "test", "-count=1", "-json", "./internal/testsupport/fixtures"]
+    }
+  ],
+  "deferred_checks": [
+    {
+      "id": "public-http-generation",
+      "kind": "http_generation",
+      "required_for_full_readiness": true,
+      "state": "unavailable_until_f05",
+      "reason": "F05 must implement and verify selected public HTTP models and shared-schema examples",
+      "input_contract": {
+        "path": "specs/tech/http-contract.md",
+        "main_commit": "c3df687a0a20be888d9db095f99d56e5dedf0366",
+        "blob": "1496e5d2f9ce0b9761c0daf74e1e3465c526dcef"
+      },
+      "selected_tools": {
+        "oapi_codegen": "2.8.0",
+        "openapi_typescript": "7.13.0",
+        "ajv": "8.20.0",
+        "oapi_codegen_runtime": "1.6.0_if_required"
+      }
+    }
+  ]
+}

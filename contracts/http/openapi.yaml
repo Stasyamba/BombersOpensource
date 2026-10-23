@@ -1,0 +1,1804 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Bombers HTTP stable contract fixture",
+    "version": "v1-stable-subset-economy-mvp",
+    "description": "Current catalog and profile use gold and crystal. Stored content-01 premium fields remain historical data and are not emitted or accepted by this contract."
+  },
+  "paths": {
+    "/api/v1/profile": {
+      "get": {
+        "operationId": "getProfile",
+        "responses": {
+          "200": {
+            "description": "Current profile",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Profile"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/SessionExpired"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          }
+        }
+      }
+    },
+    "/api/v1/catalog": {
+      "get": {
+        "operationId": "getCatalog",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IfNoneMatch"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Versioned public catalog",
+            "headers": {
+              "ETag": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Catalog"
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "Unchanged catalog; no response body",
+            "headers": {
+              "ETag": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/SessionExpired"
+          }
+        }
+      }
+    },
+    "/api/v1/purchases": {
+      "post": {
+        "operationId": "createPurchase",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PurchaseRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Stable applied or refused operation resolution",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PurchaseResolution"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/SessionExpired"
+          },
+          "409": {
+            "$ref": "#/components/responses/RequestConflict"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/OutcomeUnknown"
+          }
+        }
+      }
+    },
+    "/api/v1/operations/{id}": {
+      "get": {
+        "operationId": "getOperation",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/OperationID"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Stored owner-visible operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Operation"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/SessionExpired"
+          },
+          "404": {
+            "$ref": "#/components/responses/OperationUnknown"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/OutcomeUnknown"
+          }
+        }
+      }
+    },
+    "/api/v1/matches/{id}/result": {
+      "get": {
+        "operationId": "getConfirmedMatchResult",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/MatchID"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Confirmed final result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConfirmedMatchResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/SessionExpired"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "409": {
+            "$ref": "#/components/responses/ResultPending"
+          }
+        }
+      }
+    },
+    "/api/v1/session": {
+      "delete": {
+        "operationId": "logout",
+        "responses": {
+          "204": {
+            "description": "Session ended; no response body"
+          },
+          "401": {
+            "$ref": "#/components/responses/SessionExpired"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "parameters": {
+      "IdempotencyKey": {
+        "name": "Idempotency-Key",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "$ref": "#/components/schemas/UUID"
+        }
+      },
+      "IfNoneMatch": {
+        "name": "If-None-Match",
+        "in": "header",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "OperationID": {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "$ref": "#/components/schemas/UUID"
+        }
+      },
+      "MatchID": {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "$ref": "#/components/schemas/UUID"
+        }
+      }
+    },
+    "responses": {
+      "SessionExpired": {
+        "description": "No live session",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/SessionExpiredError"
+            }
+          }
+        }
+      },
+      "RequestConflict": {
+        "description": "Idempotency key has different parameters",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/RequestConflictError"
+            }
+          }
+        }
+      },
+      "OperationUnknown": {
+        "description": "No owner-visible durable operation",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/OperationUnknownError"
+            }
+          }
+        }
+      },
+      "OutcomeUnknown": {
+        "description": "Transient unresolved operation outcome",
+        "headers": {
+          "Retry-After": {
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/OutcomeUnknownError"
+            }
+          }
+        }
+      },
+      "RateLimited": {
+        "description": "Request rate exceeded",
+        "headers": {
+          "Retry-After": {
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/RateLimitedError"
+            }
+          }
+        }
+      },
+      "Forbidden": {
+        "description": "Caller is not a match participant",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ForbiddenError"
+            }
+          }
+        }
+      },
+      "ResultPending": {
+        "description": "Match result is not committed",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ResultPendingError"
+            }
+          }
+        }
+      }
+    },
+    "schemas": {
+      "UUID": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+      },
+      "CatalogCode": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9._-]{1,64}$"
+      },
+      "Int64Decimal": {
+        "type": "string",
+        "format": "int64-decimal",
+        "pattern": "^(0|[1-9][0-9]*)$"
+      },
+      "PositiveInt64Decimal": {
+        "type": "string",
+        "format": "positive-int64-decimal",
+        "pattern": "^[1-9][0-9]*$"
+      },
+      "CurrencyAmount": {
+        "type": "object",
+        "required": [
+          "currency",
+          "amount"
+        ],
+        "properties": {
+          "currency": {
+            "type": "string",
+            "enum": [
+              "gold",
+              "crystal",
+              "energy"
+            ]
+          },
+          "amount": {
+            "$ref": "#/components/schemas/Int64Decimal"
+          }
+        }
+      },
+      "PurchaseCurrencyAmount": {
+        "type": "object",
+        "required": [
+          "currency",
+          "amount"
+        ],
+        "properties": {
+          "currency": {
+            "type": "string",
+            "enum": [
+              "gold",
+              "crystal"
+            ]
+          },
+          "amount": {
+            "$ref": "#/components/schemas/Int64Decimal"
+          }
+        },
+        "additionalProperties": false
+      },
+      "ProfileGear": {
+        "type": "object",
+        "required": [
+          "selected_character_code",
+          "owned_character_codes",
+          "owned_items"
+        ],
+        "properties": {
+          "selected_character_code": {
+            "$ref": "#/components/schemas/CatalogCode"
+          },
+          "owned_character_codes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CatalogCode"
+            }
+          },
+          "owned_items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "code",
+                "owned_uses"
+              ],
+              "properties": {
+                "code": {
+                  "$ref": "#/components/schemas/CatalogCode"
+                },
+                "owned_uses": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 2147483647
+                }
+              }
+            }
+          }
+        }
+      },
+      "ProfileWallets": {
+        "type": "object",
+        "required": [
+          "gold",
+          "crystal"
+        ],
+        "properties": {
+          "gold": {
+            "$ref": "#/components/schemas/Int64Decimal"
+          },
+          "crystal": {
+            "$ref": "#/components/schemas/Int64Decimal"
+          }
+        },
+        "additionalProperties": false
+      },
+      "Profile": {
+        "type": "object",
+        "required": [
+          "id",
+          "nickname",
+          "experience",
+          "level",
+          "version",
+          "wallets",
+          "energy",
+          "gear",
+          "character_colors",
+          "quick_matches_completed",
+          "quick_match_crystal_awarded"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/UUID"
+          },
+          "nickname": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 24
+          },
+          "experience": {
+            "$ref": "#/components/schemas/Int64Decimal"
+          },
+          "level": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10
+          },
+          "version": {
+            "$ref": "#/components/schemas/PositiveInt64Decimal"
+          },
+          "wallets": {
+            "$ref": "#/components/schemas/ProfileWallets"
+          },
+          "energy": {
+            "type": "object",
+            "required": [
+              "units",
+              "reserved_uses",
+              "regen_anchor_at"
+            ],
+            "properties": {
+              "units": {
+                "$ref": "#/components/schemas/Int64Decimal"
+              },
+              "reserved_uses": {
+                "type": "integer",
+                "enum": [
+                  0,
+                  3
+                ]
+              },
+              "regen_anchor_at": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date-time"
+              }
+            }
+          },
+          "gear": {
+            "$ref": "#/components/schemas/ProfileGear"
+          },
+          "character_colors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CharacterColor"
+            }
+          },
+          "quick_matches_completed": {
+            "$ref": "#/components/schemas/Int64Decimal"
+          },
+          "quick_match_crystal_awarded": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "CatalogLocation": {
+        "type": "object",
+        "required": [
+          "code",
+          "name",
+          "required_level"
+        ],
+        "properties": {
+          "code": {
+            "$ref": "#/components/schemas/CatalogCode"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          },
+          "required_level": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10
+          }
+        }
+      },
+      "CatalogCharacter": {
+        "type": "object",
+        "required": [
+          "code",
+          "name",
+          "max_health",
+          "base_bomb_capacity",
+          "base_bomb_range_cells",
+          "speed_milli_cells_per_second",
+          "price_gold",
+          "required_level",
+          "starter_owned"
+        ],
+        "properties": {
+          "code": {
+            "$ref": "#/components/schemas/CatalogCode"
+          },
+          "name": {
+            "type": "string"
+          },
+          "max_health": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "base_bomb_capacity": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "base_bomb_range_cells": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "speed_milli_cells_per_second": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "price_gold": {
+            "$ref": "#/components/schemas/Int64Decimal"
+          },
+          "required_level": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10
+          },
+          "starter_owned": {
+            "type": "boolean"
+          }
+        }
+      },
+      "CatalogItem": {
+        "type": "object",
+        "required": [
+          "code",
+          "name",
+          "price_gold",
+          "max_uses_per_match",
+          "required_level",
+          "price_multiplier"
+        ],
+        "properties": {
+          "code": {
+            "$ref": "#/components/schemas/CatalogCode"
+          },
+          "name": {
+            "type": "string"
+          },
+          "price_gold": {
+            "$ref": "#/components/schemas/Int64Decimal"
+          },
+          "second_use_price_gold": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Optional introductory price boundary. When absent, use price_gold × price_multiplier for the second use; from the third onward multiply the second price by price_multiplier."
+          },
+          "max_uses_per_match": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "required_level": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10
+          },
+          "effect_duration_seconds": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "effect_duration_microseconds": {
+            "$ref": "#/components/schemas/Int64Decimal"
+          },
+          "growth_seconds": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "existence_seconds": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "dissipation_seconds": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "price_multiplier": {
+            "type": "integer",
+            "minimum": 2
+          }
+        },
+        "additionalProperties": false
+      },
+      "CatalogOffer": {
+        "type": "object",
+        "required": [
+          "code",
+          "granted_currency",
+          "granted_amount",
+          "crystal_price"
+        ],
+        "properties": {
+          "code": {
+            "$ref": "#/components/schemas/CatalogCode"
+          },
+          "granted_currency": {
+            "type": "string",
+            "enum": [
+              "gold",
+              "energy"
+            ]
+          },
+          "granted_amount": {
+            "$ref": "#/components/schemas/Int64Decimal"
+          },
+          "crystal_price": {
+            "$ref": "#/components/schemas/Int64Decimal"
+          }
+        },
+        "additionalProperties": false
+      },
+      "CatalogStarterProfile": {
+        "type": "object",
+        "required": [
+          "experience",
+          "level",
+          "gold",
+          "crystals",
+          "energy",
+          "owned_character_codes",
+          "selected_character",
+          "additional_uses"
+        ],
+        "properties": {
+          "experience": {
+            "$ref": "#/components/schemas/Int64Decimal"
+          },
+          "level": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10
+          },
+          "gold": {
+            "$ref": "#/components/schemas/Int64Decimal"
+          },
+          "crystals": {
+            "$ref": "#/components/schemas/Int64Decimal"
+          },
+          "energy": {
+            "$ref": "#/components/schemas/Int64Decimal"
+          },
+          "owned_character_codes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "selected_character": {
+            "type": "string"
+          },
+          "additional_uses": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "additionalProperties": false
+      },
+      "CatalogLevel": {
+        "type": "object",
+        "required": [
+          "number",
+          "required_xp",
+          "reward_gold",
+          "minimum_energy"
+        ],
+        "properties": {
+          "number": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10
+          },
+          "required_xp": {
+            "$ref": "#/components/schemas/Int64Decimal"
+          },
+          "reward_gold": {
+            "$ref": "#/components/schemas/Int64Decimal"
+          },
+          "minimum_energy": {
+            "$ref": "#/components/schemas/Int64Decimal"
+          }
+        }
+      },
+      "CatalogMatchRewards": {
+        "type": "object",
+        "required": [
+          "winner",
+          "second",
+          "third",
+          "fourth",
+          "technical_defeat",
+          "simultaneous_final_defeat"
+        ],
+        "properties": {
+          "winner": {
+            "$ref": "#/components/schemas/Int64Decimal"
+          },
+          "second": {
+            "$ref": "#/components/schemas/Int64Decimal"
+          },
+          "third": {
+            "$ref": "#/components/schemas/Int64Decimal"
+          },
+          "fourth": {
+            "$ref": "#/components/schemas/Int64Decimal"
+          },
+          "technical_defeat": {
+            "$ref": "#/components/schemas/Int64Decimal"
+          },
+          "simultaneous_final_defeat": {
+            "$ref": "#/components/schemas/Int64Decimal"
+          }
+        }
+      },
+      "Catalog": {
+        "type": "object",
+        "required": [
+          "content_version",
+          "rules_version",
+          "characters",
+          "items",
+          "offers",
+          "starter_profile",
+          "levels",
+          "match_rewards",
+          "colors",
+          "economy",
+          "locations",
+          "maps"
+        ],
+        "properties": {
+          "content_version": {
+            "type": "string",
+            "minLength": 1
+          },
+          "rules_version": {
+            "type": "string",
+            "minLength": 1
+          },
+          "location": {
+            "$ref": "#/components/schemas/CatalogLocation",
+            "description": "Legacy singular location from archived content-02; current releases use locations.",
+            "deprecated": true
+          },
+          "characters": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CatalogCharacter"
+            }
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CatalogItem"
+            }
+          },
+          "offers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CatalogOffer"
+            }
+          },
+          "starter_profile": {
+            "$ref": "#/components/schemas/CatalogStarterProfile"
+          },
+          "levels": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CatalogLevel"
+            }
+          },
+          "match_rewards": {
+            "$ref": "#/components/schemas/CatalogMatchRewards"
+          },
+          "colors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CatalogColor"
+            }
+          },
+          "economy": {
+            "$ref": "#/components/schemas/CatalogEconomy"
+          },
+          "locations": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "$ref": "#/components/schemas/CatalogLocation"
+            }
+          },
+          "maps": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "$ref": "#/components/schemas/CatalogMap"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "PurchaseRequest": {
+        "type": "object",
+        "required": [
+          "operation_id",
+          "kind",
+          "code"
+        ],
+        "properties": {
+          "operation_id": {
+            "$ref": "#/components/schemas/UUID"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "item",
+              "character",
+              "offer",
+              "color"
+            ]
+          },
+          "code": {
+            "$ref": "#/components/schemas/CatalogCode"
+          },
+          "color_code": {
+            "$ref": "#/components/schemas/CatalogCode"
+          },
+          "expected_price_gold": {
+            "$ref": "#/components/schemas/Int64Decimal"
+          },
+          "expected_price_crystal": {
+            "$ref": "#/components/schemas/Int64Decimal"
+          }
+        },
+        "additionalProperties": false
+      },
+      "AppliedOperation": {
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "status",
+          "profile_version"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/UUID"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "purchase"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "applied"
+            ]
+          },
+          "profile_version": {
+            "$ref": "#/components/schemas/PositiveInt64Decimal"
+          }
+        },
+        "additionalProperties": false
+      },
+      "RefusedOperation": {
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "status",
+          "profile_version",
+          "refusal_code"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/UUID"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "purchase"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "refused"
+            ]
+          },
+          "profile_version": {
+            "$ref": "#/components/schemas/PositiveInt64Decimal"
+          },
+          "refusal_code": {
+            "type": "string",
+            "enum": [
+              "INSUFFICIENT_CURRENCY",
+              "OFFER_UNAVAILABLE",
+              "PRICE_CHANGED"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "Operation": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/AppliedOperation"
+          },
+          {
+            "$ref": "#/components/schemas/RefusedOperation"
+          }
+        ]
+      },
+      "PurchaseResolution": {
+        "type": "object",
+        "required": [
+          "operation"
+        ],
+        "properties": {
+          "operation": {
+            "$ref": "#/components/schemas/Operation"
+          }
+        }
+      },
+      "PlaceRange": {
+        "type": "object",
+        "required": [
+          "from",
+          "to"
+        ],
+        "properties": {
+          "from": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 4
+          },
+          "to": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 4
+          }
+        },
+        "description": "Order and complete shared groups are checked by the shared fixture consumer."
+      },
+      "FinishedParticipant": {
+        "type": "object",
+        "required": [
+          "profile_id",
+          "nickname",
+          "outcome",
+          "place",
+          "awarded_xp",
+          "rewards",
+          "energy_refund"
+        ],
+        "properties": {
+          "profile_id": {
+            "$ref": "#/components/schemas/UUID"
+          },
+          "nickname": {
+            "type": "string"
+          },
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "winner",
+              "defeat",
+              "technical_defeat"
+            ]
+          },
+          "place": {
+            "$ref": "#/components/schemas/PlaceRange"
+          },
+          "awarded_xp": {
+            "$ref": "#/components/schemas/Int64Decimal"
+          },
+          "rewards": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CurrencyAmount"
+            }
+          },
+          "energy_refund": {
+            "type": "string",
+            "enum": [
+              "0"
+            ]
+          },
+          "color_code": {
+            "$ref": "#/components/schemas/CatalogCode",
+            "description": "Result projection added with content-02; older archived matches may omit this field."
+          },
+          "gold_loot": {
+            "$ref": "#/components/schemas/Int64Decimal",
+            "description": "Result projection added with content-02; older archived matches may omit this field."
+          },
+          "gold_survival": {
+            "$ref": "#/components/schemas/Int64Decimal",
+            "description": "Result projection added with content-02; older archived matches may omit this field."
+          },
+          "survival_carry_us_before": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 19999999,
+            "description": "Content-04 survival-time remainder before this terminal award; earlier results use zero."
+          },
+          "survival_carry_us_after": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 19999999,
+            "description": "Content-04 survival-time remainder after this terminal award; earlier results use zero."
+          },
+          "gold_total": {
+            "$ref": "#/components/schemas/Int64Decimal",
+            "description": "Result projection added with content-02; older archived matches may omit this field."
+          },
+          "alive_combat_us": {
+            "$ref": "#/components/schemas/Int64Decimal",
+            "description": "Result projection added with content-02; older archived matches may omit this field."
+          },
+          "milestone_crystals": {
+            "$ref": "#/components/schemas/Int64Decimal",
+            "description": "Result projection added with content-02; older archived matches may omit this field."
+          }
+        }
+      },
+      "CanceledParticipant": {
+        "type": "object",
+        "required": [
+          "profile_id",
+          "nickname",
+          "outcome",
+          "place",
+          "awarded_xp",
+          "rewards",
+          "energy_refund"
+        ],
+        "properties": {
+          "profile_id": {
+            "$ref": "#/components/schemas/UUID"
+          },
+          "nickname": {
+            "type": "string"
+          },
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "canceled"
+            ]
+          },
+          "place": {
+            "type": "null"
+          },
+          "awarded_xp": {
+            "type": "string",
+            "enum": [
+              "0"
+            ]
+          },
+          "rewards": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CurrencyAmount"
+            }
+          },
+          "energy_refund": {
+            "type": "string",
+            "enum": [
+              "3"
+            ]
+          },
+          "color_code": {
+            "$ref": "#/components/schemas/CatalogCode",
+            "description": "Result projection added with content-02; older archived matches may omit this field."
+          },
+          "gold_loot": {
+            "$ref": "#/components/schemas/Int64Decimal",
+            "description": "Result projection added with content-02; older archived matches may omit this field."
+          },
+          "gold_survival": {
+            "$ref": "#/components/schemas/Int64Decimal",
+            "description": "Result projection added with content-02; older archived matches may omit this field."
+          },
+          "survival_carry_us_before": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 19999999,
+            "description": "Content-04 survival-time remainder before terminal cancellation; earlier results use zero."
+          },
+          "survival_carry_us_after": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 19999999,
+            "description": "Content-04 survival-time remainder after terminal cancellation; earlier results use zero."
+          },
+          "gold_total": {
+            "$ref": "#/components/schemas/Int64Decimal",
+            "description": "Result projection added with content-02; older archived matches may omit this field."
+          },
+          "alive_combat_us": {
+            "$ref": "#/components/schemas/Int64Decimal",
+            "description": "Result projection added with content-02; older archived matches may omit this field."
+          },
+          "milestone_crystals": {
+            "$ref": "#/components/schemas/Int64Decimal",
+            "description": "Result projection added with content-02; older archived matches may omit this field."
+          }
+        }
+      },
+      "FinishedMatchResult": {
+        "type": "object",
+        "required": [
+          "match_id",
+          "status",
+          "participants"
+        ],
+        "properties": {
+          "match_id": {
+            "$ref": "#/components/schemas/UUID"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "finished"
+            ]
+          },
+          "participants": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 4,
+            "items": {
+              "$ref": "#/components/schemas/FinishedParticipant"
+            }
+          },
+          "winner_profile_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+          }
+        },
+        "additionalProperties": false
+      },
+      "CanceledMatchResult": {
+        "type": "object",
+        "required": [
+          "match_id",
+          "status",
+          "participants"
+        ],
+        "properties": {
+          "match_id": {
+            "$ref": "#/components/schemas/UUID"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "canceled"
+            ]
+          },
+          "participants": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 4,
+            "items": {
+              "$ref": "#/components/schemas/CanceledParticipant"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "ConfirmedMatchResult": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/FinishedMatchResult"
+          },
+          {
+            "$ref": "#/components/schemas/CanceledMatchResult"
+          }
+        ]
+      },
+      "SessionExpiredError": {
+        "type": "object",
+        "required": [
+          "error",
+          "request_id"
+        ],
+        "properties": {
+          "error": {
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "retryable"
+            ],
+            "properties": {
+              "code": {
+                "type": "string",
+                "enum": [
+                  "SESSION_EXPIRED"
+                ]
+              },
+              "message": {
+                "type": "string",
+                "minLength": 1
+              },
+              "retryable": {
+                "type": "boolean",
+                "enum": [
+                  false
+                ]
+              }
+            }
+          },
+          "request_id": {
+            "$ref": "#/components/schemas/UUID"
+          }
+        }
+      },
+      "RequestConflictError": {
+        "type": "object",
+        "required": [
+          "error",
+          "request_id"
+        ],
+        "properties": {
+          "error": {
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "retryable"
+            ],
+            "properties": {
+              "code": {
+                "type": "string",
+                "enum": [
+                  "REQUEST_CONFLICT"
+                ]
+              },
+              "message": {
+                "type": "string",
+                "minLength": 1
+              },
+              "retryable": {
+                "type": "boolean",
+                "enum": [
+                  false
+                ]
+              }
+            }
+          },
+          "request_id": {
+            "$ref": "#/components/schemas/UUID"
+          }
+        }
+      },
+      "OperationUnknownError": {
+        "type": "object",
+        "required": [
+          "error",
+          "request_id"
+        ],
+        "properties": {
+          "error": {
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "retryable"
+            ],
+            "properties": {
+              "code": {
+                "type": "string",
+                "enum": [
+                  "OPERATION_UNKNOWN"
+                ]
+              },
+              "message": {
+                "type": "string",
+                "minLength": 1
+              },
+              "retryable": {
+                "type": "boolean",
+                "enum": [
+                  false
+                ]
+              }
+            }
+          },
+          "request_id": {
+            "$ref": "#/components/schemas/UUID"
+          }
+        }
+      },
+      "OutcomeUnknownError": {
+        "type": "object",
+        "required": [
+          "error",
+          "request_id"
+        ],
+        "properties": {
+          "error": {
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "retryable"
+            ],
+            "properties": {
+              "code": {
+                "type": "string",
+                "enum": [
+                  "OUTCOME_UNKNOWN"
+                ]
+              },
+              "message": {
+                "type": "string",
+                "minLength": 1
+              },
+              "retryable": {
+                "type": "boolean",
+                "enum": [
+                  true
+                ]
+              }
+            }
+          },
+          "request_id": {
+            "$ref": "#/components/schemas/UUID"
+          }
+        }
+      },
+      "RateLimitedError": {
+        "type": "object",
+        "required": [
+          "error",
+          "request_id"
+        ],
+        "properties": {
+          "error": {
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "retryable"
+            ],
+            "properties": {
+              "code": {
+                "type": "string",
+                "enum": [
+                  "RATE_LIMITED"
+                ]
+              },
+              "message": {
+                "type": "string",
+                "minLength": 1
+              },
+              "retryable": {
+                "type": "boolean",
+                "enum": [
+                  true
+                ]
+              }
+            }
+          },
+          "request_id": {
+            "$ref": "#/components/schemas/UUID"
+          }
+        }
+      },
+      "ForbiddenError": {
+        "type": "object",
+        "required": [
+          "error",
+          "request_id"
+        ],
+        "properties": {
+          "error": {
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "retryable"
+            ],
+            "properties": {
+              "code": {
+                "type": "string",
+                "enum": [
+                  "FORBIDDEN"
+                ]
+              },
+              "message": {
+                "type": "string",
+                "minLength": 1
+              },
+              "retryable": {
+                "type": "boolean",
+                "enum": [
+                  false
+                ]
+              }
+            }
+          },
+          "request_id": {
+            "$ref": "#/components/schemas/UUID"
+          }
+        }
+      },
+      "ResultPendingError": {
+        "type": "object",
+        "required": [
+          "error",
+          "request_id"
+        ],
+        "properties": {
+          "error": {
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "retryable"
+            ],
+            "properties": {
+              "code": {
+                "type": "string",
+                "enum": [
+                  "RESULT_PENDING"
+                ]
+              },
+              "message": {
+                "type": "string",
+                "minLength": 1
+              },
+              "retryable": {
+                "type": "boolean",
+                "enum": [
+                  false
+                ]
+              }
+            }
+          },
+          "request_id": {
+            "$ref": "#/components/schemas/UUID"
+          }
+        }
+      },
+      "CharacterColor": {
+        "type": "object",
+        "required": [
+          "character_code",
+          "color_code"
+        ],
+        "properties": {
+          "character_code": {
+            "$ref": "#/components/schemas/CatalogCode"
+          },
+          "color_code": {
+            "$ref": "#/components/schemas/CatalogCode"
+          }
+        },
+        "additionalProperties": false
+      },
+      "CatalogColor": {
+        "type": "object",
+        "required": [
+          "code",
+          "name",
+          "price_crystal"
+        ],
+        "properties": {
+          "code": {
+            "$ref": "#/components/schemas/CatalogCode"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "price_crystal": {
+            "$ref": "#/components/schemas/Int64Decimal"
+          }
+        },
+        "additionalProperties": false
+      },
+      "CatalogEconomy": {
+        "type": "object",
+        "required": [
+          "survival_gold_interval_seconds",
+          "quick_reward_matches",
+          "quick_reward_crystals"
+        ],
+        "properties": {
+          "survival_gold_interval_seconds": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "quick_reward_matches": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "quick_reward_crystals": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "survival_gold_carry_enabled": {
+            "type": "boolean",
+            "description": "Content-04 carries eligible alive-time remainder across normally completed matches; absent is false for older releases."
+          }
+        },
+        "additionalProperties": false
+      },
+      "NotificationLevelAward": {
+        "type": "object",
+        "required": [
+          "level"
+        ],
+        "properties": {
+          "level": {
+            "type": "integer",
+            "minimum": 2
+          },
+          "gold": {
+            "$ref": "#/components/schemas/Int64Decimal"
+          },
+          "minimum_energy": {
+            "$ref": "#/components/schemas/Int64Decimal"
+          }
+        },
+        "additionalProperties": false
+      },
+      "NotificationResult": {
+        "type": "object",
+        "required": [
+          "match_id",
+          "state",
+          "xp",
+          "gold",
+          "gold_survival",
+          "milestone_crystals",
+          "entry_energy",
+          "ended_at",
+          "level_awards",
+          "resources"
+        ],
+        "properties": {
+          "match_id": {
+            "$ref": "#/components/schemas/UUID"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "finished",
+              "canceled"
+            ]
+          },
+          "outcome": {
+            "type": "string"
+          },
+          "place_from": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "place_to": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "xp": {
+            "$ref": "#/components/schemas/Int64Decimal"
+          },
+          "gold": {
+            "$ref": "#/components/schemas/Int64Decimal",
+            "description": "Confirmed map loot; historical gold field retains this meaning."
+          },
+          "gold_survival": {
+            "$ref": "#/components/schemas/Int64Decimal"
+          },
+          "survival_carry_us_before": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 19999999,
+            "description": "Content-04 time remainder before this terminal result; older notifications use zero."
+          },
+          "survival_carry_us_after": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 19999999,
+            "description": "Content-04 time remainder after this terminal result; older notifications use zero."
+          },
+          "milestone_crystals": {
+            "$ref": "#/components/schemas/Int64Decimal"
+          },
+          "entry_energy": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "energy_refunded": {
+            "$ref": "#/components/schemas/Int64Decimal"
+          },
+          "ended_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "level_awards": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NotificationLevelAward"
+            }
+          },
+          "resources": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NotificationResource"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "NotificationResource": {
+        "type": "object",
+        "required": [
+          "kind",
+          "amount"
+        ],
+        "properties": {
+          "kind": {
+            "type": "string"
+          },
+          "amount": {
+            "$ref": "#/components/schemas/Int64Decimal"
+          }
+        },
+        "additionalProperties": false
+      },
+      "CatalogCell": {
+        "type": "object",
+        "required": [
+          "column",
+          "row"
+        ],
+        "properties": {
+          "column": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "row": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "additionalProperties": false
+      },
+      "CatalogBonusQuotas": {
+        "type": "object",
+        "required": [
+          "capacity",
+          "power",
+          "speed",
+          "heal",
+          "gold"
+        ],
+        "properties": {
+          "capacity": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "power": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "speed": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "heal": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "gold": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "additionalProperties": false
+      },
+      "CatalogMap": {
+        "type": "object",
+        "required": [
+          "code",
+          "location_code",
+          "width",
+          "height",
+          "rows",
+          "spawns",
+          "hidden_bonus_quotas"
+        ],
+        "properties": {
+          "code": {
+            "$ref": "#/components/schemas/CatalogCode"
+          },
+          "location_code": {
+            "$ref": "#/components/schemas/CatalogCode"
+          },
+          "width": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "height": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "spawns": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CatalogCell"
+            }
+          },
+          "hidden_bonus_quotas": {
+            "$ref": "#/components/schemas/CatalogBonusQuotas"
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  }
+}

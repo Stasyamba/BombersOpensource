@@ -1,0 +1,25 @@
+{
+  "license": "SIL Open Font License 1.1; notices included unchanged",
+  "files": [
+    {
+      "file": "Rubik-variable.ttf",
+      "source_url": "https://raw.githubusercontent.com/googlefonts/rubik/9167c98fa8699d75ee51769eba20d81beb16bcb5/fonts/variable/Rubik%5Bwght%5D.ttf",
+      "sha256": "b1f22c248529b21010aec8c76ab84d61780a5c2722acb2313ecee67df9d3a0c0"
+    },
+    {
+      "file": "Rubik-OFL.txt",
+      "source_url": "https://raw.githubusercontent.com/googlefonts/rubik/9167c98fa8699d75ee51769eba20d81beb16bcb5/OFL.txt",
+      "sha256": "472cbe7c25441df63e9c7864b43eb3c0f4b3df950c66a76224e6cfe1eae843fb"
+    },
+    {
+      "file": "GolosText-variable.ttf",
+      "source_url": "https://raw.githubusercontent.com/googlefonts/golos-text/cf2e27222937d97c2d858fff0499bcc667a64e9d/fonts/variable/GolosText%5Bwght%5D.ttf",
+      "sha256": "17bb58fb69aec2dfb047a2ebf52534023e9b688c97a6b7ac795b0a72912c2063"
+    },
+    {
+      "file": "GolosText-OFL.txt",
+      "source_url": "https://raw.githubusercontent.com/googlefonts/golos-text/cf2e27222937d97c2d858fff0499bcc667a64e9d/OFL.txt",
+      "sha256": "ff532f9e8789f09a9fdffc3c0954eedfb0a48be77b2e2eb90f5f82e4f347f50c"
+    }
+  ]
+}

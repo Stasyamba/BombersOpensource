@@ -1,0 +1,1 @@
+Bombasters UI uses Rubik and Golos Text, each under SIL Open Font License 1.1. Unchanged copyright and license notices are included alongside this file. Exact source revisions and hashes: web/src/ui/gentle/fonts/manifest.json in the source distribution.

@@ -1,0 +1,53 @@
+{
+  "version": "g05-blast-groups-v1",
+  "units": {
+    "time": "microseconds",
+    "ordinary_fire_duration_us": 1000000,
+    "dynamite_fire_duration_us": 1500000
+  },
+  "provenance": [
+    "specs/04-bombs-and-damage.md:BLAST-01..08,FIRE-01..06",
+    "specs/05-weapons-and-bonuses.md:DYN-03..04",
+    "specs/03-world-and-movement.md:table cell states",
+    "specs/tech/implementation.md:5.2",
+    "specs/10-acceptance-scenarios.md:MAP-03..05,BMB-05,07,08,10,11"
+  ],
+  "scenarios": [
+    {
+      "id": "BMB-05-free-ordinary",
+      "arena": {"width_cells": 7, "height_cells": 7, "rows": [".......", ".......", ".......", ".......", ".......", ".......", "......."]},
+      "request": {"group_id": "bmb05", "at_us": 1000000, "sources": [{"id": "ordinary-a", "kind": "ordinary_bomb", "cell": {"col": 3, "row": 3}, "range_cells": 1}]},
+      "expected": {"fires": [{"id": "bmb05/fire/ordinary-a", "source_id": "ordinary-a", "cells": [{"col": 3, "row": 2}, {"col": 2, "row": 3}, {"col": 3, "row": 3}, {"col": 4, "row": 3}, {"col": 3, "row": 4}], "expires_at_us": 2000000}], "destructions": []}
+    },
+    {
+      "id": "BMB-07-BMB-08-blockers",
+      "arena": {"width_cells": 7, "height_cells": 7, "rows": [".......", "...#...", ".......", ".+...x.", ".......", ".......", "......."]},
+      "request": {"group_id": "blockers", "at_us": 2000000, "sources": [{"id": "ordinary-blocker", "kind": "ordinary_bomb", "cell": {"col": 3, "row": 3}, "range_cells": 3}]},
+      "expected": {"fires": [{"id": "blockers/fire/ordinary-blocker", "source_id": "ordinary-blocker", "cells": [{"col": 3, "row": 2}, {"col": 1, "row": 3}, {"col": 2, "row": 3}, {"col": 3, "row": 3}, {"col": 4, "row": 3}, {"col": 3, "row": 4}, {"col": 3, "row": 5}, {"col": 3, "row": 6}], "expires_at_us": 3000000}], "destructions": [{"id": "blockers/destroy/1,3", "cell": {"col": 1, "row": 3}, "source_ids": ["ordinary-blocker"], "expires_at_us": 3000000}]}
+    },
+    {
+      "id": "BMB-11-visible-bonus-does-not-stop",
+      "arena": {"width_cells": 7, "height_cells": 7, "rows": [".......", "...v...", ".......", ".......", ".......", ".......", "......."]},
+      "request": {"group_id": "bonus", "at_us": 3000000, "sources": [{"id": "ordinary-through-bonus", "kind": "ordinary_bomb", "cell": {"col": 3, "row": 3}, "range_cells": 3}]},
+      "expected": {"fires": [{"id": "bonus/fire/ordinary-through-bonus", "source_id": "ordinary-through-bonus", "cells": [{"col": 3, "row": 0}, {"col": 3, "row": 1}, {"col": 3, "row": 2}, {"col": 0, "row": 3}, {"col": 1, "row": 3}, {"col": 2, "row": 3}, {"col": 3, "row": 3}, {"col": 4, "row": 3}, {"col": 5, "row": 3}, {"col": 6, "row": 3}, {"col": 3, "row": 4}, {"col": 3, "row": 5}, {"col": 3, "row": 6}], "expires_at_us": 4000000}], "destructions": []}
+    },
+    {
+      "id": "MAP-03-MAP-04-BMB-10-ordinary-crate",
+      "arena": {"width_cells": 5, "height_cells": 5, "rows": [".....", "..+..", ".....", ".....", "....."]},
+      "request": {"group_id": "ordinary-crate", "at_us": 4000000, "sources": [{"id": "ordinary-crate-source", "kind": "ordinary_bomb", "cell": {"col": 2, "row": 2}, "range_cells": 1}]},
+      "expected": {"fires": [{"id": "ordinary-crate/fire/ordinary-crate-source", "source_id": "ordinary-crate-source", "cells": [{"col": 2, "row": 1}, {"col": 1, "row": 2}, {"col": 2, "row": 2}, {"col": 3, "row": 2}, {"col": 2, "row": 3}], "expires_at_us": 5000000}], "destructions": [{"id": "ordinary-crate/destroy/2,1", "cell": {"col": 2, "row": 1}, "source_ids": ["ordinary-crate-source"], "expires_at_us": 5000000}]}
+    },
+    {
+      "id": "BMB-10-dynamite-only-crate",
+      "arena": {"width_cells": 5, "height_cells": 5, "rows": [".....", "..+..", ".....", ".....", "....."]},
+      "request": {"group_id": "dynamite-crate", "at_us": 6000000, "sources": [{"id": "dynamite-crate-source", "kind": "dynamite", "cell": {"col": 2, "row": 2}, "range_cells": 1}]},
+      "expected": {"fires": [{"id": "dynamite-crate/fire/dynamite-crate-source", "source_id": "dynamite-crate-source", "cells": [{"col": 2, "row": 1}, {"col": 1, "row": 2}, {"col": 2, "row": 2}, {"col": 3, "row": 2}, {"col": 2, "row": 3}], "expires_at_us": 7500000}], "destructions": [{"id": "dynamite-crate/destroy/2,1", "cell": {"col": 2, "row": 1}, "source_ids": ["dynamite-crate-source"], "expires_at_us": 7500000}]}
+    },
+    {
+      "id": "MAP-05-BMB-10-mixed-simultaneous",
+      "arena": {"width_cells": 9, "height_cells": 7, "rows": [".........", ".........", ".........", "....+....", ".........", ".........", "........."]},
+      "request": {"group_id": "mixed", "at_us": 9000000, "sources": [{"id": "ordinary-left", "kind": "ordinary_bomb", "cell": {"col": 2, "row": 3}, "range_cells": 4}, {"id": "dynamite-right", "kind": "dynamite", "cell": {"col": 6, "row": 3}, "range_cells": 4}]},
+      "expected": {"fires": [{"id": "mixed/fire/dynamite-right", "source_id": "dynamite-right", "cells": [{"col": 6, "row": 0}, {"col": 6, "row": 1}, {"col": 6, "row": 2}, {"col": 4, "row": 3}, {"col": 5, "row": 3}, {"col": 6, "row": 3}, {"col": 7, "row": 3}, {"col": 8, "row": 3}, {"col": 6, "row": 4}, {"col": 6, "row": 5}, {"col": 6, "row": 6}], "expires_at_us": 10500000}, {"id": "mixed/fire/ordinary-left", "source_id": "ordinary-left", "cells": [{"col": 2, "row": 0}, {"col": 2, "row": 1}, {"col": 2, "row": 2}, {"col": 0, "row": 3}, {"col": 1, "row": 3}, {"col": 2, "row": 3}, {"col": 3, "row": 3}, {"col": 4, "row": 3}, {"col": 2, "row": 4}, {"col": 2, "row": 5}, {"col": 2, "row": 6}], "expires_at_us": 10000000}], "destructions": [{"id": "mixed/destroy/4,3", "cell": {"col": 4, "row": 3}, "source_ids": ["dynamite-right", "ordinary-left"], "expires_at_us": 10500000}]}
+    }
+  ]
+}

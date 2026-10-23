@@ -1,0 +1,116 @@
+{
+  "version": "l01-movement-lab/v6",
+  "identity": {
+    "map_id": "l01-corner-map-v2",
+    "input_trace_id": "l01-input-v3",
+    "network_trace_id": "l01-delivery-v6"
+  },
+  "map": {
+    "coordinate_units_per_cell": "40000",
+    "origin_col": "0",
+    "origin_row": "0",
+    "width_cells": "3",
+    "height_cells": "3",
+    "passable": [true, true, false, true, true, true, true, true, true],
+    "blocker_ids": ["", "", "wall-2-0", "", "", "", "", "", ""]
+  },
+  "movement": {
+    "speed_units_per_second": "100000",
+    "server_time_limit_us": "2500000",
+    "malicious_client_timestamp_us": "9999999"
+  },
+  "temporal_policy": {
+    "id": "l01-b0-causal-step-v1",
+    "server_step_us": "25000",
+    "horizon_us": "500000",
+    "holdback_us": "0",
+    "receive_apply_at": "next-full-server-step",
+    "interval_cursor": {
+      "segment_quantum_us": "25000",
+      "max_pending_remaining_us": "200000",
+      "empty_head_policy": "discard-step-budget-no-inferred-held",
+      "gap_policy": "wait-without-banking",
+      "duplicate_policy": "idempotent-exact-no-requeue",
+      "conflict_policy": "same-cursor-content-conflict",
+      "disconnect_policy": "cancel-observed-old-epoch-and-clear-held",
+      "horizon_policy": "finalize-at-explicit-horizon"
+    }
+  },
+  "variants": [
+    {
+      "id": "a-receive-time-40-20",
+      "label": "experiment A: receive-time held input",
+      "input_policy": "receive-time-experiment",
+      "simulation_hz": "40",
+      "snapshot_hz": "20",
+      "opponent_buffer_us": "100000",
+      "max_extrapolation_us": "40000"
+    },
+    {
+      "id": "b-interval-cursor-40-20",
+      "label": "experiment B: numbered input intervals",
+      "input_policy": "interval-cursor-experiment",
+      "simulation_hz": "40",
+      "snapshot_hz": "20",
+      "opponent_buffer_us": "100000",
+      "max_extrapolation_us": "40000"
+    }
+  ],
+  "baseline": {
+    "scenario_id": "baseline",
+    "actor_id": "hero-a",
+    "input_epoch": "baseline-e1",
+    "intervals": [
+      { "id": "b-right-main", "cursor": "1", "duration_us": "200000", "held": ["right"] },
+      { "id": "b-reverse-left", "cursor": "2", "duration_us": "200000", "held": ["left"] },
+      { "id": "b-turn-down", "cursor": "3", "duration_us": "250000", "held": ["down"] },
+      { "id": "b-turn-right", "cursor": "4", "duration_us": "200000", "held": ["right"] },
+      { "id": "b-stop", "cursor": "5", "duration_us": "250000", "held": [] }
+    ]
+  },
+  "constant_rtt": {
+    "scenario_id": "constant-rtt",
+    "profile_id": "l01-constant-rtt-60ms-v1",
+    "label": "experiment constant RTT transport profile",
+    "actor_id": "hero-a",
+    "input_epoch": "constant-e1",
+    "one_way_delay_ms": "30",
+    "rtt_tolerance_ms": "30",
+    "input_event_tolerance_ms": "25",
+    "settle_after_ms": "300",
+    "delivery": [
+      { "id": "c-start-right", "kind": "constant-rtt", "interval_id": "b-right-main", "logical_at_ms": "0", "release_after_ms": "30", "input_epoch": "constant-e1" },
+      { "id": "c-reverse-left", "kind": "constant-rtt", "interval_id": "b-reverse-left", "logical_at_ms": "200", "release_after_ms": "230", "input_epoch": "constant-e1" },
+      { "id": "c-turn-down", "kind": "constant-rtt", "interval_id": "b-turn-down", "logical_at_ms": "400", "release_after_ms": "430", "input_epoch": "constant-e1" },
+      { "id": "c-turn-right", "kind": "constant-rtt", "interval_id": "b-turn-right", "logical_at_ms": "650", "release_after_ms": "680", "input_epoch": "constant-e1" },
+      { "id": "c-stop", "kind": "constant-rtt", "interval_id": "b-stop", "logical_at_ms": "850", "release_after_ms": "880", "input_epoch": "constant-e1" }
+    ]
+  },
+  "faulted": {
+    "scenario_id": "faulted",
+    "actor_id": "hero-a",
+    "input_epochs": ["fault-e1", "fault-e2"],
+    "settle_after_ms": "250",
+    "intervals": [
+      { "id": "f-right-main", "input_epoch": "fault-e1", "cursor": "1", "duration_us": "200000", "held": ["right"] },
+      { "id": "f-reverse-left", "input_epoch": "fault-e1", "cursor": "2", "duration_us": "200000", "held": ["left"] },
+      { "id": "f-turn-down", "input_epoch": "fault-e1", "cursor": "3", "duration_us": "250000", "held": ["down"] },
+      { "id": "f-jitter-hold", "input_epoch": "fault-e1", "cursor": "4", "duration_us": "25000", "held": ["down"] },
+      { "id": "f-dropped-up", "input_epoch": "fault-e1", "cursor": "5", "duration_us": "25000", "held": ["up"] },
+      { "id": "f-late-stop", "input_epoch": "fault-e1", "cursor": "6", "duration_us": "25000", "held": [] },
+      { "id": "f-stop-after-reconnect", "input_epoch": "fault-e2", "cursor": "1", "duration_us": "200000", "held": [] }
+    ],
+    "delivery": [
+      { "id": "d-right-delay", "kind": "delay", "interval_id": "f-right-main", "release_after_ms": "30", "input_epoch": "fault-e1" },
+      { "id": "d-left-batch", "kind": "batch", "batch_id": "turn-batch", "interval_id": "f-reverse-left", "release_after_ms": "120", "input_epoch": "fault-e1" },
+      { "id": "d-down-batch", "kind": "batch", "batch_id": "turn-batch", "interval_id": "f-turn-down", "release_after_ms": "120", "input_epoch": "fault-e1" },
+      { "id": "d-down-jitter", "kind": "jitter", "interval_id": "f-jitter-hold", "base_after_ms": "130", "jitter_ms": "35", "release_after_ms": "165", "input_epoch": "fault-e1" },
+      { "id": "d-left-replay", "kind": "repeat", "interval_id": "f-reverse-left", "release_after_ms": "170", "input_epoch": "fault-e1" },
+      { "id": "d-up-drop", "kind": "drop", "interval_id": "f-dropped-up", "release_after_ms": "180", "input_epoch": "fault-e1" },
+      { "id": "d-close-e1", "kind": "disconnect", "release_after_ms": "200", "input_epoch": "fault-e1" },
+      { "id": "d-open-e2", "kind": "reconnect", "release_after_ms": "250", "input_epoch": "fault-e2" },
+      { "id": "d-late-old-epoch", "kind": "late", "interval_id": "f-late-stop", "release_after_ms": "270", "input_epoch": "fault-e1" },
+      { "id": "d-stop-e2", "kind": "normal", "interval_id": "f-stop-after-reconnect", "release_after_ms": "280", "input_epoch": "fault-e2" }
+    ]
+  }
+}

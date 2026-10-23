@@ -1,0 +1,411 @@
+{
+  "schema_version": 1,
+  "purpose": "Inputs to the next smoothness task, not acceptance/capacity targets.",
+  "capacity_target": null,
+  "steady_reference_runs": [
+    "250-duels-trace-20260917-01",
+    "250-duels-trace-20260917-02"
+  ],
+  "transient_reproducibility": "Same concurrency did not reproduce degradation immediately; use the preserved delivery trace as the reproducible input.",
+  "cases": [
+    {
+      "case_id": "baseline",
+      "purpose": "Client reference without a mass Go generator.",
+      "run": "2-browser-trace-20260917-01",
+      "runtime_source": "0c46b68b815711e43095a45967be6954461d5d7b",
+      "harness_source": "26b2b6c5552bb276dba388eb554e3034f88a081e",
+      "requested_players": 2,
+      "protocol_players": 0,
+      "browser_players": 2,
+      "measurement_valid": true,
+      "observed_connected_alive_players_start": 2,
+      "observed_connected_alive_players_end": 2,
+      "observed_count_note": "Go uses generator freshness/connection checks; browser uses its observed living hero and connected state. Quality is reported separately.",
+      "match_size": 2,
+      "protocol_placement": "none",
+      "run_exit_codes": {
+        "browser": 0
+      },
+      "protocol_quality": null,
+      "protocol_active": null,
+      "browser_quality": {
+        "all_connected_alive": true,
+        "all_received_snapshots": true,
+        "all_moved": true,
+        "all_visible": true,
+        "samples_complete": true,
+        "unexpected_ws_closes": 0,
+        "http_errors": 0
+      },
+      "trace_file": "2-browser-trace-20260917-01/browser.json.gz",
+      "page_index": 0,
+      "nickname": "L9641484B0",
+      "trace_schema_version": 1,
+      "clock": "page-local performance.now milliseconds",
+      "position_unit": "cells",
+      "initialization_event_range_exclusive_end": [
+        0,
+        53
+      ],
+      "focus_event_range_exclusive_end": [
+        53,
+        754
+      ],
+      "focus_window_ms": [
+        7752,
+        15752
+      ],
+      "observation_window_ms": [
+        7752,
+        37757
+      ],
+      "trigger": null,
+      "trace_dropped_events": 0,
+      "dom_input_coverage": {
+        "resolved": 49,
+        "pressed": 52,
+        "latency_conditional_on_resolution_before_keyup": true
+      },
+      "replay_rule": "Initialize from the full prefix before the focus. Preserve event order, server time, sequence and input cursor. Do not directly subtract DOM and latest server positions.",
+      "trace_gzip_sha256": "174bc00e515c84f5c6014848c194ea0c0f832778f86ada3bb24af1cd8dc9e165"
+    },
+    {
+      "case_id": "steady-duel",
+      "purpose": "Normal duel condition; first250 run is an independent same-level reference.",
+      "run": "250-duels-trace-20260917-02",
+      "runtime_source": "0c46b68b815711e43095a45967be6954461d5d7b",
+      "harness_source": "26b2b6c5552bb276dba388eb554e3034f88a081e",
+      "requested_players": 250,
+      "protocol_players": 248,
+      "browser_players": 2,
+      "measurement_valid": true,
+      "observed_connected_alive_players_start": 250,
+      "observed_connected_alive_players_end": 250,
+      "observed_count_note": "Go uses generator freshness/connection checks; browser uses its observed living hero and connected state. Quality is reported separately.",
+      "match_size": 2,
+      "protocol_placement": "docker-app-network-namespace",
+      "run_exit_codes": {
+        "protocol": 0,
+        "browser": 0
+      },
+      "protocol_quality": {
+        "http_failures": 0,
+        "websocket_errors": 0,
+        "cursor_confirmations": 16541,
+        "changed_positions": 59138,
+        "bombs_sent": 124,
+        "bombs_observed": 124,
+        "all_requested_alive": true,
+        "acceptable": true
+      },
+      "protocol_active": {
+        "connections_at_start": 248,
+        "connections_at_end": 248,
+        "alive_players_at_start": 248,
+        "alive_players_at_end": 248,
+        "worlds_at_start": 124,
+        "worlds_at_end": 124,
+        "missing_participants_at_start": 0,
+        "missing_participants_at_end": 0,
+        "result_worlds": 0
+      },
+      "browser_quality": {
+        "all_connected_alive": true,
+        "all_received_snapshots": true,
+        "all_moved": true,
+        "all_visible": true,
+        "samples_complete": true,
+        "unexpected_ws_closes": 0,
+        "http_errors": 0
+      },
+      "trace_file": "250-duels-trace-20260917-02/browser.json.gz",
+      "page_index": 0,
+      "nickname": "L9642412B0",
+      "trace_schema_version": 1,
+      "clock": "page-local performance.now milliseconds",
+      "position_unit": "cells",
+      "initialization_event_range_exclusive_end": [
+        0,
+        120
+      ],
+      "focus_event_range_exclusive_end": [
+        120,
+        821
+      ],
+      "focus_window_ms": [
+        8561.30000114441,
+        16561.30000114441
+      ],
+      "observation_window_ms": [
+        8561.30000114441,
+        38565.60000038147
+      ],
+      "trigger": null,
+      "trace_dropped_events": 0,
+      "dom_input_coverage": {
+        "resolved": 49,
+        "pressed": 52,
+        "latency_conditional_on_resolution_before_keyup": true
+      },
+      "replay_rule": "Initialize from the full prefix before the focus. Preserve event order, server time, sequence and input cursor. Do not directly subtract DOM and latest server positions.",
+      "trace_gzip_sha256": "e3fe2eba647fde49aa49e45fdceb347e9dd26e7a0481398cb16062467fe382c6"
+    },
+    {
+      "case_id": "transient-snapshot-gap",
+      "purpose": "Recorded end-to-end degradation on shared Mac/VM; not a stable500-player threshold.",
+      "run": "500-duels-trace-20260917-01",
+      "runtime_source": "0c46b68b815711e43095a45967be6954461d5d7b",
+      "harness_source": "26b2b6c5552bb276dba388eb554e3034f88a081e",
+      "requested_players": 500,
+      "protocol_players": 498,
+      "browser_players": 2,
+      "measurement_valid": false,
+      "observed_connected_alive_players_start": 500,
+      "observed_connected_alive_players_end": 492,
+      "observed_count_note": "Go uses generator freshness/connection checks; browser uses its observed living hero and connected state. Quality is reported separately.",
+      "match_size": 2,
+      "protocol_placement": "docker-app-network-namespace",
+      "run_exit_codes": {
+        "protocol": 1,
+        "browser": 0
+      },
+      "protocol_quality": {
+        "http_failures": 200,
+        "websocket_errors": 14,
+        "cursor_confirmations": 32530,
+        "changed_positions": 105896,
+        "bombs_sent": 249,
+        "bombs_observed": 249,
+        "all_requested_alive": false,
+        "acceptable": false
+      },
+      "protocol_active": {
+        "connections_at_start": 498,
+        "connections_at_end": 490,
+        "alive_players_at_start": 498,
+        "alive_players_at_end": 490,
+        "worlds_at_start": 249,
+        "worlds_at_end": 241,
+        "missing_participants_at_start": 0,
+        "missing_participants_at_end": 16,
+        "result_worlds": 0
+      },
+      "browser_quality": {
+        "all_connected_alive": true,
+        "all_received_snapshots": true,
+        "all_moved": true,
+        "all_visible": true,
+        "samples_complete": true,
+        "unexpected_ws_closes": 0,
+        "http_errors": 0
+      },
+      "trace_file": "500-duels-trace-20260917-01/browser.json.gz",
+      "page_index": 0,
+      "nickname": "L9641895B0",
+      "trace_schema_version": 1,
+      "clock": "page-local performance.now milliseconds",
+      "position_unit": "cells",
+      "initialization_event_range_exclusive_end": [
+        0,
+        514
+      ],
+      "focus_event_range_exclusive_end": [
+        514,
+        823
+      ],
+      "focus_window_ms": [
+        13947.5,
+        18148.89999961853
+      ],
+      "observation_window_ms": [
+        10604.80000114441,
+        40610.89999961853
+      ],
+      "trigger": {
+        "arrival_gap_ms": 2201.3999996185303,
+        "world_delta_ms": 50.0,
+        "sequence_before": 140,
+        "sequence_after": 141,
+        "before_ms": 14447.5,
+        "after_ms": 16648.89999961853
+      },
+      "trace_dropped_events": 0,
+      "dom_input_coverage": {
+        "resolved": 47,
+        "pressed": 50,
+        "latency_conditional_on_resolution_before_keyup": true
+      },
+      "replay_rule": "Initialize from the full prefix before the focus. Preserve event order, server time, sequence and input cursor. Do not directly subtract DOM and latest server positions.",
+      "trace_gzip_sha256": "b0e66f3954ff13dcd81a08a18bfab620d5a7c80e72d625bca07ce151dfad2759"
+    },
+    {
+      "case_id": "same-load-control",
+      "purpose": "Same configured load as transient case, but successful; retain to prevent capacity/causality overclaims.",
+      "run": "500-duels-trace-20260917-02",
+      "runtime_source": "0c46b68b815711e43095a45967be6954461d5d7b",
+      "harness_source": "26b2b6c5552bb276dba388eb554e3034f88a081e",
+      "requested_players": 500,
+      "protocol_players": 498,
+      "browser_players": 2,
+      "measurement_valid": true,
+      "observed_connected_alive_players_start": 500,
+      "observed_connected_alive_players_end": 500,
+      "observed_count_note": "Go uses generator freshness/connection checks; browser uses its observed living hero and connected state. Quality is reported separately.",
+      "match_size": 2,
+      "protocol_placement": "docker-app-network-namespace",
+      "run_exit_codes": {
+        "protocol": 0,
+        "browser": 0
+      },
+      "protocol_quality": {
+        "http_failures": 0,
+        "websocket_errors": 0,
+        "cursor_confirmations": 33143,
+        "changed_positions": 117930,
+        "bombs_sent": 249,
+        "bombs_observed": 249,
+        "all_requested_alive": true,
+        "acceptable": true
+      },
+      "protocol_active": {
+        "connections_at_start": 498,
+        "connections_at_end": 498,
+        "alive_players_at_start": 498,
+        "alive_players_at_end": 498,
+        "worlds_at_start": 249,
+        "worlds_at_end": 249,
+        "missing_participants_at_start": 0,
+        "missing_participants_at_end": 0,
+        "result_worlds": 0
+      },
+      "browser_quality": {
+        "all_connected_alive": true,
+        "all_received_snapshots": true,
+        "all_moved": true,
+        "all_visible": true,
+        "samples_complete": true,
+        "unexpected_ws_closes": 0,
+        "http_errors": 0
+      },
+      "trace_file": "500-duels-trace-20260917-02/browser.json.gz",
+      "page_index": 0,
+      "nickname": "L9642035B0",
+      "trace_schema_version": 1,
+      "clock": "page-local performance.now milliseconds",
+      "position_unit": "cells",
+      "initialization_event_range_exclusive_end": [
+        0,
+        221
+      ],
+      "focus_event_range_exclusive_end": [
+        221,
+        923
+      ],
+      "focus_window_ms": [
+        10823,
+        18823
+      ],
+      "observation_window_ms": [
+        10823,
+        40826.70000076294
+      ],
+      "trigger": null,
+      "trace_dropped_events": 0,
+      "dom_input_coverage": {
+        "resolved": 49,
+        "pressed": 52,
+        "latency_conditional_on_resolution_before_keyup": true
+      },
+      "replay_rule": "Initialize from the full prefix before the focus. Preserve event order, server time, sequence and input cursor. Do not directly subtract DOM and latest server positions.",
+      "trace_gzip_sha256": "8d069b58dca4d35878e22ab331f2441adbb588e1463a99ace260fcd98f773cc0"
+    },
+    {
+      "case_id": "four-player-view",
+      "purpose": "Three visible opponents and slower profile HTTP with fast combat ACK; topology differs from duel.",
+      "run": "500-quartets-trace-20260917-01",
+      "runtime_source": "0c46b68b815711e43095a45967be6954461d5d7b",
+      "harness_source": "26b2b6c5552bb276dba388eb554e3034f88a081e",
+      "requested_players": 500,
+      "protocol_players": 496,
+      "browser_players": 4,
+      "measurement_valid": true,
+      "observed_connected_alive_players_start": 500,
+      "observed_connected_alive_players_end": 500,
+      "observed_count_note": "Go uses generator freshness/connection checks; browser uses its observed living hero and connected state. Quality is reported separately.",
+      "match_size": 4,
+      "protocol_placement": "docker-app-network-namespace",
+      "run_exit_codes": {
+        "protocol": 0,
+        "browser": 0
+      },
+      "protocol_quality": {
+        "http_failures": 0,
+        "websocket_errors": 0,
+        "cursor_confirmations": 32887,
+        "changed_positions": 120926,
+        "bombs_sent": 124,
+        "bombs_observed": 124,
+        "all_requested_alive": true,
+        "acceptable": true
+      },
+      "protocol_active": {
+        "connections_at_start": 496,
+        "connections_at_end": 496,
+        "alive_players_at_start": 496,
+        "alive_players_at_end": 496,
+        "worlds_at_start": 124,
+        "worlds_at_end": 124,
+        "missing_participants_at_start": 0,
+        "missing_participants_at_end": 0,
+        "result_worlds": 0
+      },
+      "browser_quality": {
+        "all_connected_alive": true,
+        "all_received_snapshots": true,
+        "all_moved": true,
+        "all_visible": true,
+        "samples_complete": true,
+        "unexpected_ws_closes": 0,
+        "http_errors": 0
+      },
+      "trace_file": "500-quartets-trace-20260917-01/browser.json.gz",
+      "page_index": 0,
+      "nickname": "L9642215B0",
+      "trace_schema_version": 1,
+      "clock": "page-local performance.now milliseconds",
+      "position_unit": "cells",
+      "initialization_event_range_exclusive_end": [
+        0,
+        210
+      ],
+      "focus_event_range_exclusive_end": [
+        210,
+        912
+      ],
+      "focus_window_ms": [
+        8913.39999961853,
+        16913.39999961853
+      ],
+      "observation_window_ms": [
+        8913.39999961853,
+        38918.60000038147
+      ],
+      "trigger": null,
+      "trace_dropped_events": 0,
+      "dom_input_coverage": {
+        "resolved": 49,
+        "pressed": 52,
+        "latency_conditional_on_resolution_before_keyup": true
+      },
+      "replay_rule": "Initialize from the full prefix before the focus. Preserve event order, server time, sequence and input cursor. Do not directly subtract DOM and latest server positions.",
+      "trace_gzip_sha256": "861fe67f575af570efd25fb0162628c43a10c5a4736dee44e0b4479c3eb67a5c"
+    }
+  ],
+  "next_measurements": [
+    "Capture actual model comparison time+cursor and its unknown/rejection classification at reconciliation.",
+    "Capture render time, pre/post rebase and opponent underflow/extrapolation/hold at the runtime boundary.",
+    "Replay the long gap and recovery with held/released input, keeping displayed error separate from model error.",
+    "Compare browser frame opportunities, applied DOM progression and authoritative ACK; do not use rAF p99 alone.",
+    "Report resolved/pressed input coverage and all trace/metric drops alongside latency percentiles."
+  ]
+}

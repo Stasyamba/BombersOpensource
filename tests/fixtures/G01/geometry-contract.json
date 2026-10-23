@@ -1,0 +1,55 @@
+{
+  "version": "g01-geometry/v1",
+  "units": { "coordinate_units_per_cell": 40000, "time": "microseconds" },
+  "source": { "documents": ["specs/03-world-and-movement.md CONTACT-04", "specs/11-smooth-movement-and-corners.md PATH-04, ROUTE-01..04, SLIDE-07", "specs/tech/accepted-foundation.md Data, formats, and geometry", "specs/tech/implementation.md 3.2, 5.2"] },
+  "cell_cases": [
+    { "id": "negative-before-left-boundary", "point": { "x": -20001, "y": 0 }, "cell": { "col": -1, "row": 0 } },
+    { "id": "negative-left-boundary-is-included", "point": { "x": -20000, "y": -20000 }, "cell": { "col": 0, "row": 0 } },
+    { "id": "positive-before-right-boundary", "point": { "x": 19999, "y": 19999 }, "cell": { "col": 0, "row": 0 } },
+    { "id": "positive-right-boundary-belongs-to-next-cell", "point": { "x": 20000, "y": 20000 }, "cell": { "col": 1, "row": 1 } },
+    { "id": "negative-next-boundary-belongs-to-current-negative-cell", "point": { "x": -60000, "y": -60000 }, "cell": { "col": -1, "row": -1 } }
+  ],
+  "fire_cases": [
+    { "id": "right-entry-024", "fire": { "col": 1, "row": 0 }, "point": { "x": 9600, "y": 0 }, "direction": "right", "contact": false },
+    { "id": "right-entry-025-stopped", "fire": { "col": 1, "row": 0 }, "point": { "x": 10000, "y": 0 }, "direction": "right", "contact": true },
+    { "id": "right-entry-026", "fire": { "col": 1, "row": 0 }, "point": { "x": 10400, "y": 0 }, "direction": "right", "contact": true },
+    { "id": "left-entry-024", "fire": { "col": -1, "row": 0 }, "point": { "x": -9600, "y": 0 }, "direction": "left", "contact": false },
+    { "id": "left-entry-025-stopped", "fire": { "col": -1, "row": 0 }, "point": { "x": -10000, "y": 0 }, "direction": "left", "contact": true },
+    { "id": "left-entry-026", "fire": { "col": -1, "row": 0 }, "point": { "x": -10400, "y": 0 }, "direction": "left", "contact": true },
+    { "id": "up-entry-024", "fire": { "col": 0, "row": -1 }, "point": { "x": 0, "y": -9600 }, "direction": "up", "contact": false },
+    { "id": "up-entry-025-stopped", "fire": { "col": 0, "row": -1 }, "point": { "x": 0, "y": -10000 }, "direction": "up", "contact": true },
+    { "id": "up-entry-026", "fire": { "col": 0, "row": -1 }, "point": { "x": 0, "y": -10400 }, "direction": "up", "contact": true },
+    { "id": "down-entry-024", "fire": { "col": 0, "row": 1 }, "point": { "x": 0, "y": 9600 }, "direction": "down", "contact": false },
+    { "id": "down-entry-025-stopped", "fire": { "col": 0, "row": 1 }, "point": { "x": 0, "y": 10000 }, "direction": "down", "contact": true },
+    { "id": "down-entry-026", "fire": { "col": 0, "row": 1 }, "point": { "x": 0, "y": 10400 }, "direction": "down", "contact": true },
+    { "id": "right-exit-074", "fire": { "col": 0, "row": 0 }, "point": { "x": 29600, "y": 0 }, "direction": "right", "contact": true },
+    { "id": "right-exit-075-stopped", "fire": { "col": 0, "row": 0 }, "point": { "x": 30000, "y": 0 }, "direction": "right", "contact": true },
+    { "id": "right-exit-076", "fire": { "col": 0, "row": 0 }, "point": { "x": 30400, "y": 0 }, "direction": "right", "contact": false },
+    { "id": "left-exit-074", "fire": { "col": 0, "row": 0 }, "point": { "x": -29600, "y": 0 }, "direction": "left", "contact": true },
+    { "id": "left-exit-075-stopped", "fire": { "col": 0, "row": 0 }, "point": { "x": -30000, "y": 0 }, "direction": "left", "contact": true },
+    { "id": "left-exit-076", "fire": { "col": 0, "row": 0 }, "point": { "x": -30400, "y": 0 }, "direction": "left", "contact": false },
+    { "id": "up-exit-074", "fire": { "col": 0, "row": 0 }, "point": { "x": 0, "y": -29600 }, "direction": "up", "contact": true },
+    { "id": "up-exit-075-stopped", "fire": { "col": 0, "row": 0 }, "point": { "x": 0, "y": -30000 }, "direction": "up", "contact": true },
+    { "id": "up-exit-076", "fire": { "col": 0, "row": 0 }, "point": { "x": 0, "y": -30400 }, "direction": "up", "contact": false },
+    { "id": "down-exit-074", "fire": { "col": 0, "row": 0 }, "point": { "x": 0, "y": 29600 }, "direction": "down", "contact": true },
+    { "id": "down-exit-075-stopped", "fire": { "col": 0, "row": 0 }, "point": { "x": 0, "y": 30000 }, "direction": "down", "contact": true },
+    { "id": "down-exit-076", "fire": { "col": 0, "row": 0 }, "point": { "x": 0, "y": 30400 }, "direction": "down", "contact": false }
+  ],
+  "trace_cases": [
+    { "id": "rightward-intermediate-wall-stops-before-half-open-boundary", "grid": { "origin": { "col": 0, "row": 0 }, "width_cells": 5, "height_cells": 1, "passable": [true, true, false, true, true] }, "start": { "x": 0, "y": 0 }, "direction": "right", "motion": { "speed_units_per_second": 160000, "elapsed_us": 1000000, "starting_carry": 0 }, "expect": { "position": { "x": 59999, "y": 0 }, "travelled": 59999, "remaining": 100001, "first_blocker": { "col": 2, "row": 0 }, "contacts": [], "next_carry": 0 } },
+    { "id": "leftward-blocker-keeps-carry-separate-from-unspent-path", "grid": { "origin": { "col": -4, "row": 0 }, "width_cells": 6, "height_cells": 1, "passable": [true, true, false, true, true, true] }, "start": { "x": 0, "y": 0 }, "direction": "left", "motion": { "speed_units_per_second": 160000, "elapsed_us": 1000000, "starting_carry": 500000 }, "expect": { "position": { "x": -60000, "y": 0 }, "travelled": 60000, "remaining": 100000, "first_blocker": { "col": -2, "row": 0 }, "contacts": [], "next_carry": 500000 } },
+    { "id": "downward-intermediate-wall-uses-row-major-path", "grid": { "origin": { "col": 0, "row": 0 }, "width_cells": 1, "height_cells": 5, "passable": [true, true, false, true, true] }, "start": { "x": 0, "y": 0 }, "direction": "down", "motion": { "speed_units_per_second": 160000, "elapsed_us": 1000000, "starting_carry": 0 }, "expect": { "position": { "x": 0, "y": 59999 }, "travelled": 59999, "remaining": 100001, "first_blocker": { "col": 0, "row": 2 }, "contacts": [], "next_carry": 0 } },
+    { "id": "upward-intermediate-wall-keeps-negative-exclusive-end-free", "grid": { "origin": { "col": 0, "row": -4 }, "width_cells": 1, "height_cells": 6, "passable": [true, true, false, true, true, true] }, "start": { "x": 0, "y": 0 }, "direction": "up", "motion": { "speed_units_per_second": 160000, "elapsed_us": 1000000, "starting_carry": 0 }, "expect": { "position": { "x": 0, "y": -60000 }, "travelled": 60000, "remaining": 100000, "first_blocker": { "col": 0, "row": -2 }, "contacts": [], "next_carry": 0 } }
+  ],
+  "sweep_cases": [
+    { "id": "large-step-orders-two-fire-contacts-before-later-wall", "grid": { "origin": { "col": 0, "row": 0 }, "width_cells": 6, "height_cells": 1, "passable": [true, true, true, false, true, true] }, "start": { "x": 0, "y": 0 }, "direction": "right", "motion": { "speed_units_per_second": 50000000000, "elapsed_us": 4, "starting_carry": 0 }, "fire_cells": [{ "col": 2, "row": 0 }, { "col": 4, "row": 0 }, { "col": 1, "row": 0 }], "expect": { "position": { "x": 99999, "y": 0 }, "travelled": 99999, "remaining": 100001, "first_blocker": { "col": 3, "row": 0 }, "contacts": [{ "cell": { "col": 1, "row": 0 }, "at_us": 1, "position": { "x": 10000, "y": 0 } }, { "cell": { "col": 2, "row": 0 }, "at_us": 1, "position": { "x": 50000, "y": 0 } }], "next_carry": 0 } },
+    { "id": "quantized-step-keeps-exact-speed-contact-time", "grid": { "origin": { "col": 0, "row": 0 }, "width_cells": 2, "height_cells": 1, "passable": [true, true] }, "start": { "x": 9000, "y": 0 }, "direction": "right", "motion": { "speed_units_per_second": 66667, "elapsed_us": 25000, "starting_carry": 0 }, "fire_cells": [{ "col": 1, "row": 0 }], "expect": { "position": { "x": 10666, "y": 0 }, "travelled": 1666, "remaining": 0, "first_blocker": null, "contacts": [{ "cell": { "col": 1, "row": 0 }, "at_us": 15000, "position": { "x": 10000, "y": 0 } }], "next_carry": 675000 } },
+    { "id": "nonzero-starting-carry-changes-first-contact-without-float", "grid": { "origin": { "col": 0, "row": 0 }, "width_cells": 2, "height_cells": 1, "passable": [true, true] }, "start": { "x": 9999, "y": 0 }, "direction": "right", "motion": { "speed_units_per_second": 66667, "elapsed_us": 25000, "starting_carry": 500000 }, "fire_cells": [{ "col": 1, "row": 0 }], "expect": { "position": { "x": 11666, "y": 0 }, "travelled": 1667, "remaining": 0, "first_blocker": null, "contacts": [{ "cell": { "col": 1, "row": 0 }, "at_us": 8, "position": { "x": 10000, "y": 0 } }], "next_carry": 175000 } }
+  ],
+  "time_cases": [
+    { "id": "zero-carry-exact-speed-not-quantized-distance-ratio", "motion": { "speed_units_per_second": 66667, "elapsed_us": 25000, "starting_carry": 0 }, "distance": 1000, "at_us": 15000 },
+    { "id": "nonzero-carry-is-preserved", "motion": { "speed_units_per_second": 66667, "elapsed_us": 25000, "starting_carry": 500000 }, "distance": 1, "at_us": 8 },
+    { "id": "large-numerator-ceil-avoids-int64-overflow", "motion": { "speed_units_per_second": 9223372036854775807, "elapsed_us": 9223372036854775807, "starting_carry": 1 }, "distance": 9223372036854775807, "at_us": 1000000 },
+    { "id": "unreached-distance-is-an-error-not-later-motion-credit", "motion": { "speed_units_per_second": 100000, "elapsed_us": 9999, "starting_carry": 0 }, "distance": 1000, "not_reached": true }
+  ]
+}

@@ -1,0 +1,232 @@
+{
+  "status": "PREFLIGHT_ONLY",
+  "reference_commit": "e4ac8519f332fec311d887f693e719fd3d595c03",
+  "extractor": "FFDec 26.2.1",
+  "directions": [
+    "up",
+    "left",
+    "right",
+    "down"
+  ],
+  "heroes": [
+    {
+      "hero": "FuryJoe",
+      "source": "../reference/Bombers-Client-New/src/engine/content/common/bombers/FuryJoe.swc",
+      "source_sha256": "93257e10b43bf0d4bd104cba09e27bac3368621fe2aa44d606df96faa7c65441",
+      "layers": [
+        {
+          "direction": "up",
+          "base": {
+            "path": "FuryJoe/base-up.png",
+            "swf_bitmap_tag": 30,
+            "sha256": "92cbcab80c469e22edde9dcfc0b79ff20833e39066b99554c85653090ba79111",
+            "width": 40,
+            "height": 40
+          },
+          "overlay": null
+        },
+        {
+          "direction": "left",
+          "base": {
+            "path": "FuryJoe/base-left.png",
+            "swf_bitmap_tag": 33,
+            "sha256": "67f6b7067764b87cb8e7b7d798e340e9943f60e1d5980dd89b3c974e54514932",
+            "width": 40,
+            "height": 40
+          },
+          "overlay": {
+            "path": "FuryJoe/overlay-left.png",
+            "swf_bitmap_tag": 43,
+            "sha256": "10aeed7b78b29214b356fc72c1387e16a0bcbd268b58ab5d7ac7cbc133b754a3",
+            "width": 40,
+            "height": 40
+          }
+        },
+        {
+          "direction": "right",
+          "base": {
+            "path": "FuryJoe/base-right.png",
+            "swf_bitmap_tag": 36,
+            "sha256": "05f292c3efbd7313e1df5d72d08567374267c95699faa7cb2b518b4dc9855eb8",
+            "width": 40,
+            "height": 40
+          },
+          "overlay": {
+            "path": "FuryJoe/overlay-right.png",
+            "swf_bitmap_tag": 46,
+            "sha256": "d177818fde5b4db777115602eaaca14355fdaa398d45af52db6bbc55b9351e0f",
+            "width": 40,
+            "height": 40
+          }
+        },
+        {
+          "direction": "down",
+          "base": {
+            "path": "FuryJoe/base-down.png",
+            "swf_bitmap_tag": 39,
+            "sha256": "34f3d870c82ec7b2ff0f9da4cf57aa8cb1d2ef7b027d0645a52f9237d7773ca1",
+            "width": 40,
+            "height": 40
+          },
+          "overlay": {
+            "path": "FuryJoe/overlay-down.png",
+            "swf_bitmap_tag": 49,
+            "sha256": "64c815cdd1cb1f3637e818ae5291eefbd51f84e9b5ea30d4f1a1ba9a9b11864f",
+            "width": 40,
+            "height": 40
+          }
+        }
+      ],
+      "runtime_color_required": true,
+      "direction_and_color_evidence": "FuryJoe/FuryJoe.as"
+    },
+    {
+      "hero": "R2D2",
+      "source": "../reference/Bombers-Client-New/src/engine/content/common/bombers/R2D2.swc",
+      "source_sha256": "2c69c78de3cba093487c26f14d24528c93180a1269f3dfe4adab6f64ce5e7dc9",
+      "layers": [
+        {
+          "direction": "up",
+          "base": {
+            "path": "R2D2/base-up.png",
+            "swf_bitmap_tag": 56,
+            "sha256": "5508e4e20c540518b70779c7fc6ec4d3bd5e9d64967790537cde82f3241a277c",
+            "width": 40,
+            "height": 40
+          },
+          "overlay": null
+        },
+        {
+          "direction": "left",
+          "base": {
+            "path": "R2D2/base-left.png",
+            "swf_bitmap_tag": 59,
+            "sha256": "6b5df3785986b199b4ccea7500a7c960d953cde995c7269ea8d76f71f3723630",
+            "width": 40,
+            "height": 40
+          },
+          "overlay": {
+            "path": "R2D2/overlay-left.png",
+            "swf_bitmap_tag": 69,
+            "sha256": "d62ded9b2a1b5b4d62331f9dead97a707d07d955875cc0ae159133cee5236a7b",
+            "width": 40,
+            "height": 40
+          }
+        },
+        {
+          "direction": "right",
+          "base": {
+            "path": "R2D2/base-right.png",
+            "swf_bitmap_tag": 62,
+            "sha256": "e66708d3ce3907a36d0d72f2dc411d6d2ae5ad4fbbfb1f1fd87ec453b3b7c0b2",
+            "width": 40,
+            "height": 40
+          },
+          "overlay": {
+            "path": "R2D2/overlay-right.png",
+            "swf_bitmap_tag": 71,
+            "sha256": "307380445ed6c2f2279bfca0f36d4a4f39f834ae17c39add4544d6102a7ae9bb",
+            "width": 40,
+            "height": 40
+          }
+        },
+        {
+          "direction": "down",
+          "base": {
+            "path": "R2D2/base-down.png",
+            "swf_bitmap_tag": 65,
+            "sha256": "8e766375405de456d7e9f02180ca2a03e2df2bf16a54ae432709b2eeb2ec4c5c",
+            "width": 40,
+            "height": 40
+          },
+          "overlay": {
+            "path": "R2D2/overlay-down.png",
+            "swf_bitmap_tag": 73,
+            "sha256": "ce8a29b18976e32be47a6a0d3c20d06e67089fe80e894a00ecaacc5aea20d334",
+            "width": 40,
+            "height": 40
+          }
+        }
+      ],
+      "runtime_color_required": true,
+      "direction_and_color_evidence": "R2D2/R2D2.as"
+    },
+    {
+      "hero": "Zombie",
+      "source": "../reference/Bombers-Client-New/src/engine/content/common/bombers/Zombie.swc",
+      "source_sha256": "6d9e5ce02fd84bd9e22dfbed74610ca628797d2e987b47f5f1a0aa64a63f8362",
+      "layers": [
+        {
+          "direction": "up",
+          "base": {
+            "path": "Zombie/base-up.png",
+            "swf_bitmap_tag": 54,
+            "sha256": "512f21c36fb9b04b09570901b1937c18707a061f2c1c4ea2c95beedf1b4686e6",
+            "width": 40,
+            "height": 40
+          },
+          "overlay": {
+            "path": "Zombie/overlay-up.png",
+            "swf_bitmap_tag": 67,
+            "sha256": "9804a88a6c8cf5ff4efe953dbe2fa2710c189d18a128c09c739b3f8aac468e09",
+            "width": 40,
+            "height": 40
+          }
+        },
+        {
+          "direction": "left",
+          "base": {
+            "path": "Zombie/base-left.png",
+            "swf_bitmap_tag": 57,
+            "sha256": "efc841d45cdb102978cb11eb84726dee8d843ed0e2db1239eef6106ffe2071d0",
+            "width": 40,
+            "height": 40
+          },
+          "overlay": {
+            "path": "Zombie/overlay-left.png",
+            "swf_bitmap_tag": 69,
+            "sha256": "6cfa412222fa6252e97aab4a8325ec730ae97732d0aef8fd637a946700afb2aa",
+            "width": 40,
+            "height": 40
+          }
+        },
+        {
+          "direction": "right",
+          "base": {
+            "path": "Zombie/base-right.png",
+            "swf_bitmap_tag": 60,
+            "sha256": "d6433ae2a334ced9a95e46cf4933658284ce8e8de9e5da50134b6f4460a49249",
+            "width": 40,
+            "height": 40
+          },
+          "overlay": {
+            "path": "Zombie/overlay-right.png",
+            "swf_bitmap_tag": 71,
+            "sha256": "8b60609a35920727338ac12e20a0647582697c9036ed7a140b0f4f652b248d26",
+            "width": 40,
+            "height": 40
+          }
+        },
+        {
+          "direction": "down",
+          "base": {
+            "path": "Zombie/base-down.png",
+            "swf_bitmap_tag": 63,
+            "sha256": "bee23ffe5de362725d8e87d1728bf735c44c6f952ba9fd259b6baf45416154d4",
+            "width": 40,
+            "height": 40
+          },
+          "overlay": {
+            "path": "Zombie/overlay-down.png",
+            "swf_bitmap_tag": 73,
+            "sha256": "a8d5570b3060b6320207153cd2bdb5b98fdf4022313c3dc0bb3e5543d6b0f784",
+            "width": 40,
+            "height": 40
+          }
+        }
+      ],
+      "runtime_color_required": true,
+      "direction_and_color_evidence": "Zombie/Zombie.as"
+    }
+  ]
+}

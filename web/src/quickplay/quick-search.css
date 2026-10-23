@@ -1,0 +1,9 @@
+.original-dialog.quick-search-dialog { width: min(440px, calc(100vw - 32px)); text-align: center; }
+.quick-search-dialog h1 { margin: 0 0 20px; color: var(--original-accent); font: 34px OriginalCondensed, sans-serif; }
+.quick-search-dialog h1:focus { outline: none; }
+.quick-search-bomb { width: 56px; height: 56px; object-fit: contain; }
+.quick-search-dialog [role="status"] { margin: 16px 0 4px; font: 24px OriginalCondensed, sans-serif; }
+.quick-search-time { margin: 0 0 20px; font: 32px OriginalCondensed, sans-serif; font-variant-numeric: tabular-nums; }
+.quick-search-note { color: var(--original-muted); line-height: 1.5; }
+.quick-search-dialog .room-actions { justify-content: center; margin-top: 22px; }
+.quick-search-dialog .error { overflow-wrap: anywhere; }

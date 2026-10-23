@@ -1,0 +1,67 @@
+{
+  "schema_version": "bombers.acceptance-evidence/v1",
+  "task_id": "L02",
+  "required": {
+    "candidate_commit": "1111111111111111111111111111111111111111",
+    "test_revision": "2222222222222222222222222222222222222222",
+    "source_revision": "37d1a645e7780475fb2c88a231b58a99c489cd7c",
+    "case_ids": ["component.normal", "component.histogram"],
+    "client_windows": 2
+  },
+  "evidence": [
+    {
+      "run_id": "synthetic-normal-a",
+      "command": "python3 -m unittest synthetic.normal.a",
+      "exit_code": 0,
+      "base_commit": "8bec4634f836d01269f5961947a9c4cffcffeba9",
+      "candidate_commit": "1111111111111111111111111111111111111111",
+      "test_revision": "2222222222222222222222222222222222222222",
+      "source_revision": "37d1a645e7780475fb2c88a231b58a99c489cd7c",
+      "seed": "18446744073709551615",
+      "device": {"class": "desktop", "browser": "synthetic-browser/1"},
+      "parameters": {"network_profile": "synthetic", "rtt_ms": 100},
+      "artifact_links": ["artifacts/L02/synthetic-normal-a.json"],
+      "cases": [{"id": "component.normal", "status": "PASS"}],
+      "coverage": {"client_windows": 1, "unknown_time_mappings": 0, "incomplete_client_windows": 0},
+      "histograms": [{"name": "frame_interval_ms", "unit": "ms", "bounds": [10, 20], "bucket_counts": [1, 2, 0], "sum": 35, "max": 18}],
+      "decision_proposals": []
+    },
+    {
+      "run_id": "synthetic-normal-b",
+      "command": "python3 -m unittest synthetic.normal.b",
+      "exit_code": 0,
+      "base_commit": "8bec4634f836d01269f5961947a9c4cffcffeba9",
+      "candidate_commit": "1111111111111111111111111111111111111111",
+      "test_revision": "2222222222222222222222222222222222222222",
+      "source_revision": "37d1a645e7780475fb2c88a231b58a99c489cd7c",
+      "seed": "18446744073709551615",
+      "device": {"class": "desktop", "browser": "synthetic-browser/1"},
+      "parameters": {"network_profile": "synthetic", "rtt_ms": 100},
+      "artifact_links": ["artifacts/L02/synthetic-normal-b.json"],
+      "cases": [{"id": "component.histogram", "status": "PASS"}],
+      "coverage": {"client_windows": 1, "unknown_time_mappings": 0, "incomplete_client_windows": 0},
+      "histograms": [{"name": "frame_interval_ms", "unit": "ms", "bounds": [10, 20], "bucket_counts": [1, 1, 1], "sum": 33, "max": 25}],
+      "decision_proposals": []
+    }
+  ],
+  "expected": {
+    "report": {
+      "schema_version": "bombers.acceptance-report/v1",
+      "verdict": "PASS",
+      "blockers": [],
+      "cases": {"passed": ["component.normal", "component.histogram"], "failed": [], "not_passed": []},
+      "coverage": {"required_client_windows": 2, "received_client_windows": 2, "unknown_time_mappings": 0, "incomplete_client_windows": 0, "complete": true},
+      "histograms": [{"name": "frame_interval_ms", "unit": "ms", "bounds": [10, 20], "bucket_counts": [2, 3, 1], "sample_count": 6, "sum": 68, "max": 25}],
+      "decision_proposals": [],
+      "runs": [
+        {"run_id": "synthetic-normal-a", "command": "python3 -m unittest synthetic.normal.a", "exit_code": 0, "base_commit": "8bec4634f836d01269f5961947a9c4cffcffeba9", "candidate_commit": "1111111111111111111111111111111111111111", "test_revision": "2222222222222222222222222222222222222222", "source_revision": "37d1a645e7780475fb2c88a231b58a99c489cd7c", "seed": "18446744073709551615", "device": {"class": "desktop", "browser": "synthetic-browser/1"}, "parameters": {"network_profile": "synthetic", "rtt_ms": 100}, "artifact_links": ["artifacts/L02/synthetic-normal-a.json"]},
+        {"run_id": "synthetic-normal-b", "command": "python3 -m unittest synthetic.normal.b", "exit_code": 0, "base_commit": "8bec4634f836d01269f5961947a9c4cffcffeba9", "candidate_commit": "1111111111111111111111111111111111111111", "test_revision": "2222222222222222222222222222222222222222", "source_revision": "37d1a645e7780475fb2c88a231b58a99c489cd7c", "seed": "18446744073709551615", "device": {"class": "desktop", "browser": "synthetic-browser/1"}, "parameters": {"network_profile": "synthetic", "rtt_ms": 100}, "artifact_links": ["artifacts/L02/synthetic-normal-b.json"]}
+      ]
+    },
+    "markdown_contains": ["Verdict: PASS", "frame_interval_ms"],
+    "markdown_provenance_rows": [
+      "| synthetic-normal-a | python3 -m unittest synthetic.normal.a | 0 | 8bec4634f836d01269f5961947a9c4cffcffeba9 | 1111111111111111111111111111111111111111 | 2222222222222222222222222222222222222222 | 37d1a645e7780475fb2c88a231b58a99c489cd7c | 18446744073709551615 | {\"browser\":\"synthetic-browser/1\",\"class\":\"desktop\"} | {\"network_profile\":\"synthetic\",\"rtt_ms\":100} | artifacts/L02/synthetic-normal-a.json |",
+      "| synthetic-normal-b | python3 -m unittest synthetic.normal.b | 0 | 8bec4634f836d01269f5961947a9c4cffcffeba9 | 1111111111111111111111111111111111111111 | 2222222222222222222222222222222222222222 | 37d1a645e7780475fb2c88a231b58a99c489cd7c | 18446744073709551615 | {\"browser\":\"synthetic-browser/1\",\"class\":\"desktop\"} | {\"network_profile\":\"synthetic\",\"rtt_ms\":100} | artifacts/L02/synthetic-normal-b.json |"
+    ]
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "version": "bombers.fixture/v1",
+  "units": {
+    "coordinate": "world_units",
+    "coordinate_units_per_cell": 40000,
+    "time": "microseconds"
+  },
+  "source": {
+    "document": "specs/tech/accepted-foundation.md",
+    "sections": ["Data, formats, and geometry", "first-contact rounding"]
+  },
+  "case": {
+    "id": "F03-FIXTURE-001",
+    "title": "linear path reaches a hazard at the first rounded-up microsecond"
+  },
+  "rules": { "revision": "accepted-foundation-2026-09-09" },
+  "content": {
+    "movement": {
+      "start": { "x": 0, "y": 0 },
+      "speed_units_per_second": 66667,
+      "duration_us": 1000000
+    },
+    "hazards": [{ "id": "hazard-mid-cell", "position": { "x": 25001, "y": 0 } }]
+  },
+  "seed": "18446744073709551615",
+  "phase": "after_step",
+  "expected": {
+    "path": [
+      { "at_us": 0, "position": { "x": 0, "y": 0 } },
+      { "at_us": 1000000, "position": { "x": 66667, "y": 0 } }
+    ],
+    "contacts": [{
+      "id": "hazard-mid-cell",
+      "first_contact_us": 375014,
+      "position": { "x": 25001, "y": 0 }
+    }]
+  },
+  "control_defect": {
+    "path": [
+      { "at_us": 0, "position": { "x": 0, "y": 0 } },
+      { "at_us": 1000000, "position": { "x": 66667, "y": 0 } }
+    ],
+    "contacts": [{
+      "id": "hazard-mid-cell",
+      "first_contact_us": 375013,
+      "position": { "x": 25001, "y": 0 }
+    }],
+    "reason": "flooring the first contact loses the required ceiling to the reached microsecond"
+  }
+}

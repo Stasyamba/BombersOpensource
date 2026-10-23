@@ -1,0 +1,85 @@
+{
+  "free_cap": 40,
+  "entry_cost": 3,
+  "regen_interval_seconds": 60,
+  "anchor": "2030-01-01T00:00:00Z",
+  "materialize_cases": [
+    {
+      "id": "ENE-02-599",
+      "seconds": 599,
+      "before_units": 37,
+      "after_units": 40,
+      "after_anchor_seconds": null
+    },
+    {
+      "id": "ENE-02-600",
+      "seconds": 600,
+      "before_units": 37,
+      "after_units": 40,
+      "after_anchor_seconds": null
+    },
+    {
+      "id": "ENE-02-650",
+      "seconds": 650,
+      "before_units": 37,
+      "after_units": 40,
+      "after_anchor_seconds": null
+    },
+    {
+      "id": "ENE-02-1199",
+      "seconds": 1199,
+      "before_units": 37,
+      "after_units": 40,
+      "after_anchor_seconds": null
+    },
+    {
+      "id": "ENE-02-1200",
+      "seconds": 1200,
+      "before_units": 37,
+      "after_units": 40,
+      "after_anchor_seconds": null
+    },
+    {
+      "id": "ENE-03-soft-cap-650",
+      "seconds": 650,
+      "before_units": 39,
+      "after_units": 40,
+      "after_anchor_seconds": null
+    },
+    {
+      "id": "ENE-02-59",
+      "seconds": 59,
+      "before_units": 37,
+      "after_units": 37,
+      "after_anchor_seconds": 0
+    },
+    {
+      "id": "ENE-02-60",
+      "seconds": 60,
+      "before_units": 37,
+      "after_units": 38,
+      "after_anchor_seconds": 60
+    },
+    {
+      "id": "ENE-02-119",
+      "seconds": 119,
+      "before_units": 37,
+      "after_units": 38,
+      "after_anchor_seconds": 60
+    },
+    {
+      "id": "ENE-02-120",
+      "seconds": 120,
+      "before_units": 37,
+      "after_units": 39,
+      "after_anchor_seconds": 120
+    },
+    {
+      "id": "ENE-03-soft-cap-65",
+      "seconds": 65,
+      "before_units": 39,
+      "after_units": 40,
+      "after_anchor_seconds": null
+    }
+  ]
+}

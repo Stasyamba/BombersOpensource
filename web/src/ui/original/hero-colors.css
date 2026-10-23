@@ -1,0 +1,25 @@
+:root {
+  --hero-scarlet: oklch(68% .18 28);
+  --hero-azure: oklch(78% .12 220);
+  --hero-violet: oklch(72% .14 300);
+}
+.hero-body.appearance-scarlet { filter: grayscale(1) sepia(1) saturate(3.5) hue-rotate(315deg) brightness(1.15); }
+.hero-body.appearance-azure { filter: grayscale(1) sepia(1) saturate(2.5) hue-rotate(150deg) brightness(1.25); }
+.hero-body.appearance-violet { filter: grayscale(1) sepia(1) saturate(2.5) hue-rotate(230deg) brightness(1.2); }
+.color-options { display:flex; flex-wrap:wrap; gap:8px; margin:12px 0; }
+.color-options button { min-height:44px; display:flex; align-items:center; gap:8px; }
+.color-options button[aria-pressed="true"] { outline:2px solid var(--original-action, #ffc300); outline-offset:2px; }
+.color-swatch { display:inline-block; width:20px; height:20px; border:1px solid currentColor; border-radius:50%; background:#b8a45a; }
+.color-swatch.scarlet { background:var(--hero-scarlet); }
+.color-swatch.azure { background:var(--hero-azure); }
+.color-swatch.violet { background:var(--hero-violet); }
+.market-colors .market-content { display:block; }
+.color-character-options { display:flex; gap:8px; flex-wrap:wrap; }
+.color-character-options button { min-height:44px; }
+.color-character-options button[aria-pressed="true"] { border-color:var(--original-action, #ffc300); color:var(--original-action, #ffc300); }
+.color-preview { display:flex; gap:16px; align-items:center; margin:16px 0; }
+.color-preview .gear-hero-art { width:96px; height:96px; }
+.cosmetic-note { color:var(--original-muted); }
+.quick-milestone { margin-top:16px; padding-top:12px; border-top:1px solid #705022; }
+.quick-milestone h3 { margin:0 0 8px; }
+.quick-milestone progress { width:100%; accent-color:var(--original-action, #ffc300); }

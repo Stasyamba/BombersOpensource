@@ -1,0 +1,15 @@
+[
+  {"schema":"UUID","value":"22ab6c12-ee04-428e-ac27-ee7dcfb8fb7f","valid":true},
+  {"schema":"UUID","value":"not-a-uuid","valid":false},
+  {"schema":"Int64Decimal","value":"9007199254740991","valid":true},
+  {"schema":"Int64Decimal","value":"9007199254740992","valid":true},
+  {"schema":"Int64Decimal","value":"9007199254740993","valid":true},
+  {"schema":"Int64Decimal","value":"9223372036854775807","valid":true},
+  {"schema":"Int64Decimal","value":"9223372036854775808","valid":false},
+  {"schema":"Int64Decimal","value":"01","valid":false},
+  {"schema":"PositiveInt64Decimal","value":"0","valid":false},
+  {"schema":"CatalogCode","value":"dynamite-pack","valid":true},
+  {"schema":"CatalogCode","value":"","valid":false},
+  {"schema":"CatalogCode","value":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","valid":false},
+  {"schema":"CatalogCode","value":"дым","valid":false}
+]

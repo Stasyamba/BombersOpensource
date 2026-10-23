@@ -1,0 +1,17 @@
+{
+  "version": "l01-raf-timing/v1",
+  "source": {
+    "runtime_report": "docs/implementation-reports/L01/code-1/report.md",
+    "browser_reference": "https://developer.mozilla.org/en-US/docs/Web/API/Window/requestAnimationFrame"
+  },
+  "captured_ms": {
+    "input_event": 234.4,
+    "handler_started": 234.9,
+    "raf_frame_timestamp": 230.7,
+    "raf_callback_handoff": 235.3
+  },
+  "expected": {
+    "captured_errors": [],
+    "frame_timestamp_substituted_for_handoff_errors": ["raf-handoff-before-handler"]
+  }
+}

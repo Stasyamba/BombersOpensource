@@ -1,0 +1,27 @@
+.notification-center{display:inline-flex;align-items:center}
+.notification-center .notification-trigger{display:inline-flex;gap:8px;align-items:center;justify-content:center;min-height:44px;font-family:OriginalCondensed,sans-serif;white-space:normal}
+.notification-new{font:13px OriginalRegular;color:#251b10;background:#f0ca60;border-radius:3px;padding:3px 5px}
+.original-dialog.notification-dialog{width:min(620px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:0;border:3px solid #6c5129;color:#ffeeca;background:#302719 url('/original/windows/bg.jpg');font-family:OriginalRegular,sans-serif}
+.original-dialog.notification-dialog>header{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;margin:0;background:#302719 url('/original/windows/bgDark.jpg');z-index:1}
+.notification-dialog>header h1{font:30px OriginalCondensed;margin:0}.notification-dialog .original-close{flex:none}
+.original-dialog.notification-dialog button:not(.original-close){min-height:44px;padding:8px 12px;font:18px OriginalCondensed;color:#ffe6a5;border:1px solid #9a7746;border-radius:3px;background:#483622;white-space:normal}
+.original-dialog.notification-dialog button:not(.original-close):hover:not(:disabled){background:#705028}
+.original-dialog.notification-dialog button:disabled{opacity:.5;cursor:not-allowed}
+.original-dialog.notification-dialog button:focus-visible,.notification-dialog h1:focus-visible{outline:3px solid #fff2ad;outline-offset:2px}
+.notification-intro{margin:12px 16px;font:14px OriginalRegular;line-height:1.5;color:#dec69b}
+.notification-views{display:flex;gap:8px;padding:0 16px 12px}
+.original-dialog.notification-dialog .notification-views button[aria-pressed=true]{border-bottom:4px solid #f0cc62;background:#6c4e24;color:#fff1b1}
+.notification-list{list-style:none;margin:0;padding:0 16px}
+.notification-list>li{padding:16px 0;border-top:1px solid #897049}
+.notification-row-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.notification-row-head h2{margin:0;color:#f4d386;font:23px OriginalCondensed;overflow-wrap:anywhere}
+.notification-row-head time{font:12px OriginalRegular;color:#d5be96}
+.notification-list p{margin:8px 0;font-size:15px;line-height:1.45}
+.notification-changes{display:flex;flex-wrap:wrap;gap:6px 20px;list-style:none;margin:10px 0;padding:0;font-size:15px}
+.notification-read{display:block;margin-top:12px;font:14px OriginalRegular;color:#ccb795}
+.notification-error{margin:12px 16px;padding:12px;border:1px solid #b68b4c;color:#ffe1a0;line-height:1.45}
+.notification-error button{margin-top:8px}.notification-empty{margin:20px 16px;color:#e6cfac;line-height:1.5}
+.notification-actions{position:sticky;bottom:0;display:flex;flex-wrap:wrap;gap:8px;padding:12px 16px;background:#201b13 url('/original/windows/bgDark.jpg');border-top:1px solid #897049}
+.notification-retry{margin:0 16px 12px}
+.notification-dialog>p[role=status]{padding:0 16px}
+@media(max-width:450px){.notification-dialog>header h1{font-size:27px}.notification-views button{flex:1}.notification-actions button{flex:1;min-width:100px}.notification-actions button:first-child{flex-basis:100%}.notification-row-head{gap:4px}.notification-changes{display:block}.notification-changes li{margin:5px 0}}

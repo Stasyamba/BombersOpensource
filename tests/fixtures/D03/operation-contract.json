@@ -1,0 +1,21 @@
+{
+  "request_hash_bytes": 32,
+  "retry_attempts_total": 3,
+  "temporary_database_prefix": "bombers_d03_",
+  "timeout": "20s",
+  "begin_observation_timeout": "1s",
+  "fence_observation_timeout": "100ms",
+  "cleanup_timeout": "10s",
+  "acquire_timeout": "1s",
+  "sql_timeout": "2s",
+  "max_conn_idle_time": "1m",
+  "max_conn_lifetime": "1h",
+  "max_conn_lifetime_jitter": "10m",
+  "operation_kind": "test.wallet.credit",
+  "currency": "gold",
+  "delta": 10,
+  "reason": "d03_test_credit",
+  "outbox_type": "profile.wallet.changed",
+  "outcome": {"status":"credited","amount":10},
+  "outbox_payload": {"currency":"gold","delta":10}
+}

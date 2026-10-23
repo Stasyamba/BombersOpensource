@@ -1,0 +1,2739 @@
+{
+  "version": "server-refactor-r1/scenarios-v3",
+  "baseline_sha": "fa8973109ee06fe3cfb207cc43a541aa6e980bcc",
+  "outputs": {
+    "bomb_exit_continuation": [
+      {
+        "at_us": 0,
+        "players": [
+          {
+            "id": "anna",
+            "position": {
+              "X": 0,
+              "Y": 0
+            },
+            "hp": 15,
+            "max_hp": 15,
+            "alive": true,
+            "invulnerable_until_us": 0,
+            "ordinary_charges": 0,
+            "ordinary_capacity": 1,
+            "ordinary_power_cells": 1,
+            "speed_milli_cells_per_second": 2500,
+            "movement_carry": 0,
+            "held": null,
+            "escape_cells": [
+              {
+                "Col": 0,
+                "Row": 0
+              }
+            ]
+          },
+          {
+            "id": "boris",
+            "position": {
+              "X": 120000,
+              "Y": 0
+            },
+            "hp": 15,
+            "max_hp": 15,
+            "alive": true,
+            "invulnerable_until_us": 0,
+            "ordinary_charges": 1,
+            "ordinary_capacity": 1,
+            "ordinary_power_cells": 1,
+            "speed_milli_cells_per_second": 2500,
+            "movement_carry": 0,
+            "held": null,
+            "escape_cells": null
+          }
+        ],
+        "items": [
+          {
+            "player": "anna",
+            "selected": "small-medkit",
+            "ordinary_charges": 0,
+            "ordinary_capacity": 1,
+            "base_range_cells": 1,
+            "speed_milli_cells_per_second": 2500,
+            "remaining": [
+              {
+                "Item": "small-medkit",
+                "Uses": 1
+              }
+            ],
+            "effects": null,
+            "actions": null
+          },
+          {
+            "player": "boris",
+            "selected": "small-medkit",
+            "ordinary_charges": 1,
+            "ordinary_capacity": 1,
+            "base_range_cells": 1,
+            "speed_milli_cells_per_second": 2500,
+            "remaining": [
+              {
+                "Item": "small-medkit",
+                "Uses": 1
+              }
+            ],
+            "effects": null,
+            "actions": null
+          }
+        ],
+        "bombs": [
+          {
+            "id": "r1-exit",
+            "owner": "anna",
+            "cell": {
+              "Col": 0,
+              "Row": 0
+            },
+            "placed_us": 0
+          }
+        ],
+        "mines": null,
+        "dynamites": null,
+        "smoke": null,
+        "map": {
+          "cells": "0,0:floor:|0,1:floor:|0,2:floor:|0,3:floor:|0,4:crate:|0,5:crate:|0,6:crate:|0,7:crate:|0,8:crate:|1,0:floor:|1,1:crate:|1,2:crate:|1,3:crate:|1,4:crate:|1,5:crate:|1,6:crate:|1,7:crate:|1,8:crate:|2,0:floor:|2,1:crate:|2,2:crate:|2,3:crate:|2,4:crate:|2,5:crate:|2,6:crate:|2,7:crate:|2,8:crate:|3,0:floor:|3,1:crate:|3,2:crate:|3,3:crate:|3,4:crate:|3,5:crate:|3,6:crate:|3,7:crate:|3,8:crate:|4,0:floor:|4,1:floor:|4,2:floor:|4,3:floor:|4,4:crate:|4,5:crate:|4,6:crate:|4,7:crate:|4,8:crate:",
+          "special": null
+        },
+        "outcome": {
+          "status": "in_progress",
+          "winner": "",
+          "participants": [
+            {
+              "id": "anna",
+              "status": "alive",
+              "place": {
+                "From": 0,
+                "To": 0
+              },
+              "awarded_xp": 0,
+              "energy_refund": 0
+            },
+            {
+              "id": "boris",
+              "status": "alive",
+              "place": {
+                "From": 0,
+                "To": 0
+              },
+              "awarded_xp": 0,
+              "energy_refund": 0
+            }
+          ]
+        },
+        "intents": null,
+        "pickups": null,
+        "rejected": null,
+        "pickup_receipts": null
+      },
+      {
+        "at_us": 400000,
+        "players": [
+          {
+            "id": "anna",
+            "position": {
+              "X": 39999,
+              "Y": 0
+            },
+            "hp": 15,
+            "max_hp": 15,
+            "alive": true,
+            "invulnerable_until_us": 0,
+            "ordinary_charges": 0,
+            "ordinary_capacity": 1,
+            "ordinary_power_cells": 1,
+            "speed_milli_cells_per_second": 2500,
+            "movement_carry": 900000,
+            "held": "BA==",
+            "escape_cells": null
+          },
+          {
+            "id": "boris",
+            "position": {
+              "X": 120000,
+              "Y": 0
+            },
+            "hp": 15,
+            "max_hp": 15,
+            "alive": true,
+            "invulnerable_until_us": 0,
+            "ordinary_charges": 1,
+            "ordinary_capacity": 1,
+            "ordinary_power_cells": 1,
+            "speed_milli_cells_per_second": 2500,
+            "movement_carry": 0,
+            "held": null,
+            "escape_cells": null
+          }
+        ],
+        "items": [
+          {
+            "player": "anna",
+            "selected": "small-medkit",
+            "ordinary_charges": 0,
+            "ordinary_capacity": 1,
+            "base_range_cells": 1,
+            "speed_milli_cells_per_second": 2500,
+            "remaining": [
+              {
+                "Item": "small-medkit",
+                "Uses": 1
+              }
+            ],
+            "effects": null,
+            "actions": null
+          },
+          {
+            "player": "boris",
+            "selected": "small-medkit",
+            "ordinary_charges": 1,
+            "ordinary_capacity": 1,
+            "base_range_cells": 1,
+            "speed_milli_cells_per_second": 2500,
+            "remaining": [
+              {
+                "Item": "small-medkit",
+                "Uses": 1
+              }
+            ],
+            "effects": null,
+            "actions": null
+          }
+        ],
+        "bombs": [
+          {
+            "id": "r1-exit",
+            "owner": "anna",
+            "cell": {
+              "Col": 0,
+              "Row": 0
+            },
+            "placed_us": 0
+          }
+        ],
+        "mines": null,
+        "dynamites": null,
+        "smoke": null,
+        "map": {
+          "cells": "0,0:floor:|0,1:floor:|0,2:floor:|0,3:floor:|0,4:crate:|0,5:crate:|0,6:crate:|0,7:crate:|0,8:crate:|1,0:floor:|1,1:crate:|1,2:crate:|1,3:crate:|1,4:crate:|1,5:crate:|1,6:crate:|1,7:crate:|1,8:crate:|2,0:floor:|2,1:crate:|2,2:crate:|2,3:crate:|2,4:crate:|2,5:crate:|2,6:crate:|2,7:crate:|2,8:crate:|3,0:floor:|3,1:crate:|3,2:crate:|3,3:crate:|3,4:crate:|3,5:crate:|3,6:crate:|3,7:crate:|3,8:crate:|4,0:floor:|4,1:floor:|4,2:floor:|4,3:floor:|4,4:crate:|4,5:crate:|4,6:crate:|4,7:crate:|4,8:crate:",
+          "special": null
+        },
+        "outcome": {
+          "status": "in_progress",
+          "winner": "",
+          "participants": [
+            {
+              "id": "anna",
+              "status": "alive",
+              "place": {
+                "From": 0,
+                "To": 0
+              },
+              "awarded_xp": 0,
+              "energy_refund": 0
+            },
+            {
+              "id": "boris",
+              "status": "alive",
+              "place": {
+                "From": 0,
+                "To": 0
+              },
+              "awarded_xp": 0,
+              "energy_refund": 0
+            }
+          ]
+        },
+        "intents": null,
+        "pickups": null,
+        "rejected": null,
+        "pickup_receipts": null
+      }
+    ],
+    "bonus_movement_carry_and_stats": [
+      {
+        "at_us": 200000,
+        "players": [
+          {
+            "id": "anna",
+            "position": {
+              "X": 20000,
+              "Y": 0
+            },
+            "hp": 15,
+            "max_hp": 15,
+            "alive": true,
+            "invulnerable_until_us": 0,
+            "ordinary_charges": 2,
+            "ordinary_capacity": 2,
+            "ordinary_power_cells": 2,
+            "speed_milli_cells_per_second": 2500,
+            "movement_carry": 17,
+            "held": "BA==",
+            "escape_cells": null
+          },
+          {
+            "id": "boris",
+            "position": {
+              "X": 120000,
+              "Y": 0
+            },
+            "hp": 15,
+            "max_hp": 15,
+            "alive": true,
+            "invulnerable_until_us": 0,
+            "ordinary_charges": 1,
+            "ordinary_capacity": 1,
+            "ordinary_power_cells": 1,
+            "speed_milli_cells_per_second": 2500,
+            "movement_carry": 0,
+            "held": null,
+            "escape_cells": null
+          }
+        ],
+        "items": [
+          {
+            "player": "anna",
+            "selected": "small-medkit",
+            "ordinary_charges": 2,
+            "ordinary_capacity": 2,
+            "base_range_cells": 1,
+            "speed_milli_cells_per_second": 2500,
+            "remaining": [
+              {
+                "Item": "small-medkit",
+                "Uses": 1
+              }
+            ],
+            "effects": null,
+            "actions": null
+          },
+          {
+            "player": "boris",
+            "selected": "small-medkit",
+            "ordinary_charges": 1,
+            "ordinary_capacity": 1,
+            "base_range_cells": 1,
+            "speed_milli_cells_per_second": 2500,
+            "remaining": [
+              {
+                "Item": "small-medkit",
+                "Uses": 1
+              }
+            ],
+            "effects": null,
+            "actions": null
+          }
+        ],
+        "bombs": null,
+        "mines": null,
+        "dynamites": null,
+        "smoke": null,
+        "map": {
+          "cells": "0,0:floor:|0,1:visible_bonus:capacity|0,2:floor:|0,3:floor:|0,4:crate:|0,5:crate:|0,6:crate:|0,7:crate:|0,8:crate:|1,0:floor:|1,1:crate:|1,2:crate:|1,3:crate:|1,4:crate:|1,5:crate:|1,6:crate:|1,7:crate:|1,8:crate:|2,0:floor:|2,1:crate:|2,2:crate:|2,3:crate:|2,4:crate:|2,5:crate:|2,6:crate:|2,7:crate:|2,8:crate:|3,0:floor:|3,1:crate:|3,2:crate:|3,3:crate:|3,4:crate:|3,5:crate:|3,6:crate:|3,7:crate:|3,8:crate:|4,0:floor:|4,1:floor:|4,2:floor:|4,3:floor:|4,4:crate:|4,5:crate:|4,6:crate:|4,7:crate:|4,8:crate:",
+          "special": null
+        },
+        "outcome": {
+          "status": "in_progress",
+          "winner": "",
+          "participants": [
+            {
+              "id": "anna",
+              "status": "alive",
+              "place": {
+                "From": 0,
+                "To": 0
+              },
+              "awarded_xp": 0,
+              "energy_refund": 0
+            },
+            {
+              "id": "boris",
+              "status": "alive",
+              "place": {
+                "From": 0,
+                "To": 0
+              },
+              "awarded_xp": 0,
+              "energy_refund": 0
+            }
+          ]
+        },
+        "intents": null,
+        "pickups": [
+          {
+            "player": "anna",
+            "capacity": 1,
+            "power_cells": 1,
+            "speed_milli_cells_per_second": 0,
+            "healed_health": 0,
+            "gold": 0
+          }
+        ],
+        "rejected": null,
+        "pickup_receipts": [
+          {
+            "event_id": "match-1/round-1/pickup/r1-capacity/200000",
+            "bonus_id": "r1-capacity",
+            "entries": [
+              {
+                "player": "anna",
+                "at_us": 200000
+              }
+            ],
+            "outcome": "collected",
+            "recipient": "anna",
+            "replayed": false,
+            "tie_winner": ""
+          },
+          {
+            "event_id": "match-1/round-1/pickup/r1-power/200000",
+            "bonus_id": "r1-power",
+            "entries": [
+              {
+                "player": "anna",
+                "at_us": 200000
+              }
+            ],
+            "outcome": "collected",
+            "recipient": "anna",
+            "replayed": false,
+            "tie_winner": ""
+          }
+        ]
+      }
+    ],
+    "dynamite_and_charge_recovery": [
+      {
+        "at_us": 1,
+        "players": [
+          {
+            "id": "anna",
+            "position": {
+              "X": 0,
+              "Y": 0
+            },
+            "hp": 15,
+            "max_hp": 15,
+            "alive": true,
+            "invulnerable_until_us": 0,
+            "ordinary_charges": 1,
+            "ordinary_capacity": 1,
+            "ordinary_power_cells": 1,
+            "speed_milli_cells_per_second": 2500,
+            "movement_carry": 0,
+            "held": null,
+            "escape_cells": [
+              {
+                "Col": 0,
+                "Row": 0
+              }
+            ]
+          },
+          {
+            "id": "boris",
+            "position": {
+              "X": 120000,
+              "Y": 0
+            },
+            "hp": 15,
+            "max_hp": 15,
+            "alive": true,
+            "invulnerable_until_us": 0,
+            "ordinary_charges": 1,
+            "ordinary_capacity": 1,
+            "ordinary_power_cells": 1,
+            "speed_milli_cells_per_second": 2500,
+            "movement_carry": 0,
+            "held": null,
+            "escape_cells": null
+          }
+        ],
+        "items": [
+          {
+            "player": "anna",
+            "selected": "dynamite",
+            "ordinary_charges": 1,
+            "ordinary_capacity": 1,
+            "base_range_cells": 1,
+            "speed_milli_cells_per_second": 2500,
+            "remaining": [
+              {
+                "Item": "dynamite",
+                "Uses": 0
+              }
+            ],
+            "effects": null,
+            "actions": [
+              {
+                "id": "r1-dynamite",
+                "item": "dynamite",
+                "at_us": 0,
+                "select": false,
+                "result": {
+                  "action_id": "r1-dynamite",
+                  "item": "dynamite",
+                  "kind": "prepared_dynamite",
+                  "dynamite": {
+                    "damage": 15,
+                    "base_range_cells": 5,
+                    "fuse_us": 2000000,
+                    "fire_duration_us": 1500000
+                  },
+                  "healing": 0,
+                  "effect": {
+                    "item": "",
+                    "from_us": 0,
+                    "to_us": 0
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "player": "boris",
+            "selected": "small-medkit",
+            "ordinary_charges": 1,
+            "ordinary_capacity": 1,
+            "base_range_cells": 1,
+            "speed_milli_cells_per_second": 2500,
+            "remaining": [
+              {
+                "Item": "small-medkit",
+                "Uses": 1
+              }
+            ],
+            "effects": null,
+            "actions": null
+          }
+        ],
+        "bombs": null,
+        "mines": null,
+        "dynamites": [
+          {
+            "id": "r1-dynamite",
+            "owner": "anna",
+            "cell": {
+              "Col": 0,
+              "Row": 0
+            },
+            "placed_us": 0,
+            "damage": 15,
+            "range_cells": 5
+          }
+        ],
+        "smoke": null,
+        "map": {
+          "cells": "0,0:floor:|0,1:floor:|0,2:floor:|0,3:floor:|0,4:crate:|0,5:crate:|0,6:crate:|0,7:crate:|0,8:crate:|1,0:floor:|1,1:crate:|1,2:crate:|1,3:crate:|1,4:crate:|1,5:crate:|1,6:crate:|1,7:crate:|1,8:crate:|2,0:floor:|2,1:crate:|2,2:crate:|2,3:crate:|2,4:crate:|2,5:crate:|2,6:crate:|2,7:crate:|2,8:crate:|3,0:floor:|3,1:crate:|3,2:crate:|3,3:crate:|3,4:crate:|3,5:crate:|3,6:crate:|3,7:crate:|3,8:crate:|4,0:floor:|4,1:floor:|4,2:floor:|4,3:floor:|4,4:crate:|4,5:crate:|4,6:crate:|4,7:crate:|4,8:crate:",
+          "special": null
+        },
+        "outcome": {
+          "status": "in_progress",
+          "winner": "",
+          "participants": [
+            {
+              "id": "anna",
+              "status": "alive",
+              "place": {
+                "From": 0,
+                "To": 0
+              },
+              "awarded_xp": 0,
+              "energy_refund": 0
+            },
+            {
+              "id": "boris",
+              "status": "alive",
+              "place": {
+                "From": 0,
+                "To": 0
+              },
+              "awarded_xp": 0,
+              "energy_refund": 0
+            }
+          ]
+        },
+        "intents": null,
+        "pickups": null,
+        "rejected": null,
+        "pickup_receipts": null
+      },
+      {
+        "at_us": 2000000,
+        "players": [
+          {
+            "id": "anna",
+            "position": {
+              "X": 0,
+              "Y": 0
+            },
+            "hp": 0,
+            "max_hp": 15,
+            "alive": false,
+            "invulnerable_until_us": 0,
+            "ordinary_charges": 1,
+            "ordinary_capacity": 1,
+            "ordinary_power_cells": 1,
+            "speed_milli_cells_per_second": 2500,
+            "movement_carry": 0,
+            "held": null,
+            "escape_cells": [
+              {
+                "Col": 0,
+                "Row": 0
+              }
+            ]
+          },
+          {
+            "id": "boris",
+            "position": {
+              "X": 120000,
+              "Y": 0
+            },
+            "hp": 0,
+            "max_hp": 15,
+            "alive": false,
+            "invulnerable_until_us": 0,
+            "ordinary_charges": 1,
+            "ordinary_capacity": 1,
+            "ordinary_power_cells": 1,
+            "speed_milli_cells_per_second": 2500,
+            "movement_carry": 0,
+            "held": null,
+            "escape_cells": null
+          }
+        ],
+        "items": [
+          {
+            "player": "anna",
+            "selected": "dynamite",
+            "ordinary_charges": 1,
+            "ordinary_capacity": 1,
+            "base_range_cells": 1,
+            "speed_milli_cells_per_second": 2500,
+            "remaining": [
+              {
+                "Item": "dynamite",
+                "Uses": 0
+              }
+            ],
+            "effects": null,
+            "actions": [
+              {
+                "id": "r1-dynamite",
+                "item": "dynamite",
+                "at_us": 0,
+                "select": false,
+                "result": {
+                  "action_id": "r1-dynamite",
+                  "item": "dynamite",
+                  "kind": "prepared_dynamite",
+                  "dynamite": {
+                    "damage": 15,
+                    "base_range_cells": 5,
+                    "fuse_us": 2000000,
+                    "fire_duration_us": 1500000
+                  },
+                  "healing": 0,
+                  "effect": {
+                    "item": "",
+                    "from_us": 0,
+                    "to_us": 0
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "player": "boris",
+            "selected": "small-medkit",
+            "ordinary_charges": 1,
+            "ordinary_capacity": 1,
+            "base_range_cells": 1,
+            "speed_milli_cells_per_second": 2500,
+            "remaining": [
+              {
+                "Item": "small-medkit",
+                "Uses": 1
+              }
+            ],
+            "effects": null,
+            "actions": null
+          }
+        ],
+        "bombs": null,
+        "mines": null,
+        "dynamites": null,
+        "smoke": null,
+        "map": {
+          "cells": "0,0:floor:|0,1:floor:|0,2:floor:|0,3:floor:|0,4:crate:|0,5:crate:|0,6:crate:|0,7:crate:|0,8:crate:|1,0:floor:|1,1:crate:|1,2:crate:|1,3:crate:|1,4:crate:|1,5:crate:|1,6:crate:|1,7:crate:|1,8:crate:|2,0:floor:|2,1:crate:|2,2:crate:|2,3:crate:|2,4:crate:|2,5:crate:|2,6:crate:|2,7:crate:|2,8:crate:|3,0:floor:|3,1:crate:|3,2:crate:|3,3:crate:|3,4:crate:|3,5:crate:|3,6:crate:|3,7:crate:|3,8:crate:|4,0:floor:|4,1:floor:|4,2:floor:|4,3:floor:|4,4:crate:|4,5:crate:|4,6:crate:|4,7:crate:|4,8:crate:",
+          "special": [
+            {
+              "kind": "fire",
+              "cells": [
+                {
+                  "Col": 0,
+                  "Row": 0
+                },
+                {
+                  "Col": 1,
+                  "Row": 0
+                },
+                {
+                  "Col": 2,
+                  "Row": 0
+                },
+                {
+                  "Col": 3,
+                  "Row": 0
+                },
+                {
+                  "Col": 4,
+                  "Row": 0
+                },
+                {
+                  "Col": 0,
+                  "Row": 1
+                },
+                {
+                  "Col": 0,
+                  "Row": 2
+                },
+                {
+                  "Col": 0,
+                  "Row": 3
+                },
+                {
+                  "Col": 0,
+                  "Row": 4
+                }
+              ]
+            }
+          ]
+        },
+        "outcome": {
+          "status": "finished",
+          "winner": "",
+          "participants": [
+            {
+              "id": "anna",
+              "status": "defeat",
+              "place": {
+                "From": 1,
+                "To": 2
+              },
+              "awarded_xp": 0,
+              "energy_refund": 0,
+              "elimination_cause": "normal_death"
+            },
+            {
+              "id": "boris",
+              "status": "defeat",
+              "place": {
+                "From": 1,
+                "To": 2
+              },
+              "awarded_xp": 0,
+              "energy_refund": 0,
+              "elimination_cause": "normal_death"
+            }
+          ]
+        },
+        "intents": [
+          {
+            "id": "match-1/round-1/result",
+            "player": "",
+            "kind": "round_result",
+            "amount": 0
+          }
+        ],
+        "pickups": null,
+        "rejected": null,
+        "pickup_receipts": null
+      }
+    ],
+    "full_health_item_rejection": [
+      {
+        "at_us": 0,
+        "players": [
+          {
+            "id": "anna",
+            "position": {
+              "X": 0,
+              "Y": 0
+            },
+            "hp": 15,
+            "max_hp": 15,
+            "alive": true,
+            "invulnerable_until_us": 0,
+            "ordinary_charges": 1,
+            "ordinary_capacity": 1,
+            "ordinary_power_cells": 1,
+            "speed_milli_cells_per_second": 2500,
+            "movement_carry": 0,
+            "held": null,
+            "escape_cells": null
+          },
+          {
+            "id": "boris",
+            "position": {
+              "X": 120000,
+              "Y": 0
+            },
+            "hp": 15,
+            "max_hp": 15,
+            "alive": true,
+            "invulnerable_until_us": 0,
+            "ordinary_charges": 1,
+            "ordinary_capacity": 1,
+            "ordinary_power_cells": 1,
+            "speed_milli_cells_per_second": 2500,
+            "movement_carry": 0,
+            "held": null,
+            "escape_cells": null
+          }
+        ],
+        "items": [
+          {
+            "player": "anna",
+            "selected": "small-medkit",
+            "ordinary_charges": 1,
+            "ordinary_capacity": 1,
+            "base_range_cells": 1,
+            "speed_milli_cells_per_second": 2500,
+            "remaining": [
+              {
+                "Item": "small-medkit",
+                "Uses": 1
+              }
+            ],
+            "effects": null,
+            "actions": null
+          },
+          {
+            "player": "boris",
+            "selected": "small-medkit",
+            "ordinary_charges": 1,
+            "ordinary_capacity": 1,
+            "base_range_cells": 1,
+            "speed_milli_cells_per_second": 2500,
+            "remaining": [
+              {
+                "Item": "small-medkit",
+                "Uses": 1
+              }
+            ],
+            "effects": null,
+            "actions": null
+          }
+        ],
+        "bombs": null,
+        "mines": null,
+        "dynamites": null,
+        "smoke": null,
+        "map": {
+          "cells": "0,0:floor:|0,1:floor:|0,2:floor:|0,3:floor:|0,4:crate:|0,5:crate:|0,6:crate:|0,7:crate:|0,8:crate:|1,0:floor:|1,1:crate:|1,2:crate:|1,3:crate:|1,4:crate:|1,5:crate:|1,6:crate:|1,7:crate:|1,8:crate:|2,0:floor:|2,1:crate:|2,2:crate:|2,3:crate:|2,4:crate:|2,5:crate:|2,6:crate:|2,7:crate:|2,8:crate:|3,0:floor:|3,1:crate:|3,2:crate:|3,3:crate:|3,4:crate:|3,5:crate:|3,6:crate:|3,7:crate:|3,8:crate:|4,0:floor:|4,1:floor:|4,2:floor:|4,3:floor:|4,4:crate:|4,5:crate:|4,6:crate:|4,7:crate:|4,8:crate:",
+          "special": null
+        },
+        "outcome": {
+          "status": "in_progress",
+          "winner": "",
+          "participants": [
+            {
+              "id": "anna",
+              "status": "alive",
+              "place": {
+                "From": 0,
+                "To": 0
+              },
+              "awarded_xp": 0,
+              "energy_refund": 0
+            },
+            {
+              "id": "boris",
+              "status": "alive",
+              "place": {
+                "From": 0,
+                "To": 0
+              },
+              "awarded_xp": 0,
+              "energy_refund": 0
+            }
+          ]
+        },
+        "intents": null,
+        "pickups": null,
+        "rejected": [
+          {
+            "command": "r1-full",
+            "player": "anna",
+            "reason": "equipment: health is already full"
+          }
+        ],
+        "pickup_receipts": null
+      }
+    ],
+    "gold_pickup_replay": [
+      {
+        "at_us": 200000,
+        "players": [
+          {
+            "id": "anna",
+            "position": {
+              "X": 20000,
+              "Y": 0
+            },
+            "hp": 15,
+            "max_hp": 15,
+            "alive": true,
+            "invulnerable_until_us": 0,
+            "ordinary_charges": 1,
+            "ordinary_capacity": 1,
+            "ordinary_power_cells": 1,
+            "speed_milli_cells_per_second": 2500,
+            "movement_carry": 0,
+            "held": "BA==",
+            "escape_cells": null
+          },
+          {
+            "id": "boris",
+            "position": {
+              "X": 120000,
+              "Y": 0
+            },
+            "hp": 15,
+            "max_hp": 15,
+            "alive": true,
+            "invulnerable_until_us": 0,
+            "ordinary_charges": 1,
+            "ordinary_capacity": 1,
+            "ordinary_power_cells": 1,
+            "speed_milli_cells_per_second": 2500,
+            "movement_carry": 0,
+            "held": null,
+            "escape_cells": null
+          }
+        ],
+        "items": [
+          {
+            "player": "anna",
+            "selected": "small-medkit",
+            "ordinary_charges": 1,
+            "ordinary_capacity": 1,
+            "base_range_cells": 1,
+            "speed_milli_cells_per_second": 2500,
+            "remaining": [
+              {
+                "Item": "small-medkit",
+                "Uses": 1
+              }
+            ],
+            "effects": null,
+            "actions": null
+          },
+          {
+            "player": "boris",
+            "selected": "small-medkit",
+            "ordinary_charges": 1,
+            "ordinary_capacity": 1,
+            "base_range_cells": 1,
+            "speed_milli_cells_per_second": 2500,
+            "remaining": [
+              {
+                "Item": "small-medkit",
+                "Uses": 1
+              }
+            ],
+            "effects": null,
+            "actions": null
+          }
+        ],
+        "bombs": null,
+        "mines": null,
+        "dynamites": null,
+        "smoke": null,
+        "map": {
+          "cells": "0,0:floor:|0,1:visible_bonus:gold|0,2:floor:|0,3:floor:|0,4:crate:|0,5:crate:|0,6:crate:|0,7:crate:|0,8:crate:|1,0:floor:|1,1:crate:|1,2:crate:|1,3:crate:|1,4:crate:|1,5:crate:|1,6:crate:|1,7:crate:|1,8:crate:|2,0:floor:|2,1:crate:|2,2:crate:|2,3:crate:|2,4:crate:|2,5:crate:|2,6:crate:|2,7:crate:|2,8:crate:|3,0:floor:|3,1:crate:|3,2:crate:|3,3:crate:|3,4:crate:|3,5:crate:|3,6:crate:|3,7:crate:|3,8:crate:|4,0:floor:|4,1:floor:|4,2:floor:|4,3:floor:|4,4:crate:|4,5:crate:|4,6:crate:|4,7:crate:|4,8:crate:",
+          "special": null
+        },
+        "outcome": {
+          "status": "in_progress",
+          "winner": "",
+          "participants": [
+            {
+              "id": "anna",
+              "status": "alive",
+              "place": {
+                "From": 0,
+                "To": 0
+              },
+              "awarded_xp": 0,
+              "energy_refund": 0
+            },
+            {
+              "id": "boris",
+              "status": "alive",
+              "place": {
+                "From": 0,
+                "To": 0
+              },
+              "awarded_xp": 0,
+              "energy_refund": 0
+            }
+          ]
+        },
+        "intents": [
+          {
+            "id": "match-1/round-1/pickup/r1-gold/200000",
+            "player": "anna",
+            "kind": "gold_credit",
+            "amount": 7
+          }
+        ],
+        "pickups": [
+          {
+            "player": "anna",
+            "capacity": 0,
+            "power_cells": 0,
+            "speed_milli_cells_per_second": 0,
+            "healed_health": 0,
+            "gold": 7
+          }
+        ],
+        "rejected": null,
+        "pickup_receipts": [
+          {
+            "event_id": "match-1/round-1/pickup/r1-gold/200000",
+            "bonus_id": "r1-gold",
+            "entries": [
+              {
+                "player": "anna",
+                "at_us": 200000
+              }
+            ],
+            "outcome": "collected",
+            "recipient": "anna",
+            "replayed": false,
+            "tie_winner": ""
+          }
+        ]
+      },
+      {
+        "at_us": 200000,
+        "players": [
+          {
+            "id": "anna",
+            "position": {
+              "X": 20000,
+              "Y": 0
+            },
+            "hp": 15,
+            "max_hp": 15,
+            "alive": true,
+            "invulnerable_until_us": 0,
+            "ordinary_charges": 1,
+            "ordinary_capacity": 1,
+            "ordinary_power_cells": 1,
+            "speed_milli_cells_per_second": 2500,
+            "movement_carry": 0,
+            "held": "BA==",
+            "escape_cells": null
+          },
+          {
+            "id": "boris",
+            "position": {
+              "X": 120000,
+              "Y": 0
+            },
+            "hp": 15,
+            "max_hp": 15,
+            "alive": true,
+            "invulnerable_until_us": 0,
+            "ordinary_charges": 1,
+            "ordinary_capacity": 1,
+            "ordinary_power_cells": 1,
+            "speed_milli_cells_per_second": 2500,
+            "movement_carry": 0,
+            "held": null,
+            "escape_cells": null
+          }
+        ],
+        "items": [
+          {
+            "player": "anna",
+            "selected": "small-medkit",
+            "ordinary_charges": 1,
+            "ordinary_capacity": 1,
+            "base_range_cells": 1,
+            "speed_milli_cells_per_second": 2500,
+            "remaining": [
+              {
+                "Item": "small-medkit",
+                "Uses": 1
+              }
+            ],
+            "effects": null,
+            "actions": null
+          },
+          {
+            "player": "boris",
+            "selected": "small-medkit",
+            "ordinary_charges": 1,
+            "ordinary_capacity": 1,
+            "base_range_cells": 1,
+            "speed_milli_cells_per_second": 2500,
+            "remaining": [
+              {
+                "Item": "small-medkit",
+                "Uses": 1
+              }
+            ],
+            "effects": null,
+            "actions": null
+          }
+        ],
+        "bombs": null,
+        "mines": null,
+        "dynamites": null,
+        "smoke": null,
+        "map": {
+          "cells": "0,0:floor:|0,1:visible_bonus:gold|0,2:floor:|0,3:floor:|0,4:crate:|0,5:crate:|0,6:crate:|0,7:crate:|0,8:crate:|1,0:floor:|1,1:crate:|1,2:crate:|1,3:crate:|1,4:crate:|1,5:crate:|1,6:crate:|1,7:crate:|1,8:crate:|2,0:floor:|2,1:crate:|2,2:crate:|2,3:crate:|2,4:crate:|2,5:crate:|2,6:crate:|2,7:crate:|2,8:crate:|3,0:floor:|3,1:crate:|3,2:crate:|3,3:crate:|3,4:crate:|3,5:crate:|3,6:crate:|3,7:crate:|3,8:crate:|4,0:floor:|4,1:floor:|4,2:floor:|4,3:floor:|4,4:crate:|4,5:crate:|4,6:crate:|4,7:crate:|4,8:crate:",
+          "special": null
+        },
+        "outcome": {
+          "status": "in_progress",
+          "winner": "",
+          "participants": [
+            {
+              "id": "anna",
+              "status": "alive",
+              "place": {
+                "From": 0,
+                "To": 0
+              },
+              "awarded_xp": 0,
+              "energy_refund": 0
+            },
+            {
+              "id": "boris",
+              "status": "alive",
+              "place": {
+                "From": 0,
+                "To": 0
+              },
+              "awarded_xp": 0,
+              "energy_refund": 0
+            }
+          ]
+        },
+        "intents": null,
+        "pickups": null,
+        "rejected": null,
+        "pickup_receipts": [
+          {
+            "event_id": "match-1/round-1/pickup/r1-gold/200000",
+            "bonus_id": "r1-gold",
+            "entries": [
+              {
+                "player": "anna",
+                "at_us": 200000
+              }
+            ],
+            "outcome": "collected",
+            "recipient": "anna",
+            "replayed": false,
+            "tie_winner": ""
+          }
+        ]
+      }
+    ],
+    "mine_tie_with_same_moment_heal": [
+      {
+        "at_us": 2200001,
+        "players": [
+          {
+            "id": "anna",
+            "position": {
+              "X": 20000,
+              "Y": 0
+            },
+            "hp": 0,
+            "max_hp": 15,
+            "alive": false,
+            "invulnerable_until_us": 0,
+            "ordinary_charges": 1,
+            "ordinary_capacity": 1,
+            "ordinary_power_cells": 1,
+            "speed_milli_cells_per_second": 2500,
+            "movement_carry": 0,
+            "held": "BA==",
+            "escape_cells": null
+          },
+          {
+            "id": "boris",
+            "position": {
+              "X": 60000,
+              "Y": 0
+            },
+            "hp": 15,
+            "max_hp": 15,
+            "alive": true,
+            "invulnerable_until_us": 0,
+            "ordinary_charges": 1,
+            "ordinary_capacity": 1,
+            "ordinary_power_cells": 1,
+            "speed_milli_cells_per_second": 2500,
+            "movement_carry": 0,
+            "held": "BA==",
+            "escape_cells": null
+          }
+        ],
+        "items": [
+          {
+            "player": "anna",
+            "selected": "small-medkit",
+            "ordinary_charges": 1,
+            "ordinary_capacity": 1,
+            "base_range_cells": 1,
+            "speed_milli_cells_per_second": 2500,
+            "remaining": [
+              {
+                "Item": "small-medkit",
+                "Uses": 1
+              }
+            ],
+            "effects": null,
+            "actions": null
+          },
+          {
+            "player": "boris",
+            "selected": "small-medkit",
+            "ordinary_charges": 1,
+            "ordinary_capacity": 1,
+            "base_range_cells": 1,
+            "speed_milli_cells_per_second": 2500,
+            "remaining": [
+              {
+                "Item": "small-medkit",
+                "Uses": 1
+              }
+            ],
+            "effects": null,
+            "actions": null
+          }
+        ],
+        "bombs": null,
+        "mines": null,
+        "dynamites": null,
+        "smoke": null,
+        "map": {
+          "cells": "0,0:floor:|0,1:floor:|0,2:floor:|0,3:floor:|0,4:crate:|0,5:crate:|0,6:crate:|0,7:crate:|0,8:crate:|1,0:crate:|1,1:crate:|1,2:crate:|1,3:crate:|1,4:crate:|1,5:crate:|1,6:crate:|1,7:crate:|1,8:crate:|2,0:crate:|2,1:crate:|2,2:crate:|2,3:crate:|2,4:crate:|2,5:crate:|2,6:crate:|2,7:crate:|2,8:crate:|3,0:crate:|3,1:crate:|3,2:crate:|3,3:crate:|3,4:crate:|3,5:crate:|3,6:crate:|3,7:crate:|3,8:crate:|4,0:crate:|4,1:crate:|4,2:crate:|4,3:crate:|4,4:floor:|4,5:floor:|4,6:floor:|4,7:floor:|4,8:floor:",
+          "special": null
+        },
+        "outcome": {
+          "status": "finished",
+          "winner": "boris",
+          "participants": [
+            {
+              "id": "anna",
+              "status": "defeat",
+              "place": {
+                "From": 2,
+                "To": 2
+              },
+              "awarded_xp": 10,
+              "energy_refund": 0,
+              "elimination_cause": "normal_death"
+            },
+            {
+              "id": "boris",
+              "status": "winner",
+              "place": {
+                "From": 1,
+                "To": 1
+              },
+              "awarded_xp": 20,
+              "energy_refund": 0
+            }
+          ]
+        },
+        "intents": [
+          {
+            "id": "match-1/round-1/result",
+            "player": "",
+            "kind": "round_result",
+            "amount": 0
+          }
+        ],
+        "pickups": null,
+        "rejected": [
+          {
+            "command": "r1-heal",
+            "player": "boris",
+            "reason": "equipment: health is already full"
+          }
+        ],
+        "pickup_receipts": null
+      }
+    ],
+    "ordinary_blast_and_public_crate_open": [
+      {
+        "at_us": 3600000,
+        "players": [
+          {
+            "id": "anna",
+            "position": {
+              "X": 20000,
+              "Y": 0
+            },
+            "hp": 10,
+            "max_hp": 15,
+            "alive": true,
+            "invulnerable_until_us": 5400000,
+            "ordinary_charges": 1,
+            "ordinary_capacity": 1,
+            "ordinary_power_cells": 1,
+            "speed_milli_cells_per_second": 2500,
+            "movement_carry": 0,
+            "held": "BA==",
+            "escape_cells": null
+          },
+          {
+            "id": "boris",
+            "position": {
+              "X": 40000,
+              "Y": 0
+            },
+            "hp": 10,
+            "max_hp": 15,
+            "alive": true,
+            "invulnerable_until_us": 5400000,
+            "ordinary_charges": 2,
+            "ordinary_capacity": 2,
+            "ordinary_power_cells": 1,
+            "speed_milli_cells_per_second": 2500,
+            "movement_carry": 0,
+            "held": null,
+            "escape_cells": null
+          }
+        ],
+        "items": [
+          {
+            "player": "anna",
+            "selected": "small-medkit",
+            "ordinary_charges": 1,
+            "ordinary_capacity": 1,
+            "base_range_cells": 1,
+            "speed_milli_cells_per_second": 2500,
+            "remaining": [
+              {
+                "Item": "small-medkit",
+                "Uses": 1
+              }
+            ],
+            "effects": null,
+            "actions": null
+          },
+          {
+            "player": "boris",
+            "selected": "small-medkit",
+            "ordinary_charges": 2,
+            "ordinary_capacity": 2,
+            "base_range_cells": 1,
+            "speed_milli_cells_per_second": 2500,
+            "remaining": [
+              {
+                "Item": "small-medkit",
+                "Uses": 1
+              }
+            ],
+            "effects": null,
+            "actions": null
+          }
+        ],
+        "bombs": null,
+        "mines": null,
+        "dynamites": null,
+        "smoke": null,
+        "map": {
+          "cells": "0,0:floor:|0,1:floor:|0,2:floor:|0,3:floor:|0,4:crate:|0,5:crate:|0,6:crate:|0,7:crate:|0,8:crate:|1,0:visible_bonus:gold|1,1:crate:|1,2:crate:|1,3:crate:|1,4:crate:|1,5:crate:|1,6:crate:|1,7:crate:|1,8:crate:|2,0:crate:|2,1:crate:|2,2:crate:|2,3:crate:|2,4:crate:|2,5:crate:|2,6:crate:|2,7:crate:|2,8:crate:|3,0:crate:|3,1:crate:|3,2:crate:|3,3:crate:|3,4:crate:|3,5:crate:|3,6:crate:|3,7:crate:|3,8:crate:|4,0:crate:|4,1:crate:|4,2:crate:|4,3:crate:|4,4:floor:|4,5:floor:|4,6:floor:|4,7:floor:|4,8:floor:",
+          "special": null
+        },
+        "outcome": {
+          "status": "in_progress",
+          "winner": "",
+          "participants": [
+            {
+              "id": "anna",
+              "status": "alive",
+              "place": {
+                "From": 0,
+                "To": 0
+              },
+              "awarded_xp": 0,
+              "energy_refund": 0
+            },
+            {
+              "id": "boris",
+              "status": "alive",
+              "place": {
+                "From": 0,
+                "To": 0
+              },
+              "awarded_xp": 0,
+              "energy_refund": 0
+            }
+          ]
+        },
+        "intents": null,
+        "pickups": [
+          {
+            "player": "boris",
+            "capacity": 1,
+            "power_cells": 0,
+            "speed_milli_cells_per_second": 0,
+            "healed_health": 0,
+            "gold": 0
+          }
+        ],
+        "rejected": null,
+        "pickup_receipts": [
+          {
+            "event_id": "match-1/round-1/pickup/map/match-1/1/0/3400000",
+            "bonus_id": "map/match-1/1/0",
+            "entries": [
+              {
+                "player": "boris",
+                "at_us": 3400000
+              }
+            ],
+            "outcome": "collected",
+            "recipient": "boris",
+            "replayed": false,
+            "tie_winner": ""
+          }
+        ]
+      }
+    ],
+    "ordinary_charge_recovery": [
+      {
+        "at_us": 2400000,
+        "players": [
+          {
+            "id": "anna",
+            "position": {
+              "X": 0,
+              "Y": 0
+            },
+            "hp": 10,
+            "max_hp": 15,
+            "alive": true,
+            "invulnerable_until_us": 5400000,
+            "ordinary_charges": 1,
+            "ordinary_capacity": 1,
+            "ordinary_power_cells": 1,
+            "speed_milli_cells_per_second": 2500,
+            "movement_carry": 0,
+            "held": "BA==",
+            "escape_cells": [
+              {
+                "Col": 0,
+                "Row": 0
+              }
+            ]
+          },
+          {
+            "id": "boris",
+            "position": {
+              "X": 40000,
+              "Y": 0
+            },
+            "hp": 10,
+            "max_hp": 15,
+            "alive": true,
+            "invulnerable_until_us": 5400000,
+            "ordinary_charges": 1,
+            "ordinary_capacity": 1,
+            "ordinary_power_cells": 1,
+            "speed_milli_cells_per_second": 2500,
+            "movement_carry": 0,
+            "held": null,
+            "escape_cells": null
+          }
+        ],
+        "items": [
+          {
+            "player": "anna",
+            "selected": "small-medkit",
+            "ordinary_charges": 1,
+            "ordinary_capacity": 1,
+            "base_range_cells": 1,
+            "speed_milli_cells_per_second": 2500,
+            "remaining": [
+              {
+                "Item": "small-medkit",
+                "Uses": 1
+              }
+            ],
+            "effects": null,
+            "actions": null
+          },
+          {
+            "player": "boris",
+            "selected": "small-medkit",
+            "ordinary_charges": 1,
+            "ordinary_capacity": 1,
+            "base_range_cells": 1,
+            "speed_milli_cells_per_second": 2500,
+            "remaining": [
+              {
+                "Item": "small-medkit",
+                "Uses": 1
+              }
+            ],
+            "effects": null,
+            "actions": null
+          }
+        ],
+        "bombs": null,
+        "mines": null,
+        "dynamites": null,
+        "smoke": null,
+        "map": {
+          "cells": "0,0:floor:|0,1:crate:|0,2:floor:|0,3:floor:|0,4:crate:|0,5:crate:|0,6:crate:|0,7:crate:|0,8:crate:|1,0:crate:|1,1:crate:|1,2:crate:|1,3:crate:|1,4:crate:|1,5:crate:|1,6:crate:|1,7:crate:|1,8:crate:|2,0:crate:|2,1:crate:|2,2:crate:|2,3:crate:|2,4:crate:|2,5:crate:|2,6:crate:|2,7:crate:|2,8:crate:|3,0:crate:|3,1:crate:|3,2:crate:|3,3:crate:|3,4:crate:|3,5:crate:|3,6:crate:|3,7:crate:|3,8:crate:|4,0:crate:|4,1:crate:|4,2:crate:|4,3:crate:|4,4:floor:|4,5:floor:|4,6:floor:|4,7:floor:|4,8:floor:",
+          "special": [
+            {
+              "kind": "fire",
+              "cells": [
+                {
+                  "Col": 0,
+                  "Row": 0
+                },
+                {
+                  "Col": 1,
+                  "Row": 0
+                },
+                {
+                  "Col": 0,
+                  "Row": 1
+                }
+              ]
+            }
+          ]
+        },
+        "outcome": {
+          "status": "in_progress",
+          "winner": "",
+          "participants": [
+            {
+              "id": "anna",
+              "status": "alive",
+              "place": {
+                "From": 0,
+                "To": 0
+              },
+              "awarded_xp": 0,
+              "energy_refund": 0
+            },
+            {
+              "id": "boris",
+              "status": "alive",
+              "place": {
+                "From": 0,
+                "To": 0
+              },
+              "awarded_xp": 0,
+              "energy_refund": 0
+            }
+          ]
+        },
+        "intents": null,
+        "pickups": null,
+        "rejected": null,
+        "pickup_receipts": null
+      }
+    ],
+    "postdamage_input_continues": [
+      {
+        "at_us": 100000,
+        "players": [
+          {
+            "id": "anna",
+            "position": {
+              "X": 10000,
+              "Y": 0
+            },
+            "hp": 10,
+            "max_hp": 15,
+            "alive": true,
+            "invulnerable_until_us": 3100000,
+            "ordinary_charges": 1,
+            "ordinary_capacity": 1,
+            "ordinary_power_cells": 1,
+            "speed_milli_cells_per_second": 2500,
+            "movement_carry": 0,
+            "held": "BA==",
+            "escape_cells": null
+          },
+          {
+            "id": "boris",
+            "position": {
+              "X": 120000,
+              "Y": 0
+            },
+            "hp": 15,
+            "max_hp": 15,
+            "alive": true,
+            "invulnerable_until_us": 0,
+            "ordinary_charges": 1,
+            "ordinary_capacity": 1,
+            "ordinary_power_cells": 1,
+            "speed_milli_cells_per_second": 2500,
+            "movement_carry": 0,
+            "held": null,
+            "escape_cells": null
+          }
+        ],
+        "items": [
+          {
+            "player": "anna",
+            "selected": "small-medkit",
+            "ordinary_charges": 1,
+            "ordinary_capacity": 1,
+            "base_range_cells": 1,
+            "speed_milli_cells_per_second": 2500,
+            "remaining": [
+              {
+                "Item": "small-medkit",
+                "Uses": 1
+              }
+            ],
+            "effects": null,
+            "actions": null
+          },
+          {
+            "player": "boris",
+            "selected": "small-medkit",
+            "ordinary_charges": 1,
+            "ordinary_capacity": 1,
+            "base_range_cells": 1,
+            "speed_milli_cells_per_second": 2500,
+            "remaining": [
+              {
+                "Item": "small-medkit",
+                "Uses": 1
+              }
+            ],
+            "effects": null,
+            "actions": null
+          }
+        ],
+        "bombs": null,
+        "mines": null,
+        "dynamites": null,
+        "smoke": null,
+        "map": {
+          "cells": "0,0:floor:|0,1:floor:|0,2:floor:|0,3:floor:|0,4:crate:|0,5:crate:|0,6:crate:|0,7:crate:|0,8:crate:|1,0:floor:|1,1:crate:|1,2:crate:|1,3:crate:|1,4:crate:|1,5:crate:|1,6:crate:|1,7:crate:|1,8:crate:|2,0:floor:|2,1:crate:|2,2:crate:|2,3:crate:|2,4:crate:|2,5:crate:|2,6:crate:|2,7:crate:|2,8:crate:|3,0:floor:|3,1:crate:|3,2:crate:|3,3:crate:|3,4:crate:|3,5:crate:|3,6:crate:|3,7:crate:|3,8:crate:|4,0:floor:|4,1:floor:|4,2:floor:|4,3:floor:|4,4:crate:|4,5:crate:|4,6:crate:|4,7:crate:|4,8:crate:",
+          "special": [
+            {
+              "kind": "fire",
+              "cells": [
+                {
+                  "Col": 1,
+                  "Row": 0
+                }
+              ]
+            }
+          ]
+        },
+        "outcome": {
+          "status": "in_progress",
+          "winner": "",
+          "participants": [
+            {
+              "id": "anna",
+              "status": "alive",
+              "place": {
+                "From": 0,
+                "To": 0
+              },
+              "awarded_xp": 0,
+              "energy_refund": 0
+            },
+            {
+              "id": "boris",
+              "status": "alive",
+              "place": {
+                "From": 0,
+                "To": 0
+              },
+              "awarded_xp": 0,
+              "energy_refund": 0
+            }
+          ]
+        },
+        "intents": null,
+        "pickups": null,
+        "rejected": null,
+        "pickup_receipts": null
+      },
+      {
+        "at_us": 150000,
+        "players": [
+          {
+            "id": "anna",
+            "position": {
+              "X": 10000,
+              "Y": 0
+            },
+            "hp": 10,
+            "max_hp": 15,
+            "alive": true,
+            "invulnerable_until_us": 3100000,
+            "ordinary_charges": 1,
+            "ordinary_capacity": 1,
+            "ordinary_power_cells": 1,
+            "speed_milli_cells_per_second": 2500,
+            "movement_carry": 100000,
+            "held": null,
+            "escape_cells": null
+          },
+          {
+            "id": "boris",
+            "position": {
+              "X": 120000,
+              "Y": 0
+            },
+            "hp": 15,
+            "max_hp": 15,
+            "alive": true,
+            "invulnerable_until_us": 0,
+            "ordinary_charges": 1,
+            "ordinary_capacity": 1,
+            "ordinary_power_cells": 1,
+            "speed_milli_cells_per_second": 2500,
+            "movement_carry": 0,
+            "held": null,
+            "escape_cells": null
+          }
+        ],
+        "items": [
+          {
+            "player": "anna",
+            "selected": "small-medkit",
+            "ordinary_charges": 1,
+            "ordinary_capacity": 1,
+            "base_range_cells": 1,
+            "speed_milli_cells_per_second": 2500,
+            "remaining": [
+              {
+                "Item": "small-medkit",
+                "Uses": 1
+              }
+            ],
+            "effects": null,
+            "actions": null
+          },
+          {
+            "player": "boris",
+            "selected": "small-medkit",
+            "ordinary_charges": 1,
+            "ordinary_capacity": 1,
+            "base_range_cells": 1,
+            "speed_milli_cells_per_second": 2500,
+            "remaining": [
+              {
+                "Item": "small-medkit",
+                "Uses": 1
+              }
+            ],
+            "effects": null,
+            "actions": null
+          }
+        ],
+        "bombs": null,
+        "mines": null,
+        "dynamites": null,
+        "smoke": null,
+        "map": {
+          "cells": "0,0:floor:|0,1:floor:|0,2:floor:|0,3:floor:|0,4:crate:|0,5:crate:|0,6:crate:|0,7:crate:|0,8:crate:|1,0:floor:|1,1:crate:|1,2:crate:|1,3:crate:|1,4:crate:|1,5:crate:|1,6:crate:|1,7:crate:|1,8:crate:|2,0:floor:|2,1:crate:|2,2:crate:|2,3:crate:|2,4:crate:|2,5:crate:|2,6:crate:|2,7:crate:|2,8:crate:|3,0:floor:|3,1:crate:|3,2:crate:|3,3:crate:|3,4:crate:|3,5:crate:|3,6:crate:|3,7:crate:|3,8:crate:|4,0:floor:|4,1:floor:|4,2:floor:|4,3:floor:|4,4:crate:|4,5:crate:|4,6:crate:|4,7:crate:|4,8:crate:",
+          "special": [
+            {
+              "kind": "fire",
+              "cells": [
+                {
+                  "Col": 1,
+                  "Row": 0
+                }
+              ]
+            }
+          ]
+        },
+        "outcome": {
+          "status": "in_progress",
+          "winner": "",
+          "participants": [
+            {
+              "id": "anna",
+              "status": "alive",
+              "place": {
+                "From": 0,
+                "To": 0
+              },
+              "awarded_xp": 0,
+              "energy_refund": 0
+            },
+            {
+              "id": "boris",
+              "status": "alive",
+              "place": {
+                "From": 0,
+                "To": 0
+              },
+              "awarded_xp": 0,
+              "energy_refund": 0
+            }
+          ]
+        },
+        "intents": null,
+        "pickups": null,
+        "rejected": null,
+        "pickup_receipts": null
+      }
+    ],
+    "smoke_and_chameleon": [
+      {
+        "at_us": 0,
+        "players": [
+          {
+            "id": "anna",
+            "position": {
+              "X": 0,
+              "Y": 0
+            },
+            "hp": 15,
+            "max_hp": 15,
+            "alive": true,
+            "invulnerable_until_us": 0,
+            "ordinary_charges": 1,
+            "ordinary_capacity": 1,
+            "ordinary_power_cells": 1,
+            "speed_milli_cells_per_second": 2500,
+            "movement_carry": 0,
+            "held": null,
+            "escape_cells": null
+          },
+          {
+            "id": "boris",
+            "position": {
+              "X": 120000,
+              "Y": 0
+            },
+            "hp": 15,
+            "max_hp": 15,
+            "alive": true,
+            "invulnerable_until_us": 0,
+            "ordinary_charges": 1,
+            "ordinary_capacity": 1,
+            "ordinary_power_cells": 1,
+            "speed_milli_cells_per_second": 2500,
+            "movement_carry": 0,
+            "held": null,
+            "escape_cells": null
+          }
+        ],
+        "items": [
+          {
+            "player": "anna",
+            "selected": "smoke",
+            "ordinary_charges": 1,
+            "ordinary_capacity": 1,
+            "base_range_cells": 1,
+            "speed_milli_cells_per_second": 2500,
+            "remaining": [
+              {
+                "Item": "smoke",
+                "Uses": 0
+              },
+              {
+                "Item": "chameleon",
+                "Uses": 1
+              }
+            ],
+            "effects": null,
+            "actions": [
+              {
+                "id": "r1-smoke",
+                "item": "smoke",
+                "at_us": 0,
+                "select": false,
+                "result": {
+                  "action_id": "r1-smoke",
+                  "item": "smoke",
+                  "kind": "prepared_smoke",
+                  "dynamite": {
+                    "damage": 0,
+                    "base_range_cells": 0,
+                    "fuse_us": 0,
+                    "fire_duration_us": 0
+                  },
+                  "healing": 0,
+                  "effect": {
+                    "item": "",
+                    "from_us": 0,
+                    "to_us": 0
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "player": "boris",
+            "selected": "small-medkit",
+            "ordinary_charges": 1,
+            "ordinary_capacity": 1,
+            "base_range_cells": 1,
+            "speed_milli_cells_per_second": 2500,
+            "remaining": [
+              {
+                "Item": "small-medkit",
+                "Uses": 1
+              }
+            ],
+            "effects": null,
+            "actions": null
+          }
+        ],
+        "bombs": null,
+        "mines": null,
+        "dynamites": null,
+        "smoke": [
+          {
+            "id": "r1-smoke",
+            "origin": {
+              "Col": 0,
+              "Row": 0
+            },
+            "from_us": 0,
+            "to_us": 130000000
+          }
+        ],
+        "map": {
+          "cells": "0,0:floor:|0,1:floor:|0,2:floor:|0,3:floor:|0,4:crate:|0,5:crate:|0,6:crate:|0,7:crate:|0,8:crate:|1,0:floor:|1,1:crate:|1,2:crate:|1,3:crate:|1,4:crate:|1,5:crate:|1,6:crate:|1,7:crate:|1,8:crate:|2,0:floor:|2,1:crate:|2,2:crate:|2,3:crate:|2,4:crate:|2,5:crate:|2,6:crate:|2,7:crate:|2,8:crate:|3,0:floor:|3,1:crate:|3,2:crate:|3,3:crate:|3,4:crate:|3,5:crate:|3,6:crate:|3,7:crate:|3,8:crate:|4,0:floor:|4,1:floor:|4,2:floor:|4,3:floor:|4,4:crate:|4,5:crate:|4,6:crate:|4,7:crate:|4,8:crate:",
+          "special": null
+        },
+        "outcome": {
+          "status": "in_progress",
+          "winner": "",
+          "participants": [
+            {
+              "id": "anna",
+              "status": "alive",
+              "place": {
+                "From": 0,
+                "To": 0
+              },
+              "awarded_xp": 0,
+              "energy_refund": 0
+            },
+            {
+              "id": "boris",
+              "status": "alive",
+              "place": {
+                "From": 0,
+                "To": 0
+              },
+              "awarded_xp": 0,
+              "energy_refund": 0
+            }
+          ]
+        },
+        "intents": null,
+        "pickups": null,
+        "rejected": null,
+        "pickup_receipts": null
+      },
+      {
+        "at_us": 1,
+        "players": [
+          {
+            "id": "anna",
+            "position": {
+              "X": 0,
+              "Y": 0
+            },
+            "hp": 15,
+            "max_hp": 15,
+            "alive": true,
+            "invulnerable_until_us": 0,
+            "ordinary_charges": 1,
+            "ordinary_capacity": 1,
+            "ordinary_power_cells": 1,
+            "speed_milli_cells_per_second": 2500,
+            "movement_carry": 0,
+            "held": null,
+            "escape_cells": null
+          },
+          {
+            "id": "boris",
+            "position": {
+              "X": 120000,
+              "Y": 0
+            },
+            "hp": 15,
+            "max_hp": 15,
+            "alive": true,
+            "invulnerable_until_us": 0,
+            "ordinary_charges": 1,
+            "ordinary_capacity": 1,
+            "ordinary_power_cells": 1,
+            "speed_milli_cells_per_second": 2500,
+            "movement_carry": 0,
+            "held": null,
+            "escape_cells": null
+          }
+        ],
+        "items": [
+          {
+            "player": "anna",
+            "selected": "chameleon",
+            "ordinary_charges": 1,
+            "ordinary_capacity": 1,
+            "base_range_cells": 1,
+            "speed_milli_cells_per_second": 2500,
+            "remaining": [
+              {
+                "Item": "smoke",
+                "Uses": 0
+              },
+              {
+                "Item": "chameleon",
+                "Uses": 0
+              }
+            ],
+            "effects": [
+              {
+                "item": "chameleon",
+                "from_us": 1,
+                "to_us": 15000001
+              }
+            ],
+            "actions": [
+              {
+                "id": "r1-smoke",
+                "item": "smoke",
+                "at_us": 0,
+                "select": false,
+                "result": {
+                  "action_id": "r1-smoke",
+                  "item": "smoke",
+                  "kind": "prepared_smoke",
+                  "dynamite": {
+                    "damage": 0,
+                    "base_range_cells": 0,
+                    "fuse_us": 0,
+                    "fire_duration_us": 0
+                  },
+                  "healing": 0,
+                  "effect": {
+                    "item": "",
+                    "from_us": 0,
+                    "to_us": 0
+                  }
+                }
+              },
+              {
+                "id": "r1-select-camo",
+                "item": "chameleon",
+                "at_us": 0,
+                "select": true,
+                "result": {
+                  "action_id": "r1-select-camo",
+                  "item": "chameleon",
+                  "kind": "selected_item",
+                  "dynamite": {
+                    "damage": 0,
+                    "base_range_cells": 0,
+                    "fuse_us": 0,
+                    "fire_duration_us": 0
+                  },
+                  "healing": 0,
+                  "effect": {
+                    "item": "",
+                    "from_us": 0,
+                    "to_us": 0
+                  }
+                }
+              },
+              {
+                "id": "r1-use-camo",
+                "item": "chameleon",
+                "at_us": 1,
+                "select": false,
+                "result": {
+                  "action_id": "r1-use-camo",
+                  "item": "chameleon",
+                  "kind": "applied_chameleon",
+                  "dynamite": {
+                    "damage": 0,
+                    "base_range_cells": 0,
+                    "fuse_us": 0,
+                    "fire_duration_us": 0
+                  },
+                  "healing": 0,
+                  "effect": {
+                    "item": "chameleon",
+                    "from_us": 1,
+                    "to_us": 15000001
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "player": "boris",
+            "selected": "small-medkit",
+            "ordinary_charges": 1,
+            "ordinary_capacity": 1,
+            "base_range_cells": 1,
+            "speed_milli_cells_per_second": 2500,
+            "remaining": [
+              {
+                "Item": "small-medkit",
+                "Uses": 1
+              }
+            ],
+            "effects": null,
+            "actions": null
+          }
+        ],
+        "bombs": null,
+        "mines": null,
+        "dynamites": null,
+        "smoke": [
+          {
+            "id": "r1-smoke",
+            "origin": {
+              "Col": 0,
+              "Row": 0
+            },
+            "from_us": 0,
+            "to_us": 130000000
+          }
+        ],
+        "map": {
+          "cells": "0,0:floor:|0,1:floor:|0,2:floor:|0,3:floor:|0,4:crate:|0,5:crate:|0,6:crate:|0,7:crate:|0,8:crate:|1,0:floor:|1,1:crate:|1,2:crate:|1,3:crate:|1,4:crate:|1,5:crate:|1,6:crate:|1,7:crate:|1,8:crate:|2,0:floor:|2,1:crate:|2,2:crate:|2,3:crate:|2,4:crate:|2,5:crate:|2,6:crate:|2,7:crate:|2,8:crate:|3,0:floor:|3,1:crate:|3,2:crate:|3,3:crate:|3,4:crate:|3,5:crate:|3,6:crate:|3,7:crate:|3,8:crate:|4,0:floor:|4,1:floor:|4,2:floor:|4,3:floor:|4,4:crate:|4,5:crate:|4,6:crate:|4,7:crate:|4,8:crate:",
+          "special": null
+        },
+        "outcome": {
+          "status": "in_progress",
+          "winner": "",
+          "participants": [
+            {
+              "id": "anna",
+              "status": "alive",
+              "place": {
+                "From": 0,
+                "To": 0
+              },
+              "awarded_xp": 0,
+              "energy_refund": 0
+            },
+            {
+              "id": "boris",
+              "status": "alive",
+              "place": {
+                "From": 0,
+                "To": 0
+              },
+              "awarded_xp": 0,
+              "energy_refund": 0
+            }
+          ]
+        },
+        "intents": null,
+        "pickups": null,
+        "rejected": null,
+        "pickup_receipts": null
+      },
+      {
+        "at_us": 1,
+        "players": [
+          {
+            "id": "anna",
+            "position": {
+              "X": 0,
+              "Y": 0
+            },
+            "hp": 15,
+            "max_hp": 15,
+            "alive": true,
+            "invulnerable_until_us": 0,
+            "ordinary_charges": 1,
+            "ordinary_capacity": 1,
+            "ordinary_power_cells": 1,
+            "speed_milli_cells_per_second": 2500,
+            "movement_carry": 0,
+            "held": null,
+            "escape_cells": null
+          },
+          {
+            "id": "boris",
+            "position": {
+              "X": 120000,
+              "Y": 0
+            },
+            "hp": 15,
+            "max_hp": 15,
+            "alive": true,
+            "invulnerable_until_us": 0,
+            "ordinary_charges": 1,
+            "ordinary_capacity": 1,
+            "ordinary_power_cells": 1,
+            "speed_milli_cells_per_second": 2500,
+            "movement_carry": 0,
+            "held": null,
+            "escape_cells": null
+          }
+        ],
+        "items": [
+          {
+            "player": "anna",
+            "selected": "chameleon",
+            "ordinary_charges": 1,
+            "ordinary_capacity": 1,
+            "base_range_cells": 1,
+            "speed_milli_cells_per_second": 2500,
+            "remaining": [
+              {
+                "Item": "smoke",
+                "Uses": 0
+              },
+              {
+                "Item": "chameleon",
+                "Uses": 0
+              }
+            ],
+            "effects": [
+              {
+                "item": "chameleon",
+                "from_us": 1,
+                "to_us": 15000001
+              }
+            ],
+            "actions": [
+              {
+                "id": "r1-smoke",
+                "item": "smoke",
+                "at_us": 0,
+                "select": false,
+                "result": {
+                  "action_id": "r1-smoke",
+                  "item": "smoke",
+                  "kind": "prepared_smoke",
+                  "dynamite": {
+                    "damage": 0,
+                    "base_range_cells": 0,
+                    "fuse_us": 0,
+                    "fire_duration_us": 0
+                  },
+                  "healing": 0,
+                  "effect": {
+                    "item": "",
+                    "from_us": 0,
+                    "to_us": 0
+                  }
+                }
+              },
+              {
+                "id": "r1-select-camo",
+                "item": "chameleon",
+                "at_us": 0,
+                "select": true,
+                "result": {
+                  "action_id": "r1-select-camo",
+                  "item": "chameleon",
+                  "kind": "selected_item",
+                  "dynamite": {
+                    "damage": 0,
+                    "base_range_cells": 0,
+                    "fuse_us": 0,
+                    "fire_duration_us": 0
+                  },
+                  "healing": 0,
+                  "effect": {
+                    "item": "",
+                    "from_us": 0,
+                    "to_us": 0
+                  }
+                }
+              },
+              {
+                "id": "r1-use-camo",
+                "item": "chameleon",
+                "at_us": 1,
+                "select": false,
+                "result": {
+                  "action_id": "r1-use-camo",
+                  "item": "chameleon",
+                  "kind": "applied_chameleon",
+                  "dynamite": {
+                    "damage": 0,
+                    "base_range_cells": 0,
+                    "fuse_us": 0,
+                    "fire_duration_us": 0
+                  },
+                  "healing": 0,
+                  "effect": {
+                    "item": "chameleon",
+                    "from_us": 1,
+                    "to_us": 15000001
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "player": "boris",
+            "selected": "small-medkit",
+            "ordinary_charges": 1,
+            "ordinary_capacity": 1,
+            "base_range_cells": 1,
+            "speed_milli_cells_per_second": 2500,
+            "remaining": [
+              {
+                "Item": "small-medkit",
+                "Uses": 1
+              }
+            ],
+            "effects": null,
+            "actions": null
+          }
+        ],
+        "bombs": null,
+        "mines": null,
+        "dynamites": null,
+        "smoke": [
+          {
+            "id": "r1-smoke",
+            "origin": {
+              "Col": 0,
+              "Row": 0
+            },
+            "from_us": 0,
+            "to_us": 130000000
+          }
+        ],
+        "map": {
+          "cells": "0,0:floor:|0,1:floor:|0,2:floor:|0,3:floor:|0,4:crate:|0,5:crate:|0,6:crate:|0,7:crate:|0,8:crate:|1,0:floor:|1,1:crate:|1,2:crate:|1,3:crate:|1,4:crate:|1,5:crate:|1,6:crate:|1,7:crate:|1,8:crate:|2,0:floor:|2,1:crate:|2,2:crate:|2,3:crate:|2,4:crate:|2,5:crate:|2,6:crate:|2,7:crate:|2,8:crate:|3,0:floor:|3,1:crate:|3,2:crate:|3,3:crate:|3,4:crate:|3,5:crate:|3,6:crate:|3,7:crate:|3,8:crate:|4,0:floor:|4,1:floor:|4,2:floor:|4,3:floor:|4,4:crate:|4,5:crate:|4,6:crate:|4,7:crate:|4,8:crate:",
+          "special": null
+        },
+        "outcome": {
+          "status": "in_progress",
+          "winner": "",
+          "participants": [
+            {
+              "id": "anna",
+              "status": "alive",
+              "place": {
+                "From": 0,
+                "To": 0
+              },
+              "awarded_xp": 0,
+              "energy_refund": 0
+            },
+            {
+              "id": "boris",
+              "status": "alive",
+              "place": {
+                "From": 0,
+                "To": 0
+              },
+              "awarded_xp": 0,
+              "energy_refund": 0
+            }
+          ]
+        },
+        "intents": null,
+        "pickups": null,
+        "rejected": null,
+        "pickup_receipts": null
+      }
+    ],
+    "spiral_simultaneous_end": [
+      {
+        "at_us": 90000000,
+        "players": [
+          {
+            "id": "anna",
+            "position": {
+              "X": 0,
+              "Y": 0
+            },
+            "hp": 0,
+            "max_hp": 15,
+            "alive": false,
+            "invulnerable_until_us": 0,
+            "ordinary_charges": 1,
+            "ordinary_capacity": 1,
+            "ordinary_power_cells": 1,
+            "speed_milli_cells_per_second": 2500,
+            "movement_carry": 0,
+            "held": null,
+            "escape_cells": null
+          },
+          {
+            "id": "boris",
+            "position": {
+              "X": 0,
+              "Y": 0
+            },
+            "hp": 0,
+            "max_hp": 15,
+            "alive": false,
+            "invulnerable_until_us": 0,
+            "ordinary_charges": 1,
+            "ordinary_capacity": 1,
+            "ordinary_power_cells": 1,
+            "speed_milli_cells_per_second": 2500,
+            "movement_carry": 0,
+            "held": null,
+            "escape_cells": null
+          }
+        ],
+        "items": [
+          {
+            "player": "anna",
+            "selected": "small-medkit",
+            "ordinary_charges": 1,
+            "ordinary_capacity": 1,
+            "base_range_cells": 1,
+            "speed_milli_cells_per_second": 2500,
+            "remaining": [
+              {
+                "Item": "small-medkit",
+                "Uses": 1
+              }
+            ],
+            "effects": null,
+            "actions": null
+          },
+          {
+            "player": "boris",
+            "selected": "small-medkit",
+            "ordinary_charges": 1,
+            "ordinary_capacity": 1,
+            "base_range_cells": 1,
+            "speed_milli_cells_per_second": 2500,
+            "remaining": [
+              {
+                "Item": "small-medkit",
+                "Uses": 1
+              }
+            ],
+            "effects": null,
+            "actions": null
+          }
+        ],
+        "bombs": null,
+        "mines": null,
+        "dynamites": null,
+        "smoke": null,
+        "map": {
+          "cells": "0,0:deadly_wall:|0,1:floor:|0,2:floor:|0,3:floor:|0,4:crate:|0,5:crate:|0,6:crate:|0,7:crate:|0,8:crate:|1,0:crate:|1,1:crate:|1,2:crate:|1,3:crate:|1,4:crate:|1,5:crate:|1,6:crate:|1,7:crate:|1,8:crate:|2,0:crate:|2,1:crate:|2,2:crate:|2,3:crate:|2,4:crate:|2,5:crate:|2,6:crate:|2,7:crate:|2,8:crate:|3,0:crate:|3,1:crate:|3,2:crate:|3,3:crate:|3,4:crate:|3,5:crate:|3,6:crate:|3,7:crate:|3,8:crate:|4,0:crate:|4,1:crate:|4,2:crate:|4,3:crate:|4,4:floor:|4,5:floor:|4,6:floor:|4,7:floor:|4,8:floor:",
+          "special": null
+        },
+        "outcome": {
+          "status": "finished",
+          "winner": "",
+          "participants": [
+            {
+              "id": "anna",
+              "status": "defeat",
+              "place": {
+                "From": 1,
+                "To": 2
+              },
+              "awarded_xp": 7,
+              "energy_refund": 0,
+              "elimination_cause": "normal_death"
+            },
+            {
+              "id": "boris",
+              "status": "defeat",
+              "place": {
+                "From": 1,
+                "To": 2
+              },
+              "awarded_xp": 7,
+              "energy_refund": 0,
+              "elimination_cause": "normal_death"
+            }
+          ]
+        },
+        "intents": [
+          {
+            "id": "match-1/round-1/result",
+            "player": "",
+            "kind": "round_result",
+            "amount": 0
+          }
+        ],
+        "pickups": null,
+        "rejected": null,
+        "pickup_receipts": null
+      }
+    ],
+    "technical_timeout": [
+      {
+        "at_us": 25000,
+        "players": [
+          {
+            "id": "anna",
+            "position": {
+              "X": 0,
+              "Y": 0
+            },
+            "hp": 0,
+            "max_hp": 15,
+            "alive": false,
+            "invulnerable_until_us": 0,
+            "ordinary_charges": 1,
+            "ordinary_capacity": 1,
+            "ordinary_power_cells": 1,
+            "speed_milli_cells_per_second": 2500,
+            "movement_carry": 0,
+            "held": null,
+            "escape_cells": null
+          },
+          {
+            "id": "boris",
+            "position": {
+              "X": 40000,
+              "Y": 0
+            },
+            "hp": 15,
+            "max_hp": 15,
+            "alive": true,
+            "invulnerable_until_us": 0,
+            "ordinary_charges": 1,
+            "ordinary_capacity": 1,
+            "ordinary_power_cells": 1,
+            "speed_milli_cells_per_second": 2500,
+            "movement_carry": 0,
+            "held": null,
+            "escape_cells": null
+          }
+        ],
+        "items": [
+          {
+            "player": "anna",
+            "selected": "small-medkit",
+            "ordinary_charges": 1,
+            "ordinary_capacity": 1,
+            "base_range_cells": 1,
+            "speed_milli_cells_per_second": 2500,
+            "remaining": [
+              {
+                "Item": "small-medkit",
+                "Uses": 1
+              }
+            ],
+            "effects": null,
+            "actions": null
+          },
+          {
+            "player": "boris",
+            "selected": "small-medkit",
+            "ordinary_charges": 1,
+            "ordinary_capacity": 1,
+            "base_range_cells": 1,
+            "speed_milli_cells_per_second": 2500,
+            "remaining": [
+              {
+                "Item": "small-medkit",
+                "Uses": 1
+              }
+            ],
+            "effects": null,
+            "actions": null
+          }
+        ],
+        "bombs": null,
+        "mines": null,
+        "dynamites": null,
+        "smoke": null,
+        "map": {
+          "cells": "0,0:floor:|0,1:crate:|0,2:floor:|0,3:floor:|0,4:crate:|0,5:crate:|0,6:crate:|0,7:crate:|0,8:crate:|1,0:crate:|1,1:crate:|1,2:crate:|1,3:crate:|1,4:crate:|1,5:crate:|1,6:crate:|1,7:crate:|1,8:crate:|2,0:crate:|2,1:crate:|2,2:crate:|2,3:crate:|2,4:crate:|2,5:crate:|2,6:crate:|2,7:crate:|2,8:crate:|3,0:crate:|3,1:crate:|3,2:crate:|3,3:crate:|3,4:crate:|3,5:crate:|3,6:crate:|3,7:crate:|3,8:crate:|4,0:crate:|4,1:crate:|4,2:crate:|4,3:crate:|4,4:floor:|4,5:floor:|4,6:floor:|4,7:floor:|4,8:floor:",
+          "special": null
+        },
+        "outcome": {
+          "status": "finished",
+          "winner": "boris",
+          "participants": [
+            {
+              "id": "anna",
+              "status": "technical_defeat",
+              "place": {
+                "From": 2,
+                "To": 2
+              },
+              "awarded_xp": 0,
+              "energy_refund": 0,
+              "elimination_cause": "technical_timeout"
+            },
+            {
+              "id": "boris",
+              "status": "winner",
+              "place": {
+                "From": 1,
+                "To": 1
+              },
+              "awarded_xp": 20,
+              "energy_refund": 0
+            }
+          ]
+        },
+        "intents": [
+          {
+            "id": "match-1/round-1/result",
+            "player": "",
+            "kind": "round_result",
+            "amount": 0
+          }
+        ],
+        "pickups": null,
+        "rejected": null,
+        "pickup_receipts": null
+      }
+    ],
+    "voluntary_leave": [
+      {
+        "at_us": 25000,
+        "players": [
+          {
+            "id": "anna",
+            "position": {
+              "X": 0,
+              "Y": 0
+            },
+            "hp": 0,
+            "max_hp": 15,
+            "alive": false,
+            "invulnerable_until_us": 0,
+            "ordinary_charges": 1,
+            "ordinary_capacity": 1,
+            "ordinary_power_cells": 1,
+            "speed_milli_cells_per_second": 2500,
+            "movement_carry": 0,
+            "held": null,
+            "escape_cells": null
+          },
+          {
+            "id": "boris",
+            "position": {
+              "X": 40000,
+              "Y": 0
+            },
+            "hp": 15,
+            "max_hp": 15,
+            "alive": true,
+            "invulnerable_until_us": 0,
+            "ordinary_charges": 1,
+            "ordinary_capacity": 1,
+            "ordinary_power_cells": 1,
+            "speed_milli_cells_per_second": 2500,
+            "movement_carry": 0,
+            "held": null,
+            "escape_cells": null
+          }
+        ],
+        "items": [
+          {
+            "player": "anna",
+            "selected": "small-medkit",
+            "ordinary_charges": 1,
+            "ordinary_capacity": 1,
+            "base_range_cells": 1,
+            "speed_milli_cells_per_second": 2500,
+            "remaining": [
+              {
+                "Item": "small-medkit",
+                "Uses": 1
+              }
+            ],
+            "effects": null,
+            "actions": null
+          },
+          {
+            "player": "boris",
+            "selected": "small-medkit",
+            "ordinary_charges": 1,
+            "ordinary_capacity": 1,
+            "base_range_cells": 1,
+            "speed_milli_cells_per_second": 2500,
+            "remaining": [
+              {
+                "Item": "small-medkit",
+                "Uses": 1
+              }
+            ],
+            "effects": null,
+            "actions": null
+          }
+        ],
+        "bombs": null,
+        "mines": null,
+        "dynamites": null,
+        "smoke": null,
+        "map": {
+          "cells": "0,0:floor:|0,1:crate:|0,2:floor:|0,3:floor:|0,4:crate:|0,5:crate:|0,6:crate:|0,7:crate:|0,8:crate:|1,0:crate:|1,1:crate:|1,2:crate:|1,3:crate:|1,4:crate:|1,5:crate:|1,6:crate:|1,7:crate:|1,8:crate:|2,0:crate:|2,1:crate:|2,2:crate:|2,3:crate:|2,4:crate:|2,5:crate:|2,6:crate:|2,7:crate:|2,8:crate:|3,0:crate:|3,1:crate:|3,2:crate:|3,3:crate:|3,4:crate:|3,5:crate:|3,6:crate:|3,7:crate:|3,8:crate:|4,0:crate:|4,1:crate:|4,2:crate:|4,3:crate:|4,4:floor:|4,5:floor:|4,6:floor:|4,7:floor:|4,8:floor:",
+          "special": null
+        },
+        "outcome": {
+          "status": "finished",
+          "winner": "boris",
+          "participants": [
+            {
+              "id": "anna",
+              "status": "defeat",
+              "place": {
+                "From": 2,
+                "To": 2
+              },
+              "awarded_xp": 0,
+              "energy_refund": 0,
+              "elimination_cause": "voluntary_leave"
+            },
+            {
+              "id": "boris",
+              "status": "winner",
+              "place": {
+                "From": 1,
+                "To": 1
+              },
+              "awarded_xp": 20,
+              "energy_refund": 0
+            }
+          ]
+        },
+        "intents": [
+          {
+            "id": "match-1/round-1/result",
+            "player": "",
+            "kind": "round_result",
+            "amount": 0
+          }
+        ],
+        "pickups": null,
+        "rejected": null,
+        "pickup_receipts": null
+      }
+    ]
+  }
+}

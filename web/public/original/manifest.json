@@ -1,0 +1,719 @@
+{
+  "source_repository": "Bombers-Client-New",
+  "source_revision": "e4ac8519f332fec311d887f693e719fd3d595c03",
+  "transformation": "none; copied byte for byte",
+  "assets": [
+    {
+      "path": "/original/pageworld/worlds/worldBg.jpg",
+      "source_path": "src/assets/pageworld/worlds/worldBg.jpg",
+      "sha256": "dd4dddacc5a12004ed5ecd6bde49a13ffc11d8aefce9c6c5239d66e82c21817f",
+      "bytes": 106017,
+      "width": 808,
+      "height": 444
+    },
+    {
+      "path": "/original/pageworld/toppanel/common/bg.jpg",
+      "source_path": "src/assets/pageworld/toppanel/common/bg.jpg",
+      "sha256": "75915c50bad6e7cef4b65e3d573a19a48862dcae36aa4e0768142b45895d8070",
+      "bytes": 5775,
+      "width": 808,
+      "height": 41
+    },
+    {
+      "path": "/original/pageworld/bottompanel/common/bottomPanelBG.jpg",
+      "source_path": "src/assets/pageworld/bottompanel/common/bottomPanelBG.jpg",
+      "sha256": "08b0872795bdb5401fe00c435fd499155aa18e3faca1ca80aa085b777aba910a",
+      "bytes": 6012,
+      "width": 808,
+      "height": 41
+    },
+    {
+      "path": "/original/pageworld/subbottompanel/bg.jpg",
+      "source_path": "src/assets/pageworld/subbottompanel/bg.jpg",
+      "sha256": "d0773c5843e49b63beeeee7ddb805d6b6a41592601c672eeb4e0b17cf8f5ec03",
+      "bytes": 14413,
+      "width": 807,
+      "height": 175
+    },
+    {
+      "path": "/original/pageworld/toppanel/expirance/bg.jpg",
+      "source_path": "src/assets/pageworld/toppanel/expirance/bg.jpg",
+      "sha256": "32d53cc7e2123beaeb0166be282819a3d1d6db4b33a09621b7c04a6dfdd8400c",
+      "bytes": 16790,
+      "width": 106,
+      "height": 14
+    },
+    {
+      "path": "/original/pageworld/toppanel/expirance/star.png",
+      "source_path": "src/assets/pageworld/toppanel/expirance/star.png",
+      "sha256": "66757d56d339bd861cd0347ece3447565af36e793b11ebe45cb56a8f3c1ec997",
+      "bytes": 5093,
+      "width": 34,
+      "height": 37
+    },
+    {
+      "path": "/original/pageworld/toppanel/energy/bg.jpg",
+      "source_path": "src/assets/pageworld/toppanel/energy/bg.jpg",
+      "sha256": "7bb026f921ee30cbad41e45845fc83cfc1642edd3e7e13505a18cdc38b99c821",
+      "bytes": 18113,
+      "width": 106,
+      "height": 14
+    },
+    {
+      "path": "/original/pageworld/toppanel/energy/energySign.png",
+      "source_path": "src/assets/pageworld/toppanel/energy/energySign.png",
+      "sha256": "ad201298725faa71cf593c74cf750ad7ded88410ac0a326354de648d2f6a2eb7",
+      "bytes": 4839,
+      "width": 29,
+      "height": 45
+    },
+    {
+      "path": "/original/pageworld/toppanel/sound/bg.png",
+      "source_path": "src/assets/pageworld/toppanel/sound/bg.png",
+      "sha256": "c9f65621f510035dca6c7fb3df4b745d25233962a1068cfd0dfe2b933b61fdf9",
+      "bytes": 4051,
+      "width": 24,
+      "height": 27
+    },
+    {
+      "path": "/original/pageworld/toppanel/sound/wave.png",
+      "source_path": "src/assets/pageworld/toppanel/sound/wave.png",
+      "sha256": "a5be28344000cde666675792ab9489fcaa75abb6305e199c4514512253a42930",
+      "bytes": 3621,
+      "width": 14,
+      "height": 24
+    },
+    {
+      "path": "/original/pageworld/toppanel/resources/goldButtonBg.png",
+      "source_path": "src/assets/pageworld/toppanel/resources/goldButtonBg.png",
+      "sha256": "fd79cfe4181557dfddde3d930e24425857da871d2f7f1d3788ad78c5609f6120",
+      "bytes": 5645,
+      "width": 34,
+      "height": 35
+    },
+    {
+      "path": "/original/pageworld/toppanel/resources/crystallsButtonBg.png",
+      "source_path": "src/assets/pageworld/toppanel/resources/crystallsButtonBg.png",
+      "sha256": "671145533a384adc280cb5450837cd8b0ad7e0f54c65409313ab7c5a2d4b6fc7",
+      "bytes": 6045,
+      "width": 36,
+      "height": 39
+    },
+    {
+      "path": "/original/pageworld/toppanel/resources/resourceGoldSmallNew.png",
+      "source_path": "src/assets/pageworld/toppanel/resources/resourceGoldSmallNew.png",
+      "sha256": "87e3af04f8c0e61a03aec43f1fcad818a84a838c12c0330ecadbceaab1c90854",
+      "bytes": 4704,
+      "width": 30,
+      "height": 26
+    },
+    {
+      "path": "/original/pageworld/toppanel/resources/resourceCrystalsSmallNew.png",
+      "source_path": "src/assets/pageworld/toppanel/resources/resourceCrystalsSmallNew.png",
+      "sha256": "f08e0cff4b06906408ff5cc94c628687b34758d5652b5932c6611df982f4179a",
+      "bytes": 4638,
+      "width": 23,
+      "height": 27
+    },
+    {
+      "path": "/original/pageworld/bottompanel/buttons/inventoryBg.png",
+      "source_path": "src/assets/pageworld/bottompanel/buttons/inventoryBg.png",
+      "sha256": "4a3bbb828d4d65c236c073cdfaf9397ad21937520221bfe518b1ba2315ce6e6e",
+      "bytes": 8892,
+      "width": 98,
+      "height": 65
+    },
+    {
+      "path": "/original/windows/bg.jpg",
+      "source_path": "src/assets/windows/bg.jpg",
+      "sha256": "dec6aa2128c4aa310f8758ea3f3488985f53e0ff4ddd452ca62af26722cd06d7",
+      "bytes": 13598,
+      "width": 40,
+      "height": 40
+    },
+    {
+      "path": "/original/windows/bgGrey.jpg",
+      "source_path": "src/assets/windows/bgGrey.jpg",
+      "sha256": "ae9513f205e8c323df325368921e410da08ba87ce38b95e042aaa36b8ad97b9e",
+      "bytes": 13509,
+      "width": 40,
+      "height": 40
+    },
+    {
+      "path": "/original/fonts/MPRegular.otf",
+      "source_path": "src/assets/fonts/MPRegular.otf",
+      "sha256": "87224cb7af1a3150172ae8190185fad761a50bd21648f8befd3a7751fc33167d",
+      "bytes": 93920
+    },
+    {
+      "path": "/original/fonts/MPBoldCond.otf",
+      "source_path": "src/assets/fonts/MPBoldCond.otf",
+      "sha256": "a5403aa26bf42ab03010a68e8ed2fa0d3a6242c3c27900a81d2a5deb07d4f24a",
+      "bytes": 95628
+    },
+    {
+      "path": "/original/fonts/MPSemibold.ttf",
+      "source_path": "src/assets/fonts/MPSemibold.ttf",
+      "sha256": "783f040fde7933ff72b00750e9e33bf009fe2db9f40ac39330d68d6922c9005d",
+      "bytes": 80696
+    },
+    {
+      "path": "/original/commonbuttons/closeButton.png",
+      "source_path": "src/assets/commonbuttons/closeButton.png",
+      "sha256": "d6fec6a299c4d023e85093560fece88b12c408ebd7f3dca3c7fc7fe80d9ddc45",
+      "bytes": 3713,
+      "width": 46,
+      "height": 45
+    },
+    {
+      "path": "/original/commonbuttons/closeButtonOver.png",
+      "source_path": "src/assets/commonbuttons/closeButtonOver.png",
+      "sha256": "97ef9ba5570f58da837cd2dc7a202ec1fd4f82746948e48a73d806a2fd067c40",
+      "bytes": 3452,
+      "width": 46,
+      "height": 45
+    },
+    {
+      "path": "/original/commonbuttons/pattern1Button.png",
+      "source_path": "src/assets/commonbuttons/pattern1Button.png",
+      "sha256": "2c788b0e379968994826d67fdabbcb4b320ed4d7972a6ec57c48f2b4ea7cfbae",
+      "bytes": 7326,
+      "width": 139,
+      "height": 37
+    },
+    {
+      "path": "/original/commonbuttons/pattern1ButtonOver.png",
+      "source_path": "src/assets/commonbuttons/pattern1ButtonOver.png",
+      "sha256": "9180e3d930a7ee5d57d7aec42c1769ded70c352e97b4366e9a583de645521ba4",
+      "bytes": 6823,
+      "width": 139,
+      "height": 37
+    },
+    {
+      "path": "/original/pageworld/worlds/locations/fieldLocation.png",
+      "source_path": "src/assets/pageworld/worlds/locations/fieldLocation.png",
+      "sha256": "dcd75421dff51ca564349e3719e30adfb715c386372a19e6d2ec2410282a08d8",
+      "bytes": 42890,
+      "width": 242,
+      "height": 119
+    },
+    {
+      "path": "/original/pageworld/worlds/locations/fieldLocationOver.png",
+      "source_path": "src/assets/pageworld/worlds/locations/fieldLocationOver.png",
+      "sha256": "ec92272759f4d22bec9ef8f106901eec4f6f3f26200e018050ba8f4147ab5cb8",
+      "bytes": 23767,
+      "width": 242,
+      "height": 119
+    },
+    {
+      "path": "/original/pageworld/worlds/locations/mineLocation.png",
+      "source_path": "src/assets/pageworld/worlds/locations/mineLocation.png",
+      "sha256": "9c45b7f1a886cb353afcf9a6d574bb0f18b390fc33478290453ca11ab1ba46a6",
+      "bytes": 31505,
+      "width": 213,
+      "height": 115
+    },
+    {
+      "path": "/original/pageworld/worlds/locations/mineLocationOver.png",
+      "source_path": "src/assets/pageworld/worlds/locations/mineLocationOver.png",
+      "sha256": "def1328538d733fc26de2a26ae6b6da0438266c283bd3e417e4667deb839e187",
+      "bytes": 22829,
+      "width": 213,
+      "height": 115
+    },
+    {
+      "path": "/original/pageworld/worlds/locations/castleLocation.png",
+      "source_path": "src/assets/pageworld/worlds/locations/castleLocation.png",
+      "sha256": "a8b8ad1c8df296291506d1d5b097ee05dddf478326d7f9651f722749eabf3af0",
+      "bytes": 43466,
+      "width": 242,
+      "height": 199
+    },
+    {
+      "path": "/original/pageworld/worlds/locations/castleLocationOver.png",
+      "source_path": "src/assets/pageworld/worlds/locations/castleLocationOver.png",
+      "sha256": "41e8767100483cdd2fc152fd66178a81a445b3da32bf46a5f2479c58a6ba65ed",
+      "bytes": 41446,
+      "width": 242,
+      "height": 199
+    },
+    {
+      "path": "/original/pageworld/worlds/locations/seaLocation.png",
+      "source_path": "src/assets/pageworld/worlds/locations/seaLocation.png",
+      "sha256": "a421ca3a30ffcfcf26f988637876aa995f3bb32768637a3cf0dd10c266824720",
+      "bytes": 21277,
+      "width": 145,
+      "height": 122
+    },
+    {
+      "path": "/original/pageworld/worlds/locations/seaLocationOver.png",
+      "source_path": "src/assets/pageworld/worlds/locations/seaLocationOver.png",
+      "sha256": "dc19771c8529c0b27b18705b6eb3f8f605bfbd69b35d5d515170384075820066",
+      "bytes": 15833,
+      "width": 145,
+      "height": 122
+    },
+    {
+      "path": "/original/pageworld/worlds/locations/snowpeakLocation.png",
+      "source_path": "src/assets/pageworld/worlds/locations/snowpeakLocation.png",
+      "sha256": "e31c89a52e0c5223950a656f2f35c786b5b7643b0bc56b5ecbf8775c0e8ae595",
+      "bytes": 36455,
+      "width": 260,
+      "height": 117
+    },
+    {
+      "path": "/original/pageworld/worlds/locations/snowpeakLocationOver.png",
+      "source_path": "src/assets/pageworld/worlds/locations/snowpeakLocationOver.png",
+      "sha256": "2be38f05bc76b00ede92140751ca41abf1be25c51e3ca7225cfeb2b508e376cb",
+      "bytes": 16513,
+      "width": 260,
+      "height": 117
+    },
+    {
+      "path": "/original/pageworld/worlds/locations/ufoLocation.png",
+      "source_path": "src/assets/pageworld/worlds/locations/ufoLocation.png",
+      "sha256": "c965031f4e2924dbbe95c6419424895196855fa76696bafb377b28aa1c22808e",
+      "bytes": 5773,
+      "width": 88,
+      "height": 53
+    },
+    {
+      "path": "/original/pageworld/worlds/locations/ufoLocationOver.png",
+      "source_path": "src/assets/pageworld/worlds/locations/ufoLocationOver.png",
+      "sha256": "e761282bb5dec32af82a496d35bba4279e6e1fa2d480183d1f7d7ae75673021f",
+      "bytes": 7379,
+      "width": 88,
+      "height": 53
+    },
+    {
+      "path": "/original/pageworld/worlds/locations/rocketLocation.png",
+      "source_path": "src/assets/pageworld/worlds/locations/rocketLocation.png",
+      "sha256": "304e52b71250359dc57bde52f475b1d39ec33beed72f4808116386374c447848",
+      "bytes": 30697,
+      "width": 144,
+      "height": 161
+    },
+    {
+      "path": "/original/pageworld/worlds/locations/rocketLocationOver.png",
+      "source_path": "src/assets/pageworld/worlds/locations/rocketLocationOver.png",
+      "sha256": "e1ddc9df0059a79b3e958133c2d81b8cf8a0e03d98572d9cdcc252e140d35b9f",
+      "bytes": 24368,
+      "width": 144,
+      "height": 161
+    },
+    {
+      "path": "/original/pageworld/worlds/locations/lostsateliteLocation.png",
+      "source_path": "src/assets/pageworld/worlds/locations/lostsateliteLocation.png",
+      "sha256": "b0c1b1b5a35838869ec8e3df1a72bcd35a07d52ddaa9d0d39bab0feb36aac761",
+      "bytes": 9129,
+      "width": 96,
+      "height": 87
+    },
+    {
+      "path": "/original/pageworld/worlds/locations/lostsateliteLocationOver.png",
+      "source_path": "src/assets/pageworld/worlds/locations/lostsateliteLocationOver.png",
+      "sha256": "e1bc4437e77ed117d3677f0641204ce958f42a6e19bab0492df354241aa88d36",
+      "bytes": 11666,
+      "width": 96,
+      "height": 87
+    },
+    {
+      "path": "/original/pageworld/worlds/locations/moonLocation.png",
+      "source_path": "src/assets/pageworld/worlds/locations/moonLocation.png",
+      "sha256": "cfd48ae0e2ccbd009fd863e3bd3abf195dd187347835c9c47b831e6fe53d1aba",
+      "bytes": 10496,
+      "width": 87,
+      "height": 87
+    },
+    {
+      "path": "/original/pageworld/worlds/locations/moonLocationOver.png",
+      "source_path": "src/assets/pageworld/worlds/locations/moonLocationOver.png",
+      "sha256": "d92287549161328bd7b89b177c871ec7382cea625849d20d0747da9601eda33b",
+      "bytes": 5181,
+      "width": 87,
+      "height": 87
+    },
+    {
+      "path": "/original/pageworld/worlds/locations/tip.jpg",
+      "source_path": "src/assets/pageworld/worlds/locations/tip.jpg",
+      "sha256": "58ce774499cd997e41b03812ec2c22f9f5bffd7c9f0751be82b7d2917e582bd9",
+      "bytes": 18493,
+      "width": 120,
+      "height": 38
+    },
+    {
+      "path": "/original/pagegame/leftpanel/bg.jpg",
+      "source_path": "src/assets/pagegame/leftpanel/bg.jpg",
+      "sha256": "371d816eaba5f0904b8e5ab3bf30efd929d509fdff442e0e5e31f3d9b752e053",
+      "bytes": 9523,
+      "width": 106,
+      "height": 437
+    },
+    {
+      "path": "/original/pagegame/leftpanel/levelBg.png",
+      "source_path": "src/assets/pagegame/leftpanel/levelBg.png",
+      "sha256": "162ab7775dd4cd127551ab6dc5430a33cb3c2d22cfd242e346a9d6dc3e5792e0",
+      "bytes": 2059,
+      "width": 54,
+      "height": 35
+    },
+    {
+      "path": "/original/pagegame/leftpanel/lifeBar.png",
+      "source_path": "src/assets/pagegame/leftpanel/lifeBar.png",
+      "sha256": "95cd143d15c8f535ff48125f75393d23b4b1ea4b9635c0977561ca26e6527b4c",
+      "bytes": 3917,
+      "width": 8,
+      "height": 60
+    },
+    {
+      "path": "/original/pagegame/rightpanel/bg.jpg",
+      "source_path": "src/assets/pagegame/rightpanel/bg.jpg",
+      "sha256": "45d9037304245d31001fef0285a81071e1095bceddc87029012cdb84f549b750",
+      "bytes": 5665,
+      "width": 21,
+      "height": 439
+    },
+    {
+      "path": "/original/windows/inventory/bomber/speed.png",
+      "source_path": "src/assets/windows/inventory/bomber/speed.png",
+      "sha256": "ac2def4859c0c793c951554e126c999a86a33223d1e3d8fd226694feba47cb09",
+      "bytes": 4630,
+      "width": 45,
+      "height": 28
+    },
+    {
+      "path": "/original/windows/inventory/bomber/waveSize.png",
+      "source_path": "src/assets/windows/inventory/bomber/waveSize.png",
+      "sha256": "f0ce45bb0099a712fe166028843e8d7085994647461fcf02283bbf01b2bef63e",
+      "bytes": 4776,
+      "width": 45,
+      "height": 28
+    },
+    {
+      "path": "/original/windows/inventory/bomber/bombsCount.png",
+      "source_path": "src/assets/windows/inventory/bomber/bombsCount.png",
+      "sha256": "9a4f9301a2b1edbf39d929419149b03a720d92d2c38ce77ea781f90f2589dcbb",
+      "bytes": 4531,
+      "width": 45,
+      "height": 28
+    },
+    {
+      "path": "/original/windows/inventory/bomber/health.png",
+      "source_path": "src/assets/windows/inventory/bomber/health.png",
+      "sha256": "c2b0f876f367fa26c256baef9e57ab8572d826974de4a335481e5780f2809f3b",
+      "bytes": 4503,
+      "width": 45,
+      "height": 28
+    },
+    {
+      "path": "/original/windows/inventory/bomber/defenceBg.png",
+      "source_path": "src/assets/windows/inventory/bomber/defenceBg.png",
+      "sha256": "a3552cfece0e55f4bc32b235174ec592cb60a0f1ab9a41c4c469f2f3926c117e",
+      "bytes": 5798,
+      "width": 54,
+      "height": 44
+    },
+    {
+      "path": "/original/windows/inventory/bomber/damageBg.png",
+      "source_path": "src/assets/windows/inventory/bomber/damageBg.png",
+      "sha256": "5aa5563e8585a8911fe29ead3f71ea6fa6531684877f0e64ca4ebbdf1cff7ac7",
+      "bytes": 7067,
+      "width": 78,
+      "height": 38
+    },
+    {
+      "path": "/original/engine/common/healthBar/green_center.png",
+      "source_path": "src/assets/engine/common/healthBar/green_center.png",
+      "sha256": "a0f8feab7dcfb90e210066299664d532b7c196ba0c7f80b46809b3c350cd763b",
+      "bytes": 2803,
+      "width": 1,
+      "height": 5
+    },
+    {
+      "path": "/original/engine/common/healthBar/green_side.png",
+      "source_path": "src/assets/engine/common/healthBar/green_side.png",
+      "sha256": "e38e60dcde1c884e9e70a9b97a0081cc6b0f9650b4c90bfd22c0d406aef4ca76",
+      "bytes": 2808,
+      "width": 1,
+      "height": 5
+    },
+    {
+      "path": "/original/engine/common/healthBar/yellow_center.png",
+      "source_path": "src/assets/engine/common/healthBar/yellow_center.png",
+      "sha256": "415f46c06756e1b8cd513ed6b8addf4156567f8a20e379f6151b67055e7ab5f7",
+      "bytes": 2803,
+      "width": 1,
+      "height": 5
+    },
+    {
+      "path": "/original/engine/common/healthBar/yellow_side.png",
+      "source_path": "src/assets/engine/common/healthBar/yellow_side.png",
+      "sha256": "bc6d3fc26774d47d9d1538aea8655bd7ab62543232a9b315a72a446215230976",
+      "bytes": 2809,
+      "width": 1,
+      "height": 5
+    },
+    {
+      "path": "/original/engine/common/healthBar/red_center.png",
+      "source_path": "src/assets/engine/common/healthBar/red_center.png",
+      "sha256": "aac92f9fea60cfe927b283b66d2f9bf7e99a9f0a827700251c2f3dc01045fdef",
+      "bytes": 2803,
+      "width": 1,
+      "height": 5
+    },
+    {
+      "path": "/original/engine/common/healthBar/red_side.png",
+      "source_path": "src/assets/engine/common/healthBar/red_side.png",
+      "sha256": "63b54dba1476a6d819d1f77af7d0deaadf0183d278332e2235607f29757787b7",
+      "bytes": 2808,
+      "width": 1,
+      "height": 5
+    },
+    {
+      "path": "/original/windows/bgDark.jpg",
+      "source_path": "src/assets/windows/bgDark.jpg",
+      "sha256": "831ac3a2d172b541210a4bb55d46acc3e1c124d4450e83c0d85797af5ec40d4b",
+      "bytes": 13568,
+      "width": 40,
+      "height": 40
+    },
+    {
+      "path": "/original/windows/bgBright.jpg",
+      "source_path": "src/assets/windows/bgBright.jpg",
+      "sha256": "338be71d156ec6d283b18781b317a2d7f9d8000df50e48ada1ed793df2815408",
+      "bytes": 13031,
+      "width": 34,
+      "height": 34
+    },
+    {
+      "path": "/original/windows/inventory/topPanelSelectedSign.png",
+      "source_path": "src/assets/windows/inventory/topPanelSelectedSign.png",
+      "sha256": "88514ab730bb0637b3d9b75fa4b41a973540cb0052696944cfb9a1e2750efc66",
+      "bytes": 3341,
+      "width": 33,
+      "height": 27
+    },
+    {
+      "path": "/original/windows/inventory/pack/bg.jpg",
+      "source_path": "src/assets/windows/inventory/pack/bg.jpg",
+      "sha256": "b451132804cc58e665b0eaf9a4e5ef3e5f09a9f0d0d67acbb262cbfc776ba00c",
+      "bytes": 46597,
+      "width": 241,
+      "height": 301
+    },
+    {
+      "path": "/original/windows/inventory/pack/countBg.png",
+      "source_path": "src/assets/windows/inventory/pack/countBg.png",
+      "sha256": "4fac5d68020e76916bb6dde9b8063d427658509af180cffed97d8cbd620375c1",
+      "bytes": 4184,
+      "width": 24,
+      "height": 29
+    },
+    {
+      "path": "/original/windows/inventory/market/slotBg.jpg",
+      "source_path": "src/assets/windows/inventory/market/slotBg.jpg",
+      "sha256": "56d2526716ba23dfae786eaf1fa506e0ac145ea79de62ee077e86db6b125873f",
+      "bytes": 15029,
+      "width": 72,
+      "height": 72
+    },
+    {
+      "path": "/original/windows/inventory/market/slotBombasterBg.jpg",
+      "source_path": "src/assets/windows/inventory/market/slotBombasterBg.jpg",
+      "sha256": "39c8175fc511075b0924ff9f48d1f70a967a5da7189018da555065a2ffeed9aa",
+      "bytes": 21183,
+      "width": 240,
+      "height": 72
+    },
+    {
+      "path": "/original/windows/inventory/bomber/choosen.png",
+      "source_path": "src/assets/windows/inventory/bomber/choosen.png",
+      "sha256": "95c13bdf1c45d1d2a8bfe1d8d0e71fdd71afc8bdb79151f4733b7c8bda90121c",
+      "bytes": 3706,
+      "width": 29,
+      "height": 29
+    },
+    {
+      "path": "/original/pagegame/windows/gameresult/sheild.png",
+      "source_path": "src/assets/pagegame/windows/gameresult/sheild.png",
+      "sha256": "6d6266995b698c012b07da805dada65330494ac5255899d189e3ce3dac28b0bd",
+      "bytes": 10288,
+      "width": 244,
+      "height": 60
+    },
+    {
+      "path": "/original/pagegame/windows/gameresult/goldCup.png",
+      "source_path": "src/assets/pagegame/windows/gameresult/goldCup.png",
+      "sha256": "02f1730a7fde8c99443290eaa586ac121e1e744825fe7fadf7c65f4fe6c035a9",
+      "bytes": 6802,
+      "width": 48,
+      "height": 46
+    },
+    {
+      "path": "/original/pagegame/windows/gameresult/silverCup.png",
+      "source_path": "src/assets/pagegame/windows/gameresult/silverCup.png",
+      "sha256": "cd5daf235f208701c162169ed86ebafe4ee88be60ce5cca659d8e134a19ae1fd",
+      "bytes": 6743,
+      "width": 48,
+      "height": 46
+    },
+    {
+      "path": "/original/pagegame/windows/gameresult/bronzeCup.png",
+      "source_path": "src/assets/pagegame/windows/gameresult/bronzeCup.png",
+      "sha256": "d9c4c6c50790d2aea5328b2080e00f4bb0b79e690a88198792802e0cf3f5a272",
+      "bytes": 7048,
+      "width": 48,
+      "height": 46
+    },
+    {
+      "path": "/castle/background.jpg",
+      "source_path": "src/engine/content/locations/l01/map/background.jpg",
+      "sha256": "26e5154d069ca88f682360a084ebc159fd1616bfac7d62c688fe49faf3a675e3",
+      "bytes": 247089,
+      "width": 700,
+      "height": 455
+    },
+    {
+      "path": "/castle/wall1.png",
+      "source_path": "src/engine/content/locations/l01/map/wall1.png",
+      "sha256": "9a2f63e5bf27d64fd2934dc7c6f8800847cced6cf915579b460ef44fe1afe42b",
+      "bytes": 6173,
+      "width": 40,
+      "height": 40
+    },
+    {
+      "path": "/castle/box1.png",
+      "source_path": "src/engine/content/locations/l01/map/box1.png",
+      "sha256": "c29a9865bd1929a23b7a35fd6bb34436a6701170678d75ec69e64268cafb65e8",
+      "bytes": 5901,
+      "width": 40,
+      "height": 40
+    }
+  ],
+  "source_ui": [
+    {
+      "path": "src/Bombers.mxml",
+      "sha256": "1316751f7f2b3ae2b50cd23ec0b0b3efefd3c56ed88e66ebc4667431743afe7c"
+    },
+    {
+      "path": "src/components/pages/world/WorldPage.mxml",
+      "sha256": "b54071ffb0f403bec0b90dfca4acc25428980319b7b550becad07bd477336192"
+    },
+    {
+      "path": "src/components/pages/world/worlds/WorldsView.mxml",
+      "sha256": "ac570e9777ac9fedffe838a8264cd90344ca8c47c187e8e0c706522e19c62ea2"
+    },
+    {
+      "path": "src/components/pages/world/toppanel/TopPanelView.mxml",
+      "sha256": "0125eea215ed681c5dfa3fb36bd2cfc9cfc5b94dc3420ec500583d7ba414d9c7"
+    },
+    {
+      "path": "src/components/pages/world/toppanel/energy/EnergyView.mxml",
+      "sha256": "e2b8d2826f8a5603812535b8e2a06464c853319517b29c229c986ac4ee2db4e5"
+    },
+    {
+      "path": "src/components/pages/world/toppanel/expirance/Experiance.mxml",
+      "sha256": "9e7c70f08d845e6ef65faef41556ee7976448cdd59398104d34ff8f2dd06ad47"
+    },
+    {
+      "path": "src/skins/buttons/PlayGameButtonS.mxml",
+      "sha256": "b1ace2c700ac1f3e76742453186c285dcedc043f1fcce4108aefdb055ee447b4"
+    },
+    {
+      "path": "src/skins/buttons/InventoryButtonS.mxml",
+      "sha256": "c3721ddbc9466ef88e007ec1b7c10f7a52b7e22363c86c9ef5174b92779e7257"
+    },
+    {
+      "path": "src/components/pages/world/bottompanel/BottomPanelView.mxml",
+      "sha256": "33f01d4f23792fab09871ccd4d0565dec7c37c58e036a09e51aa265989f89601"
+    },
+    {
+      "path": "src/components/pages/game/GamePage.mxml",
+      "sha256": "2976184ad0e9be300cd6484d57f52146f5c6c5e68e6e40b0c1736593c8b0a04e"
+    },
+    {
+      "path": "src/components/pages/game/leftpanel/LeftPanelView.mxml",
+      "sha256": "69f9e2f3af4389a4fb7c14404baa60d2fafd37db6b6ff912896d1677c97d8ac8"
+    },
+    {
+      "path": "src/components/pages/game/leftpanel/PlayerSlot.mxml",
+      "sha256": "6ad0eba19c68feab044b9bc1da9bb9920ea71e5aa8a0a298736bdfc87d85e729"
+    },
+    {
+      "path": "src/components/pages/game/bottompanel/BottomPanelView.mxml",
+      "sha256": "281bd8f0294a0aa05313dc117211ec04550ddc975f4d6a6ba250e6f196148acc"
+    },
+    {
+      "path": "src/components/pages/game/bottompanel/BombasterParameters.mxml",
+      "sha256": "e950e741f53be6e80d3f8b9f5a806a6b0d2b0a8241d2d3d612e6b8d01fe98c60"
+    },
+    {
+      "path": "src/components/pages/game/bottompanel/Weapon.mxml",
+      "sha256": "21947bb657e68e92aa5493833957e5023caa5e0783a149ce7ced483472aadef9"
+    },
+    {
+      "path": "src/components/pages/game/rightpanel/RightPanelView.mxml",
+      "sha256": "f2f63fa88c120d2733a02ac8a06eb3ee51127524be8e55914046ac0b01658239"
+    },
+    {
+      "path": "src/engine/ui/GameFieldView.as",
+      "sha256": "7630b1bfe897d75a6716de19c8ffc6e7493b510fb2ff853449fa26869a662a87"
+    },
+    {
+      "path": "src/engine/maps/MapView.as",
+      "sha256": "c525fc22692a14ff49ed683c7f8250d6f8ca5249f103f34a9be61cf472894a6f"
+    },
+    {
+      "path": "src/engine/bombers/BomberType.as",
+      "sha256": "713b9405273353f4c3ed0a2a1600b5e580ef677d14f6a497160fcb68c437c851"
+    },
+    {
+      "path": "src/components/common/items/ItemsManager.as",
+      "sha256": "72ef677da945001570c1b6c62e40668454dad73a329863c8f00f4bd3d0cc44f4"
+    },
+    {
+      "path": "src/components/pages/global/inventorynew/InventoryW.mxml",
+      "sha256": "f33ef47c8ddca88fef19eb3d364721de77bc7dfe0c76228a3eefe8b4e85be71b"
+    },
+    {
+      "path": "src/components/pages/global/inventorynew/TopMenu.mxml",
+      "sha256": "92d594a8b3f8b53f162a64b908114604c9e321b4cbd39231c12aae0aa0fb8bec"
+    },
+    {
+      "path": "src/components/pages/global/inventorynew/inventory/InventoryView.mxml",
+      "sha256": "14aa5f3d7311e7136a4c433c7e448c1f9139401d38ef6042c278affeba1099b6"
+    },
+    {
+      "path": "src/components/pages/global/inventorynew/inventory/pack/PackView.mxml",
+      "sha256": "dce775885510100d2d12fede9a071db6b32bac2eb3e3cfc1667094b05f784625"
+    },
+    {
+      "path": "src/components/pages/global/inventorynew/inventory/pack/ItemsIR.mxml",
+      "sha256": "772d1ef60b563e4a40ebfb2c8398fca9e1bddefafce904c172a89435e178e698"
+    },
+    {
+      "path": "src/components/pages/global/inventorynew/inventory/equip/EquipView.mxml",
+      "sha256": "9dd17b4eb75dc0cdcd629afd7a6e3dd5608658b04f9cecc20c62ec952118806e"
+    },
+    {
+      "path": "src/components/pages/global/inventorynew/market/MarketView.mxml",
+      "sha256": "6b642abc4f71354897265b24972b570034218381cd0721a0369d347d16773b6c"
+    },
+    {
+      "path": "src/components/pages/global/inventorynew/market/MarketIR.mxml",
+      "sha256": "b5bb2e3d046eafa30779f9ee4ea1d5ef010dccc2dfecd9aad7ab3fb325cd1efd"
+    },
+    {
+      "path": "src/components/pages/global/inventorynew/market/MarketBombersIR.mxml",
+      "sha256": "4bc97f17041b76b8ad890dac9fb722117cb982ed5f241e0045d0a410e840b0a7"
+    },
+    {
+      "path": "src/components/pages/global/inventorynew/market/leftmenu/LeftMenu.mxml",
+      "sha256": "cf1d7031ecfd1036f23066de5c11e9f250ee9322863abd65818dafa2222bd53e"
+    },
+    {
+      "path": "src/components/pages/game/windows/results/FightResultW.mxml",
+      "sha256": "d88745f59f8d222385faedcc8ad5ad92e802aa05eda17a7ec74072b652d2e4e3"
+    }
+  ]
+}

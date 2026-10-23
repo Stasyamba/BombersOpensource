@@ -1,0 +1,20 @@
+{
+  "version": "d11-result-storage-v1",
+  "temporary_database_prefix": "bombers_d11_",
+  "timeout": "20s",
+  "cleanup_timeout": "10s",
+  "lock_observation_timeout": "1s",
+  "acquire_timeout": "1s",
+  "sql_timeout": "2s",
+  "max_conn_idle_time": "1m",
+  "max_conn_lifetime": "1h",
+  "max_conn_lifetime_jitter": "10m",
+  "runtime_generation": 23,
+  "initial_profile_version": 2,
+  "finish_awarded_xp": 20,
+  "finish_initial_xp": 45,
+  "finish_expected_xp": 65,
+  "finish_expected_level": 2,
+  "finish_level_award_gold": 25,
+  "entry_energy": 3
+}

@@ -1,0 +1,39 @@
+FROM node:22.20.0-alpine@sha256:dbcedd8aeab47fbc0f4dd4bffa55b7c3c729a707875968d467aaaea42d6225af AS web
+ARG BOMBERS_BUILD_VERSION=development
+ENV VITE_BUILD_VERSION=$BOMBERS_BUILD_VERSION
+WORKDIR /build/web
+COPY web/package.json web/package-lock.json ./
+RUN --mount=type=secret,id=npm_ca \
+    if [ -s /run/secrets/npm_ca ]; then export NODE_EXTRA_CA_CERTS=/run/secrets/npm_ca; fi; \
+    npm ci --no-audit --no-fund
+COPY web/ ./
+COPY tests/fixtures/ /build/tests/fixtures/
+RUN npm run build
+
+FROM golang:1.26.8-alpine@sha256:ce864e7223ac17b1775e6fd0b4c0db580c2eb50e7953a427916379e4b92a1628 AS server
+ARG BOMBERS_BUILD_VERSION=development
+ENV GOTOOLCHAIN=local CGO_ENABLED=0
+WORKDIR /build/server
+COPY server/go.mod server/go.sum ./
+RUN go mod download
+COPY server/ ./
+RUN go build -trimpath -ldflags="-X main.buildVersion=${BOMBERS_BUILD_VERSION}" -o /out/playable ./cmd/playable
+RUN go build -trimpath -o /out/bots ./cmd/bots
+RUN go build -trimpath -o /out/offline-activate ./cmd/offline-activate
+RUN GOBIN=/out go install -tags='no_clickhouse no_libsql no_mssql no_mysql no_sqlite3 no_vertica no_ydb' github.com/pressly/goose/v3/cmd/goose@v3.27.3
+
+FROM alpine:3.23@sha256:fd791d74b68913cbb027c6546007b3f0d3bc45125f797758156952bc2d6daf40
+WORKDIR /app
+RUN addgroup -S bombers && adduser -S -G bombers bombers \
+    && mkdir -p /app/telemetry && chown bombers:bombers /app/telemetry
+COPY --from=server /out/playable /out/bots /out/offline-activate /out/goose /usr/local/bin/
+COPY --from=server /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/
+COPY --from=web /build/web/dist ./web
+COPY content/ ./content/
+COPY server/db/migrations/ ./migrations/
+COPY deploy/entrypoint.sh /usr/local/bin/bombers-entrypoint
+USER bombers
+ENV BOMBERS_CONTENT_ROOT=/app BOMBERS_WEB_ROOT=/app/web BOMBERS_PLAYABLE_ADDR=0.0.0.0:18102
+EXPOSE 18102
+HEALTHCHECK --interval=2s --timeout=2s --start-period=15s --retries=15 CMD wget -q -O /dev/null http://127.0.0.1:18102/healthz || exit 1
+ENTRYPOINT ["/usr/local/bin/bombers-entrypoint"]

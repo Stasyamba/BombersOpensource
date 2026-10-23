@@ -1,0 +1,114 @@
+{
+  "protocol_version": 1,
+  "type": "snapshot",
+  "phase": "playing",
+  "players": [
+    {
+      "invulnerable_until_us": 99,
+      "name": "Ada",
+      "x": 1.5,
+      "y": 2.25,
+      "health": 8,
+      "alive": true,
+      "color": "#f0bc37",
+      "cursor": 4,
+      "held": [
+        "left"
+      ],
+      "speed": 123,
+      "carry": 5,
+      "max_health": 10,
+      "charges": 2,
+      "capacity": 3,
+      "character": "joe",
+      "camouflage": true,
+      "path": [
+        {
+          "from_us": 1,
+          "to_us": 2,
+          "from_x": 3,
+          "from_y": 4,
+          "to_x": 5,
+          "to_y": 6
+        }
+      ],
+      "path_complete": true,
+      "applied_cursor": 3,
+      "applied_at_us": 24000,
+      "ordinary_power_cells": 1,
+      "level": 7,
+      "color_code": "default"
+    }
+  ],
+  "bombs": [
+    {
+      "x": 1,
+      "y": 2,
+      "owner": "Ada",
+      "kind": "ordinary"
+    }
+  ],
+  "fires": [
+    {
+      "x": 3,
+      "y": 4,
+      "sprite": "horizontal"
+    }
+  ],
+  "tiles": [
+    {
+      "x": 5,
+      "y": 6,
+      "kind": "wall",
+      "bonus": "gold"
+    }
+  ],
+  "winner": "Ada",
+  "match_id": "match-1",
+  "at_us": 25000,
+  "sequence": 7,
+  "arena_code": "fields-2",
+  "server_epoch_id": "epoch-1",
+  "produced_at_ms": 42,
+  "equipment": {
+    "selected": "smoke",
+    "items": [
+      {
+        "total": 2,
+        "code": "smoke",
+        "uses": 1
+      }
+    ],
+    "action": {
+      "cursor": 4,
+      "error": "no uses"
+    }
+  },
+  "mines": [
+    {
+      "x": 7,
+      "y": 8,
+      "opacity": 0.3
+    }
+  ],
+  "smoke": [
+    {
+      "id": "smoke-1",
+      "x": 9,
+      "y": 10,
+      "starts_at_us": 11,
+      "expires_at_us": 12
+    }
+  ],
+  "spiral": {
+    "starts_at_us": 13,
+    "active": true
+  },
+  "pickup_totals": {
+    "capacity": 1,
+    "power_cells": 2,
+    "speed_milli_cells_per_second": 3,
+    "healed_health": 4,
+    "gold": 5
+  }
+}

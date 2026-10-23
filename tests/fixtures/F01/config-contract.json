@@ -1,0 +1,85 @@
+{
+  "valid": [
+    {
+      "name": "lowest_port_and_shortest_positive_duration",
+      "environment": {
+        "BOMBERS_LISTEN_ADDR": "127.0.0.1:1",
+        "BOMBERS_SHUTDOWN_TIMEOUT": "1ns"
+      },
+      "shutdown_timeout": "1ns"
+    },
+    {
+      "name": "ipv6_and_highest_port",
+      "environment": {
+        "BOMBERS_LISTEN_ADDR": "[::1]:65535",
+        "BOMBERS_SHUTDOWN_TIMEOUT": "5s"
+      },
+      "shutdown_timeout": "5s"
+    }
+  ],
+  "invalid": [
+    {
+      "name": "missing_listen_address",
+      "environment": {
+        "BOMBERS_SHUTDOWN_TIMEOUT": "1s"
+      },
+      "error_key": "BOMBERS_LISTEN_ADDR"
+    },
+    {
+      "name": "missing_shutdown_timeout",
+      "environment": {
+        "BOMBERS_LISTEN_ADDR": "127.0.0.1:1"
+      },
+      "error_key": "BOMBERS_SHUTDOWN_TIMEOUT"
+    },
+    {
+      "name": "address_without_port",
+      "environment": {
+        "BOMBERS_LISTEN_ADDR": "not-a-host-port",
+        "BOMBERS_SHUTDOWN_TIMEOUT": "1s"
+      },
+      "error_key": "BOMBERS_LISTEN_ADDR"
+    },
+    {
+      "name": "port_zero",
+      "environment": {
+        "BOMBERS_LISTEN_ADDR": "127.0.0.1:0",
+        "BOMBERS_SHUTDOWN_TIMEOUT": "1s"
+      },
+      "error_key": "BOMBERS_LISTEN_ADDR"
+    },
+    {
+      "name": "port_above_upper_bound",
+      "environment": {
+        "BOMBERS_LISTEN_ADDR": "127.0.0.1:65536",
+        "BOMBERS_SHUTDOWN_TIMEOUT": "1s"
+      },
+      "error_key": "BOMBERS_LISTEN_ADDR"
+    },
+    {
+      "name": "malformed_duration_does_not_leak_secret",
+      "environment": {
+        "BOMBERS_LISTEN_ADDR": "127.0.0.1:1",
+        "BOMBERS_SHUTDOWN_TIMEOUT": "f01-secret-duration-sentinel"
+      },
+      "error_key": "BOMBERS_SHUTDOWN_TIMEOUT",
+      "secret_sentinel": "f01-secret-duration-sentinel"
+    },
+    {
+      "name": "zero_duration",
+      "environment": {
+        "BOMBERS_LISTEN_ADDR": "127.0.0.1:1",
+        "BOMBERS_SHUTDOWN_TIMEOUT": "0s"
+      },
+      "error_key": "BOMBERS_SHUTDOWN_TIMEOUT"
+    },
+    {
+      "name": "negative_duration",
+      "environment": {
+        "BOMBERS_LISTEN_ADDR": "127.0.0.1:1",
+        "BOMBERS_SHUTDOWN_TIMEOUT": "-1ns"
+      },
+      "error_key": "BOMBERS_SHUTDOWN_TIMEOUT"
+    }
+  ]
+}

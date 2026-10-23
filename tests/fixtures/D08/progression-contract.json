@@ -1,0 +1,15 @@
+{
+  "levels": [
+    {"number": 1, "required_xp": 0, "reward_gold": 0, "minimum_energy": 0},
+    {"number": 2, "required_xp": 50, "reward_gold": 25, "minimum_energy": 40},
+    {"number": 3, "required_xp": 150, "reward_gold": 25, "minimum_energy": 40},
+    {"number": 4, "required_xp": 300, "reward_gold": 25, "minimum_energy": 40},
+    {"number": 5, "required_xp": 500, "reward_gold": 25, "minimum_energy": 40},
+    {"number": 6, "required_xp": 800, "reward_gold": 25, "minimum_energy": 40},
+    {"number": 7, "required_xp": 1200, "reward_gold": 25, "minimum_energy": 40},
+    {"number": 8, "required_xp": 1700, "reward_gold": 25, "minimum_energy": 40},
+    {"number": 9, "required_xp": 2300, "reward_gold": 25, "minimum_energy": 40},
+    {"number": 10, "required_xp": 3000, "reward_gold": 25, "minimum_energy": 40}
+  ],
+  "rewards": {"winner": 20, "second": 10, "third": 5, "fourth": 0, "technical_defeat": 0, "simultaneous_final_defeat": 0}
+}

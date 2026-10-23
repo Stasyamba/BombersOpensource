@@ -1,0 +1,41 @@
+{
+  "origin": "Temporary code-authored symbols authorized by the user on 2026-09-18; not original Flash assets.",
+  "replacement": "Replace corresponding local SVGs or change ItemIcon mapping when original images are available.",
+  "assets": [
+    {
+      "code": "dynamite",
+      "path": "/placeholders/items/dynamite.svg",
+      "sha256": "17828792d2b1d5c0808ee02c9001d578d77dffe950b8199ebaf9f76d8cb1dc0d"
+    },
+    {
+      "code": "mine",
+      "path": "/placeholders/items/mine.svg",
+      "sha256": "182b3455bd3fc906a84ee4745e981103e6842ea27bf584035012b26a883b8dfe"
+    },
+    {
+      "code": "smoke",
+      "path": "/placeholders/items/smoke.svg",
+      "sha256": "5e4b919764fd3d2f802bc94e5b85f720331262f341bb4a4907c6ac79a3e82957"
+    },
+    {
+      "code": "chameleon",
+      "path": "/placeholders/items/chameleon.svg",
+      "sha256": "ad9c771b556e50ab436cd66f64e8fd169e82b227798d146fadea76bc05297030"
+    },
+    {
+      "code": "small-medkit",
+      "path": "/placeholders/items/small-medkit.svg",
+      "sha256": "94e80957c7691512ca1244a6e5ade96ebdd80b6e8fd02a593339b737bbfbc306"
+    },
+    {
+      "code": "medium-medkit",
+      "path": "/placeholders/items/medium-medkit.svg",
+      "sha256": "5b251aa564624777e04ce1a5a1dec3585dae88c0f30c5b3521e30c1fedb8c000"
+    },
+    {
+      "code": "unknown",
+      "path": "/placeholders/items/unknown.svg",
+      "sha256": "6e716414e288ae29f0f8f8eaec7028923f2257918e471d6d0c807ed797fa4c51"
+    }
+  ]
+}

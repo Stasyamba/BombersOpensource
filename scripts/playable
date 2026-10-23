@@ -1,0 +1,88 @@
+#!/usr/bin/env bash
+set -euo pipefail
+ROOT_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
+ENV_FILE=${BOMBERS_ENV_FILE:-"$ROOT_DIR/.local/playable.env"}
+ACTION=${1:-up}
+case "$ACTION" in
+  up|stop|status|logs) ;;
+  *) printf 'Usage: %s [up|stop|status|logs]\n' "$0" >&2; exit 2 ;;
+esac
+command -v docker >/dev/null || { printf 'Install Docker with Docker Compose first.\n' >&2; exit 1; }
+docker compose version >/dev/null
+if [[ ! -f "$ENV_FILE" ]]; then
+  [[ "$ACTION" == up ]] || { printf 'No game configuration yet; run scripts/playable first.\n' >&2; exit 1; }
+  command -v openssl >/dev/null || { printf 'openssl is required to create the database password.\n' >&2; exit 1; }
+  umask 077
+  mkdir -p -- "$(dirname -- "$ENV_FILE")"
+  DB_PASSWORD=$(openssl rand -hex 24)
+  DIAGNOSTICS_TOKEN=$(openssl rand -hex 24)
+  BOTS_CONTROL_TOKEN=$(openssl rand -hex 32)
+  BOTS_GAME_TOKEN=$(openssl rand -hex 32)
+  NPM_CA_FILE=
+  if command -v npm >/dev/null; then
+    configured_ca=$(npm config get cafile 2>/dev/null || true)
+    if [[ -n "$configured_ca" && -f "$configured_ca" ]]; then NPM_CA_FILE=$configured_ca; fi
+  fi
+  (set -o noclobber; cat > "$ENV_FILE" <<EOF
+COMPOSE_PROJECT_NAME=bombers-playable
+BOMBERS_MANAGED_DB=1
+BOMBERS_BIND=127.0.0.1
+BOMBERS_PORT=4303
+BOMBERS_COOKIE_SECURE=false
+POSTGRES_PASSWORD=$DB_PASSWORD
+DATABASE_URL=
+BOMBERS_DATABASE_CONTAINER=
+BOMBERS_NPM_CA_FILE=$NPM_CA_FILE
+BOMBERS_DIAGNOSTICS_TOKEN=$DIAGNOSTICS_TOKEN
+BOMBERS_BOTS_CONTROL_TOKEN=$BOTS_CONTROL_TOKEN
+BOMBERS_BOTS_GAME_TOKEN=$BOTS_GAME_TOKEN
+EOF
+  )
+fi
+# Existing local configurations receive independent service credentials once.
+# This edits only the selected env file when the operator runs `up`.
+if [[ "$ACTION" == up ]] && ! grep -q '^BOMBERS_BOTS_CONTROL_TOKEN=' "$ENV_FILE"; then
+  umask 077
+  printf 'BOMBERS_BOTS_CONTROL_TOKEN=%s\n' "$(openssl rand -hex 32)" >> "$ENV_FILE"
+fi
+if [[ "$ACTION" == up ]] && ! grep -q '^BOMBERS_BOTS_GAME_TOKEN=' "$ENV_FILE"; then
+  umask 077
+  printf 'BOMBERS_BOTS_GAME_TOKEN=%s\n' "$(openssl rand -hex 32)" >> "$ENV_FILE"
+fi
+# Parse data without executing the settings as a shell script. Values are literal,
+# one unquoted KEY=value per line (passwords in URLs must be URL encoded).
+while IFS='=' read -r key value || [[ -n "$key" ]]; do
+  case "$key" in
+    ''|'#'*) continue ;;
+    COMPOSE_PROJECT_NAME|BOMBERS_MANAGED_DB|BOMBERS_BIND|BOMBERS_PORT|BOMBERS_COOKIE_SECURE|POSTGRES_PASSWORD|DATABASE_URL|BOMBERS_NPM_CA_FILE|BOMBERS_DATABASE_CONTAINER|BOMBERS_DIAGNOSTICS_TOKEN|BOMBERS_TELEMETRY_DIR|BOMBERS_BUILD_VERSION|BOMBERS_BOTS_CONTROL_TOKEN|BOMBERS_BOTS_GAME_TOKEN|BOMBERS_BOT_POOL_SIZE|BOMBERS_BOTS_CAPACITY|BOMBERS_QUICK_FIRST_BOT_DELAY|BOMBERS_QUICK_NEXT_BOT_INTERVAL|BOMBERS_QUICK_FALLBACK_WAIT|BOMBERS_BOT_CATALOG)
+      export "$key=$value" ;;
+    *) printf 'Unknown setting in %s: %s\n' "$ENV_FILE" "$key" >&2; exit 1 ;;
+  esac
+done < "$ENV_FILE"
+case "${BOMBERS_MANAGED_DB:-1}" in
+  1) [[ -n "${POSTGRES_PASSWORD:-}" && -z "${DATABASE_URL:-}" ]] || { printf 'Managed database requires POSTGRES_PASSWORD and an empty DATABASE_URL.\n' >&2; exit 1; } ;;
+  0) [[ -n "${DATABASE_URL:-}" ]] || { printf 'External database requires DATABASE_URL.\n' >&2; exit 1; } ;;
+  *) printf 'BOMBERS_MANAGED_DB must be 0 or 1.\n' >&2; exit 1 ;;
+esac
+compose=(docker compose --env-file "$ENV_FILE" -f "$ROOT_DIR/deploy/compose.yml")
+case "$ACTION" in
+  up)
+    export BOMBERS_BUILD_VERSION=${BOMBERS_BUILD_VERSION:-$(git -C "$ROOT_DIR" rev-parse --short=12 HEAD)}
+    "${compose[@]}" build app bots
+    if [[ "${BOMBERS_MANAGED_DB:-1}" == 1 ]]; then
+      "${compose[@]}" up -d --wait db
+    elif [[ -n "${BOMBERS_DATABASE_CONTAINER:-}" ]]; then
+      docker start "$BOMBERS_DATABASE_CONTAINER" >/dev/null
+      for attempt in {1..30}; do
+        if docker exec "$BOMBERS_DATABASE_CONTAINER" pg_isready -q; then break; fi
+        if [[ "$attempt" == 30 ]]; then printf 'PostgreSQL container did not become ready.\n' >&2; exit 1; fi
+        sleep 1
+      done
+    fi
+    "${compose[@]}" up -d --no-build --wait app bots
+    printf '\nGame: http://%s:%s/\n' "${BOMBERS_BIND:-127.0.0.1}" "${BOMBERS_PORT:-4303}"
+    ;;
+  stop) "${compose[@]}" --profile managed-db stop ;;
+  status) "${compose[@]}" --profile managed-db ps ;;
+  logs) "${compose[@]}" logs --tail 100 -f app bots ;;
+esac

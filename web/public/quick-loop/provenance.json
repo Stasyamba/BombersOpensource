@@ -1,0 +1,17 @@
+{
+  "purpose": "Approved D89 control hint, exact historical public gameplay screenshot copies; only UI CSS crops. No new artwork or gameplay geometry.",
+  "assets": [
+    {
+      "file": "placed-bomb.png",
+      "source": "docs/implementation-reports/lean-pvp/render-bomb-2026-09-13.png",
+      "sha256": "ecd0ca6c8b0354cbd7e6fa516a3876cb5bcc02326eae10a269cb1851a7af4744",
+      "kind": "historical actual game screenshot; unchanged full PNG, matching lower-right UI crop only"
+    },
+    {
+      "file": "blast-danger.png",
+      "source": "docs/implementation-reports/lean-pvp/render-fire-2026-09-13.png",
+      "sha256": "f40e22cb6b08d8eae6b606902f26816a3d1202a42e06b67058aba9171783accc",
+      "kind": "historical actual game screenshot; unchanged full PNG, matching lower-right UI crop only"
+    }
+  ]
+}

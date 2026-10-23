@@ -1,0 +1,26 @@
+{
+  "origin": "AI-generated with OpenAI image_gen; not original Flash artwork",
+  "date": "2026-09-25",
+  "design_approval": "2026-09-25: user approved the appearance and requested smoother small-size rendering",
+  "refinement": "Reduced fine texture; larger shapes and smoother contours for 28–64px display. Original subjects retained.",
+  "path": "/generated/items/atlas-v2.png",
+  "sha256": "85c2ac99e352d31e585eea05ff4b62fc218018023f4450eb30b7bf1abebe5a67",
+  "width": 1536,
+  "height": 1024,
+  "cell_size": 512,
+  "columns": 3,
+  "rows": 2,
+  "items": [
+    "dynamite",
+    "mine",
+    "smoke",
+    "chameleon",
+    "small-medkit",
+    "medium-medkit"
+  ],
+  "references": [
+    "/common/do/dynamite.png",
+    "/common/do/mine.png"
+  ],
+  "rights_note": "OpenAI output terms apply; reference artwork rights for public distribution have not been independently established. No third-party license is implied."
+}

@@ -1,0 +1,1899 @@
+{
+  "command": "bash web/scripts/test-playable.sh gentle (PLAYABLE_GREP=\"deterministic location previews\", owned TEST_DATABASE_URL; harness seed1)",
+  "records": [
+    {
+      "file": "fields.png",
+      "sha256": "f7ea7b862d0ab46412760efcd53ff60276a3cbe1e1640260082dc51d3ac93098",
+      "arena_code": "fields-1",
+      "seed": 1,
+      "moment": "countdown before combat",
+      "source_base": "2b160c969e615f9e4c9a8158f884c62bbddc9079",
+      "capture": "real .arena screenshot; dynamic actors/countdown hidden only for capture",
+      "crop": "full 680x440 arena; UI applies object-fit crop",
+      "tiles": [
+        {
+          "x": 0,
+          "y": 0,
+          "kind": "floor"
+        },
+        {
+          "x": 1,
+          "y": 0,
+          "kind": "floor"
+        },
+        {
+          "x": 2,
+          "y": 0,
+          "kind": "crate"
+        },
+        {
+          "x": 3,
+          "y": 0,
+          "kind": "floor"
+        },
+        {
+          "x": 4,
+          "y": 0,
+          "kind": "hard_wall"
+        },
+        {
+          "x": 5,
+          "y": 0,
+          "kind": "crate"
+        },
+        {
+          "x": 6,
+          "y": 0,
+          "kind": "crate"
+        },
+        {
+          "x": 7,
+          "y": 0,
+          "kind": "floor"
+        },
+        {
+          "x": 8,
+          "y": 0,
+          "kind": "hard_wall"
+        },
+        {
+          "x": 9,
+          "y": 0,
+          "kind": "floor"
+        },
+        {
+          "x": 10,
+          "y": 0,
+          "kind": "crate"
+        },
+        {
+          "x": 11,
+          "y": 0,
+          "kind": "crate"
+        },
+        {
+          "x": 12,
+          "y": 0,
+          "kind": "hard_wall"
+        },
+        {
+          "x": 13,
+          "y": 0,
+          "kind": "floor"
+        },
+        {
+          "x": 14,
+          "y": 0,
+          "kind": "crate"
+        },
+        {
+          "x": 15,
+          "y": 0,
+          "kind": "floor"
+        },
+        {
+          "x": 16,
+          "y": 0,
+          "kind": "floor"
+        },
+        {
+          "x": 0,
+          "y": 1,
+          "kind": "floor"
+        },
+        {
+          "x": 1,
+          "y": 1,
+          "kind": "crate"
+        },
+        {
+          "x": 2,
+          "y": 1,
+          "kind": "hard_wall"
+        },
+        {
+          "x": 3,
+          "y": 1,
+          "kind": "crate"
+        },
+        {
+          "x": 4,
+          "y": 1,
+          "kind": "floor"
+        },
+        {
+          "x": 5,
+          "y": 1,
+          "kind": "hard_wall"
+        },
+        {
+          "x": 6,
+          "y": 1,
+          "kind": "hard_wall"
+        },
+        {
+          "x": 7,
+          "y": 1,
+          "kind": "crate"
+        },
+        {
+          "x": 8,
+          "y": 1,
+          "kind": "floor"
+        },
+        {
+          "x": 9,
+          "y": 1,
+          "kind": "crate"
+        },
+        {
+          "x": 10,
+          "y": 1,
+          "kind": "hard_wall"
+        },
+        {
+          "x": 11,
+          "y": 1,
+          "kind": "hard_wall"
+        },
+        {
+          "x": 12,
+          "y": 1,
+          "kind": "floor"
+        },
+        {
+          "x": 13,
+          "y": 1,
+          "kind": "crate"
+        },
+        {
+          "x": 14,
+          "y": 1,
+          "kind": "hard_wall"
+        },
+        {
+          "x": 15,
+          "y": 1,
+          "kind": "crate"
+        },
+        {
+          "x": 16,
+          "y": 1,
+          "kind": "floor"
+        },
+        {
+          "x": 0,
+          "y": 2,
+          "kind": "crate"
+        },
+        {
+          "x": 1,
+          "y": 2,
+          "kind": "hard_wall"
+        },
+        {
+          "x": 2,
+          "y": 2,
+          "kind": "crate"
+        },
+        {
+          "x": 3,
+          "y": 2,
+          "kind": "hard_wall"
+        },
+        {
+          "x": 4,
+          "y": 2,
+          "kind": "crate"
+        },
+        {
+          "x": 5,
+          "y": 2,
+          "kind": "crate"
+        },
+        {
+          "x": 6,
+          "y": 2,
+          "kind": "hard_wall"
+        },
+        {
+          "x": 7,
+          "y": 2,
+          "kind": "floor"
+        },
+        {
+          "x": 8,
+          "y": 2,
+          "kind": "hard_wall"
+        },
+        {
+          "x": 9,
+          "y": 2,
+          "kind": "floor"
+        },
+        {
+          "x": 10,
+          "y": 2,
+          "kind": "hard_wall"
+        },
+        {
+          "x": 11,
+          "y": 2,
+          "kind": "crate"
+        },
+        {
+          "x": 12,
+          "y": 2,
+          "kind": "crate"
+        },
+        {
+          "x": 13,
+          "y": 2,
+          "kind": "hard_wall"
+        },
+        {
+          "x": 14,
+          "y": 2,
+          "kind": "crate"
+        },
+        {
+          "x": 15,
+          "y": 2,
+          "kind": "hard_wall"
+        },
+        {
+          "x": 16,
+          "y": 2,
+          "kind": "crate"
+        },
+        {
+          "x": 0,
+          "y": 3,
+          "kind": "crate"
+        },
+        {
+          "x": 1,
+          "y": 3,
+          "kind": "hard_wall"
+        },
+        {
+          "x": 2,
+          "y": 3,
+          "kind": "floor"
+        },
+        {
+          "x": 3,
+          "y": 3,
+          "kind": "hard_wall"
+        },
+        {
+          "x": 4,
+          "y": 3,
+          "kind": "hard_wall"
+        },
+        {
+          "x": 5,
+          "y": 3,
+          "kind": "crate"
+        },
+        {
+          "x": 6,
+          "y": 3,
+          "kind": "floor"
+        },
+        {
+          "x": 7,
+          "y": 3,
+          "kind": "crate"
+        },
+        {
+          "x": 8,
+          "y": 3,
+          "kind": "crate"
+        },
+        {
+          "x": 9,
+          "y": 3,
+          "kind": "crate"
+        },
+        {
+          "x": 10,
+          "y": 3,
+          "kind": "floor"
+        },
+        {
+          "x": 11,
+          "y": 3,
+          "kind": "crate"
+        },
+        {
+          "x": 12,
+          "y": 3,
+          "kind": "hard_wall"
+        },
+        {
+          "x": 13,
+          "y": 3,
+          "kind": "hard_wall"
+        },
+        {
+          "x": 14,
+          "y": 3,
+          "kind": "crate"
+        },
+        {
+          "x": 15,
+          "y": 3,
+          "kind": "hard_wall"
+        },
+        {
+          "x": 16,
+          "y": 3,
+          "kind": "crate"
+        },
+        {
+          "x": 0,
+          "y": 4,
+          "kind": "floor"
+        },
+        {
+          "x": 1,
+          "y": 4,
+          "kind": "hard_wall"
+        },
+        {
+          "x": 2,
+          "y": 4,
+          "kind": "crate"
+        },
+        {
+          "x": 3,
+          "y": 4,
+          "kind": "hard_wall"
+        },
+        {
+          "x": 4,
+          "y": 4,
+          "kind": "hard_wall"
+        },
+        {
+          "x": 5,
+          "y": 4,
+          "kind": "floor"
+        },
+        {
+          "x": 6,
+          "y": 4,
+          "kind": "hard_wall"
+        },
+        {
+          "x": 7,
+          "y": 4,
+          "kind": "hard_wall"
+        },
+        {
+          "x": 8,
+          "y": 4,
+          "kind": "hard_wall"
+        },
+        {
+          "x": 9,
+          "y": 4,
+          "kind": "hard_wall"
+        },
+        {
+          "x": 10,
+          "y": 4,
+          "kind": "hard_wall"
+        },
+        {
+          "x": 11,
+          "y": 4,
+          "kind": "floor"
+        },
+        {
+          "x": 12,
+          "y": 4,
+          "kind": "hard_wall"
+        },
+        {
+          "x": 13,
+          "y": 4,
+          "kind": "hard_wall"
+        },
+        {
+          "x": 14,
+          "y": 4,
+          "kind": "crate"
+        },
+        {
+          "x": 15,
+          "y": 4,
+          "kind": "hard_wall"
+        },
+        {
+          "x": 16,
+          "y": 4,
+          "kind": "floor"
+        },
+        {
+          "x": 0,
+          "y": 5,
+          "kind": "crate"
+        },
+        {
+          "x": 1,
+          "y": 5,
+          "kind": "floor"
+        },
+        {
+          "x": 2,
+          "y": 5,
+          "kind": "floor"
+        },
+        {
+          "x": 3,
+          "y": 5,
+          "kind": "floor"
+        },
+        {
+          "x": 4,
+          "y": 5,
+          "kind": "floor"
+        },
+        {
+          "x": 5,
+          "y": 5,
+          "kind": "crate"
+        },
+        {
+          "x": 6,
+          "y": 5,
+          "kind": "floor"
+        },
+        {
+          "x": 7,
+          "y": 5,
+          "kind": "crate"
+        },
+        {
+          "x": 8,
+          "y": 5,
+          "kind": "floor"
+        },
+        {
+          "x": 9,
+          "y": 5,
+          "kind": "crate"
+        },
+        {
+          "x": 10,
+          "y": 5,
+          "kind": "floor"
+        },
+        {
+          "x": 11,
+          "y": 5,
+          "kind": "crate"
+        },
+        {
+          "x": 12,
+          "y": 5,
+          "kind": "floor"
+        },
+        {
+          "x": 13,
+          "y": 5,
+          "kind": "floor"
+        },
+        {
+          "x": 14,
+          "y": 5,
+          "kind": "floor"
+        },
+        {
+          "x": 15,
+          "y": 5,
+          "kind": "floor"
+        },
+        {
+          "x": 16,
+          "y": 5,
+          "kind": "crate"
+        },
+        {
+          "x": 0,
+          "y": 6,
+          "kind": "floor"
+        },
+        {
+          "x": 1,
+          "y": 6,
+          "kind": "hard_wall"
+        },
+        {
+          "x": 2,
+          "y": 6,
+          "kind": "crate"
+        },
+        {
+          "x": 3,
+          "y": 6,
+          "kind": "hard_wall"
+        },
+        {
+          "x": 4,
+          "y": 6,
+          "kind": "hard_wall"
+        },
+        {
+          "x": 5,
+          "y": 6,
+          "kind": "floor"
+        },
+        {
+          "x": 6,
+          "y": 6,
+          "kind": "hard_wall"
+        },
+        {
+          "x": 7,
+          "y": 6,
+          "kind": "hard_wall"
+        },
+        {
+          "x": 8,
+          "y": 6,
+          "kind": "hard_wall"
+        },
+        {
+          "x": 9,
+          "y": 6,
+          "kind": "hard_wall"
+        },
+        {
+          "x": 10,
+          "y": 6,
+          "kind": "hard_wall"
+        },
+        {
+          "x": 11,
+          "y": 6,
+          "kind": "floor"
+        },
+        {
+          "x": 12,
+          "y": 6,
+          "kind": "hard_wall"
+        },
+        {
+          "x": 13,
+          "y": 6,
+          "kind": "hard_wall"
+        },
+        {
+          "x": 14,
+          "y": 6,
+          "kind": "crate"
+        },
+        {
+          "x": 15,
+          "y": 6,
+          "kind": "hard_wall"
+        },
+        {
+          "x": 16,
+          "y": 6,
+          "kind": "floor"
+        },
+        {
+          "x": 0,
+          "y": 7,
+          "kind": "crate"
+        },
+        {
+          "x": 1,
+          "y": 7,
+          "kind": "hard_wall"
+        },
+        {
+          "x": 2,
+          "y": 7,
+          "kind": "floor"
+        },
+        {
+          "x": 3,
+          "y": 7,
+          "kind": "hard_wall"
+        },
+        {
+          "x": 4,
+          "y": 7,
+          "kind": "hard_wall"
+        },
+        {
+          "x": 5,
+          "y": 7,
+          "kind": "crate"
+        },
+        {
+          "x": 6,
+          "y": 7,
+          "kind": "floor"
+        },
+        {
+          "x": 7,
+          "y": 7,
+          "kind": "crate"
+        },
+        {
+          "x": 8,
+          "y": 7,
+          "kind": "crate"
+        },
+        {
+          "x": 9,
+          "y": 7,
+          "kind": "crate"
+        },
+        {
+          "x": 10,
+          "y": 7,
+          "kind": "floor"
+        },
+        {
+          "x": 11,
+          "y": 7,
+          "kind": "crate"
+        },
+        {
+          "x": 12,
+          "y": 7,
+          "kind": "hard_wall"
+        },
+        {
+          "x": 13,
+          "y": 7,
+          "kind": "hard_wall"
+        },
+        {
+          "x": 14,
+          "y": 7,
+          "kind": "crate"
+        },
+        {
+          "x": 15,
+          "y": 7,
+          "kind": "hard_wall"
+        },
+        {
+          "x": 16,
+          "y": 7,
+          "kind": "crate"
+        },
+        {
+          "x": 0,
+          "y": 8,
+          "kind": "crate"
+        },
+        {
+          "x": 1,
+          "y": 8,
+          "kind": "hard_wall"
+        },
+        {
+          "x": 2,
+          "y": 8,
+          "kind": "crate"
+        },
+        {
+          "x": 3,
+          "y": 8,
+          "kind": "hard_wall"
+        },
+        {
+          "x": 4,
+          "y": 8,
+          "kind": "crate"
+        },
+        {
+          "x": 5,
+          "y": 8,
+          "kind": "crate"
+        },
+        {
+          "x": 6,
+          "y": 8,
+          "kind": "hard_wall"
+        },
+        {
+          "x": 7,
+          "y": 8,
+          "kind": "floor"
+        },
+        {
+          "x": 8,
+          "y": 8,
+          "kind": "hard_wall"
+        },
+        {
+          "x": 9,
+          "y": 8,
+          "kind": "floor"
+        },
+        {
+          "x": 10,
+          "y": 8,
+          "kind": "hard_wall"
+        },
+        {
+          "x": 11,
+          "y": 8,
+          "kind": "crate"
+        },
+        {
+          "x": 12,
+          "y": 8,
+          "kind": "crate"
+        },
+        {
+          "x": 13,
+          "y": 8,
+          "kind": "hard_wall"
+        },
+        {
+          "x": 14,
+          "y": 8,
+          "kind": "crate"
+        },
+        {
+          "x": 15,
+          "y": 8,
+          "kind": "hard_wall"
+        },
+        {
+          "x": 16,
+          "y": 8,
+          "kind": "crate"
+        },
+        {
+          "x": 0,
+          "y": 9,
+          "kind": "floor"
+        },
+        {
+          "x": 1,
+          "y": 9,
+          "kind": "crate"
+        },
+        {
+          "x": 2,
+          "y": 9,
+          "kind": "hard_wall"
+        },
+        {
+          "x": 3,
+          "y": 9,
+          "kind": "crate"
+        },
+        {
+          "x": 4,
+          "y": 9,
+          "kind": "floor"
+        },
+        {
+          "x": 5,
+          "y": 9,
+          "kind": "hard_wall"
+        },
+        {
+          "x": 6,
+          "y": 9,
+          "kind": "hard_wall"
+        },
+        {
+          "x": 7,
+          "y": 9,
+          "kind": "crate"
+        },
+        {
+          "x": 8,
+          "y": 9,
+          "kind": "floor"
+        },
+        {
+          "x": 9,
+          "y": 9,
+          "kind": "crate"
+        },
+        {
+          "x": 10,
+          "y": 9,
+          "kind": "hard_wall"
+        },
+        {
+          "x": 11,
+          "y": 9,
+          "kind": "hard_wall"
+        },
+        {
+          "x": 12,
+          "y": 9,
+          "kind": "floor"
+        },
+        {
+          "x": 13,
+          "y": 9,
+          "kind": "crate"
+        },
+        {
+          "x": 14,
+          "y": 9,
+          "kind": "hard_wall"
+        },
+        {
+          "x": 15,
+          "y": 9,
+          "kind": "crate"
+        },
+        {
+          "x": 16,
+          "y": 9,
+          "kind": "floor"
+        },
+        {
+          "x": 0,
+          "y": 10,
+          "kind": "floor"
+        },
+        {
+          "x": 1,
+          "y": 10,
+          "kind": "floor"
+        },
+        {
+          "x": 2,
+          "y": 10,
+          "kind": "crate"
+        },
+        {
+          "x": 3,
+          "y": 10,
+          "kind": "floor"
+        },
+        {
+          "x": 4,
+          "y": 10,
+          "kind": "hard_wall"
+        },
+        {
+          "x": 5,
+          "y": 10,
+          "kind": "crate"
+        },
+        {
+          "x": 6,
+          "y": 10,
+          "kind": "crate"
+        },
+        {
+          "x": 7,
+          "y": 10,
+          "kind": "floor"
+        },
+        {
+          "x": 8,
+          "y": 10,
+          "kind": "hard_wall"
+        },
+        {
+          "x": 9,
+          "y": 10,
+          "kind": "floor"
+        },
+        {
+          "x": 10,
+          "y": 10,
+          "kind": "crate"
+        },
+        {
+          "x": 11,
+          "y": 10,
+          "kind": "crate"
+        },
+        {
+          "x": 12,
+          "y": 10,
+          "kind": "hard_wall"
+        },
+        {
+          "x": 13,
+          "y": 10,
+          "kind": "floor"
+        },
+        {
+          "x": 14,
+          "y": 10,
+          "kind": "crate"
+        },
+        {
+          "x": 15,
+          "y": 10,
+          "kind": "floor"
+        },
+        {
+          "x": 16,
+          "y": 10,
+          "kind": "floor"
+        }
+      ]
+    },
+    {
+      "file": "castle.png",
+      "sha256": "224b6664d683b262825e2c99241a443d986352126385940999b80586692bf825",
+      "arena_code": "castle-1",
+      "seed": 1,
+      "moment": "countdown before combat",
+      "source_base": "2b160c969e615f9e4c9a8158f884c62bbddc9079",
+      "capture": "real .arena screenshot; dynamic actors/countdown hidden only for capture",
+      "crop": "full 680x440 arena; UI applies object-fit crop",
+      "tiles": [
+        {
+          "x": 0,
+          "y": 0,
+          "kind": "floor"
+        },
+        {
+          "x": 1,
+          "y": 0,
+          "kind": "floor"
+        },
+        {
+          "x": 2,
+          "y": 0,
+          "kind": "floor"
+        },
+        {
+          "x": 3,
+          "y": 0,
+          "kind": "crate"
+        },
+        {
+          "x": 4,
+          "y": 0,
+          "kind": "floor"
+        },
+        {
+          "x": 5,
+          "y": 0,
+          "kind": "crate"
+        },
+        {
+          "x": 6,
+          "y": 0,
+          "kind": "crate"
+        },
+        {
+          "x": 7,
+          "y": 0,
+          "kind": "floor"
+        },
+        {
+          "x": 8,
+          "y": 0,
+          "kind": "crate"
+        },
+        {
+          "x": 9,
+          "y": 0,
+          "kind": "floor"
+        },
+        {
+          "x": 10,
+          "y": 0,
+          "kind": "crate"
+        },
+        {
+          "x": 11,
+          "y": 0,
+          "kind": "crate"
+        },
+        {
+          "x": 12,
+          "y": 0,
+          "kind": "floor"
+        },
+        {
+          "x": 13,
+          "y": 0,
+          "kind": "crate"
+        },
+        {
+          "x": 14,
+          "y": 0,
+          "kind": "floor"
+        },
+        {
+          "x": 15,
+          "y": 0,
+          "kind": "floor"
+        },
+        {
+          "x": 16,
+          "y": 0,
+          "kind": "floor"
+        },
+        {
+          "x": 0,
+          "y": 1,
+          "kind": "floor"
+        },
+        {
+          "x": 1,
+          "y": 1,
+          "kind": "hard_wall"
+        },
+        {
+          "x": 2,
+          "y": 1,
+          "kind": "crate"
+        },
+        {
+          "x": 3,
+          "y": 1,
+          "kind": "hard_wall"
+        },
+        {
+          "x": 4,
+          "y": 1,
+          "kind": "crate"
+        },
+        {
+          "x": 5,
+          "y": 1,
+          "kind": "hard_wall"
+        },
+        {
+          "x": 6,
+          "y": 1,
+          "kind": "floor"
+        },
+        {
+          "x": 7,
+          "y": 1,
+          "kind": "hard_wall"
+        },
+        {
+          "x": 8,
+          "y": 1,
+          "kind": "crate"
+        },
+        {
+          "x": 9,
+          "y": 1,
+          "kind": "hard_wall"
+        },
+        {
+          "x": 10,
+          "y": 1,
+          "kind": "floor"
+        },
+        {
+          "x": 11,
+          "y": 1,
+          "kind": "hard_wall"
+        },
+        {
+          "x": 12,
+          "y": 1,
+          "kind": "crate"
+        },
+        {
+          "x": 13,
+          "y": 1,
+          "kind": "hard_wall"
+        },
+        {
+          "x": 14,
+          "y": 1,
+          "kind": "crate"
+        },
+        {
+          "x": 15,
+          "y": 1,
+          "kind": "hard_wall"
+        },
+        {
+          "x": 16,
+          "y": 1,
+          "kind": "floor"
+        },
+        {
+          "x": 0,
+          "y": 2,
+          "kind": "floor"
+        },
+        {
+          "x": 1,
+          "y": 2,
+          "kind": "crate"
+        },
+        {
+          "x": 2,
+          "y": 2,
+          "kind": "floor"
+        },
+        {
+          "x": 3,
+          "y": 2,
+          "kind": "crate"
+        },
+        {
+          "x": 4,
+          "y": 2,
+          "kind": "crate"
+        },
+        {
+          "x": 5,
+          "y": 2,
+          "kind": "floor"
+        },
+        {
+          "x": 6,
+          "y": 2,
+          "kind": "crate"
+        },
+        {
+          "x": 7,
+          "y": 2,
+          "kind": "crate"
+        },
+        {
+          "x": 8,
+          "y": 2,
+          "kind": "floor"
+        },
+        {
+          "x": 9,
+          "y": 2,
+          "kind": "crate"
+        },
+        {
+          "x": 10,
+          "y": 2,
+          "kind": "crate"
+        },
+        {
+          "x": 11,
+          "y": 2,
+          "kind": "floor"
+        },
+        {
+          "x": 12,
+          "y": 2,
+          "kind": "crate"
+        },
+        {
+          "x": 13,
+          "y": 2,
+          "kind": "crate"
+        },
+        {
+          "x": 14,
+          "y": 2,
+          "kind": "floor"
+        },
+        {
+          "x": 15,
+          "y": 2,
+          "kind": "crate"
+        },
+        {
+          "x": 16,
+          "y": 2,
+          "kind": "floor"
+        },
+        {
+          "x": 0,
+          "y": 3,
+          "kind": "crate"
+        },
+        {
+          "x": 1,
+          "y": 3,
+          "kind": "hard_wall"
+        },
+        {
+          "x": 2,
+          "y": 3,
+          "kind": "crate"
+        },
+        {
+          "x": 3,
+          "y": 3,
+          "kind": "hard_wall"
+        },
+        {
+          "x": 4,
+          "y": 3,
+          "kind": "floor"
+        },
+        {
+          "x": 5,
+          "y": 3,
+          "kind": "hard_wall"
+        },
+        {
+          "x": 6,
+          "y": 3,
+          "kind": "crate"
+        },
+        {
+          "x": 7,
+          "y": 3,
+          "kind": "hard_wall"
+        },
+        {
+          "x": 8,
+          "y": 3,
+          "kind": "crate"
+        },
+        {
+          "x": 9,
+          "y": 3,
+          "kind": "hard_wall"
+        },
+        {
+          "x": 10,
+          "y": 3,
+          "kind": "crate"
+        },
+        {
+          "x": 11,
+          "y": 3,
+          "kind": "hard_wall"
+        },
+        {
+          "x": 12,
+          "y": 3,
+          "kind": "floor"
+        },
+        {
+          "x": 13,
+          "y": 3,
+          "kind": "hard_wall"
+        },
+        {
+          "x": 14,
+          "y": 3,
+          "kind": "crate"
+        },
+        {
+          "x": 15,
+          "y": 3,
+          "kind": "hard_wall"
+        },
+        {
+          "x": 16,
+          "y": 3,
+          "kind": "crate"
+        },
+        {
+          "x": 0,
+          "y": 4,
+          "kind": "floor"
+        },
+        {
+          "x": 1,
+          "y": 4,
+          "kind": "crate"
+        },
+        {
+          "x": 2,
+          "y": 4,
+          "kind": "crate"
+        },
+        {
+          "x": 3,
+          "y": 4,
+          "kind": "floor"
+        },
+        {
+          "x": 4,
+          "y": 4,
+          "kind": "crate"
+        },
+        {
+          "x": 5,
+          "y": 4,
+          "kind": "crate"
+        },
+        {
+          "x": 6,
+          "y": 4,
+          "kind": "floor"
+        },
+        {
+          "x": 7,
+          "y": 4,
+          "kind": "crate"
+        },
+        {
+          "x": 8,
+          "y": 4,
+          "kind": "crate"
+        },
+        {
+          "x": 9,
+          "y": 4,
+          "kind": "crate"
+        },
+        {
+          "x": 10,
+          "y": 4,
+          "kind": "floor"
+        },
+        {
+          "x": 11,
+          "y": 4,
+          "kind": "crate"
+        },
+        {
+          "x": 12,
+          "y": 4,
+          "kind": "crate"
+        },
+        {
+          "x": 13,
+          "y": 4,
+          "kind": "floor"
+        },
+        {
+          "x": 14,
+          "y": 4,
+          "kind": "crate"
+        },
+        {
+          "x": 15,
+          "y": 4,
+          "kind": "crate"
+        },
+        {
+          "x": 16,
+          "y": 4,
+          "kind": "floor"
+        },
+        {
+          "x": 0,
+          "y": 5,
+          "kind": "crate"
+        },
+        {
+          "x": 1,
+          "y": 5,
+          "kind": "hard_wall"
+        },
+        {
+          "x": 2,
+          "y": 5,
+          "kind": "floor"
+        },
+        {
+          "x": 3,
+          "y": 5,
+          "kind": "hard_wall"
+        },
+        {
+          "x": 4,
+          "y": 5,
+          "kind": "crate"
+        },
+        {
+          "x": 5,
+          "y": 5,
+          "kind": "hard_wall"
+        },
+        {
+          "x": 6,
+          "y": 5,
+          "kind": "crate"
+        },
+        {
+          "x": 7,
+          "y": 5,
+          "kind": "hard_wall"
+        },
+        {
+          "x": 8,
+          "y": 5,
+          "kind": "floor"
+        },
+        {
+          "x": 9,
+          "y": 5,
+          "kind": "hard_wall"
+        },
+        {
+          "x": 10,
+          "y": 5,
+          "kind": "crate"
+        },
+        {
+          "x": 11,
+          "y": 5,
+          "kind": "hard_wall"
+        },
+        {
+          "x": 12,
+          "y": 5,
+          "kind": "crate"
+        },
+        {
+          "x": 13,
+          "y": 5,
+          "kind": "hard_wall"
+        },
+        {
+          "x": 14,
+          "y": 5,
+          "kind": "floor"
+        },
+        {
+          "x": 15,
+          "y": 5,
+          "kind": "hard_wall"
+        },
+        {
+          "x": 16,
+          "y": 5,
+          "kind": "crate"
+        },
+        {
+          "x": 0,
+          "y": 6,
+          "kind": "floor"
+        },
+        {
+          "x": 1,
+          "y": 6,
+          "kind": "crate"
+        },
+        {
+          "x": 2,
+          "y": 6,
+          "kind": "crate"
+        },
+        {
+          "x": 3,
+          "y": 6,
+          "kind": "floor"
+        },
+        {
+          "x": 4,
+          "y": 6,
+          "kind": "crate"
+        },
+        {
+          "x": 5,
+          "y": 6,
+          "kind": "crate"
+        },
+        {
+          "x": 6,
+          "y": 6,
+          "kind": "floor"
+        },
+        {
+          "x": 7,
+          "y": 6,
+          "kind": "crate"
+        },
+        {
+          "x": 8,
+          "y": 6,
+          "kind": "crate"
+        },
+        {
+          "x": 9,
+          "y": 6,
+          "kind": "crate"
+        },
+        {
+          "x": 10,
+          "y": 6,
+          "kind": "floor"
+        },
+        {
+          "x": 11,
+          "y": 6,
+          "kind": "crate"
+        },
+        {
+          "x": 12,
+          "y": 6,
+          "kind": "crate"
+        },
+        {
+          "x": 13,
+          "y": 6,
+          "kind": "floor"
+        },
+        {
+          "x": 14,
+          "y": 6,
+          "kind": "crate"
+        },
+        {
+          "x": 15,
+          "y": 6,
+          "kind": "crate"
+        },
+        {
+          "x": 16,
+          "y": 6,
+          "kind": "floor"
+        },
+        {
+          "x": 0,
+          "y": 7,
+          "kind": "crate"
+        },
+        {
+          "x": 1,
+          "y": 7,
+          "kind": "hard_wall"
+        },
+        {
+          "x": 2,
+          "y": 7,
+          "kind": "crate"
+        },
+        {
+          "x": 3,
+          "y": 7,
+          "kind": "hard_wall"
+        },
+        {
+          "x": 4,
+          "y": 7,
+          "kind": "floor"
+        },
+        {
+          "x": 5,
+          "y": 7,
+          "kind": "hard_wall"
+        },
+        {
+          "x": 6,
+          "y": 7,
+          "kind": "crate"
+        },
+        {
+          "x": 7,
+          "y": 7,
+          "kind": "hard_wall"
+        },
+        {
+          "x": 8,
+          "y": 7,
+          "kind": "crate"
+        },
+        {
+          "x": 9,
+          "y": 7,
+          "kind": "hard_wall"
+        },
+        {
+          "x": 10,
+          "y": 7,
+          "kind": "crate"
+        },
+        {
+          "x": 11,
+          "y": 7,
+          "kind": "hard_wall"
+        },
+        {
+          "x": 12,
+          "y": 7,
+          "kind": "floor"
+        },
+        {
+          "x": 13,
+          "y": 7,
+          "kind": "hard_wall"
+        },
+        {
+          "x": 14,
+          "y": 7,
+          "kind": "crate"
+        },
+        {
+          "x": 15,
+          "y": 7,
+          "kind": "hard_wall"
+        },
+        {
+          "x": 16,
+          "y": 7,
+          "kind": "crate"
+        },
+        {
+          "x": 0,
+          "y": 8,
+          "kind": "floor"
+        },
+        {
+          "x": 1,
+          "y": 8,
+          "kind": "crate"
+        },
+        {
+          "x": 2,
+          "y": 8,
+          "kind": "floor"
+        },
+        {
+          "x": 3,
+          "y": 8,
+          "kind": "crate"
+        },
+        {
+          "x": 4,
+          "y": 8,
+          "kind": "crate"
+        },
+        {
+          "x": 5,
+          "y": 8,
+          "kind": "floor"
+        },
+        {
+          "x": 6,
+          "y": 8,
+          "kind": "crate"
+        },
+        {
+          "x": 7,
+          "y": 8,
+          "kind": "crate"
+        },
+        {
+          "x": 8,
+          "y": 8,
+          "kind": "floor"
+        },
+        {
+          "x": 9,
+          "y": 8,
+          "kind": "crate"
+        },
+        {
+          "x": 10,
+          "y": 8,
+          "kind": "crate"
+        },
+        {
+          "x": 11,
+          "y": 8,
+          "kind": "floor"
+        },
+        {
+          "x": 12,
+          "y": 8,
+          "kind": "crate"
+        },
+        {
+          "x": 13,
+          "y": 8,
+          "kind": "crate"
+        },
+        {
+          "x": 14,
+          "y": 8,
+          "kind": "floor"
+        },
+        {
+          "x": 15,
+          "y": 8,
+          "kind": "crate"
+        },
+        {
+          "x": 16,
+          "y": 8,
+          "kind": "floor"
+        },
+        {
+          "x": 0,
+          "y": 9,
+          "kind": "floor"
+        },
+        {
+          "x": 1,
+          "y": 9,
+          "kind": "hard_wall"
+        },
+        {
+          "x": 2,
+          "y": 9,
+          "kind": "crate"
+        },
+        {
+          "x": 3,
+          "y": 9,
+          "kind": "hard_wall"
+        },
+        {
+          "x": 4,
+          "y": 9,
+          "kind": "crate"
+        },
+        {
+          "x": 5,
+          "y": 9,
+          "kind": "hard_wall"
+        },
+        {
+          "x": 6,
+          "y": 9,
+          "kind": "floor"
+        },
+        {
+          "x": 7,
+          "y": 9,
+          "kind": "hard_wall"
+        },
+        {
+          "x": 8,
+          "y": 9,
+          "kind": "crate"
+        },
+        {
+          "x": 9,
+          "y": 9,
+          "kind": "hard_wall"
+        },
+        {
+          "x": 10,
+          "y": 9,
+          "kind": "floor"
+        },
+        {
+          "x": 11,
+          "y": 9,
+          "kind": "hard_wall"
+        },
+        {
+          "x": 12,
+          "y": 9,
+          "kind": "crate"
+        },
+        {
+          "x": 13,
+          "y": 9,
+          "kind": "hard_wall"
+        },
+        {
+          "x": 14,
+          "y": 9,
+          "kind": "crate"
+        },
+        {
+          "x": 15,
+          "y": 9,
+          "kind": "hard_wall"
+        },
+        {
+          "x": 16,
+          "y": 9,
+          "kind": "floor"
+        },
+        {
+          "x": 0,
+          "y": 10,
+          "kind": "floor"
+        },
+        {
+          "x": 1,
+          "y": 10,
+          "kind": "floor"
+        },
+        {
+          "x": 2,
+          "y": 10,
+          "kind": "floor"
+        },
+        {
+          "x": 3,
+          "y": 10,
+          "kind": "crate"
+        },
+        {
+          "x": 4,
+          "y": 10,
+          "kind": "floor"
+        },
+        {
+          "x": 5,
+          "y": 10,
+          "kind": "crate"
+        },
+        {
+          "x": 6,
+          "y": 10,
+          "kind": "crate"
+        },
+        {
+          "x": 7,
+          "y": 10,
+          "kind": "floor"
+        },
+        {
+          "x": 8,
+          "y": 10,
+          "kind": "crate"
+        },
+        {
+          "x": 9,
+          "y": 10,
+          "kind": "floor"
+        },
+        {
+          "x": 10,
+          "y": 10,
+          "kind": "crate"
+        },
+        {
+          "x": 11,
+          "y": 10,
+          "kind": "crate"
+        },
+        {
+          "x": 12,
+          "y": 10,
+          "kind": "floor"
+        },
+        {
+          "x": 13,
+          "y": 10,
+          "kind": "crate"
+        },
+        {
+          "x": 14,
+          "y": 10,
+          "kind": "floor"
+        },
+        {
+          "x": 15,
+          "y": 10,
+          "kind": "floor"
+        },
+        {
+          "x": 16,
+          "y": 10,
+          "kind": "floor"
+        }
+      ]
+    }
+  ]
+}

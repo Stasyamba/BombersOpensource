@@ -1,0 +1,13 @@
+{
+  "version": "g02-movement/v1",
+  "units": {"coordinate_units_per_cell": 40000, "time": "microseconds", "base_speed_units_per_second": 100000, "carry_denominator": 1000000},
+  "source": ["specs/03-world-and-movement.md MOVE-01..05, EXIT-01..03", "specs/11-smooth-movement-and-corners.md TURN-01..08, SLIDE-01..07, FOOT-01..05, HOLD-01..03, ROUTE-01", "specs/tech/implementation.md 3.2, 5.2"],
+  "numeric_checks": [
+    {"id": "base-100ms", "speed_units_per_second": 100000, "elapsed_us": 100000, "distance_units": 10000, "carry": 0},
+    {"id": "base-200ms", "speed_units_per_second": 100000, "elapsed_us": 200000, "distance_units": 20000, "carry": 0},
+    {"id": "base-400ms", "speed_units_per_second": 100000, "elapsed_us": 400000, "distance_units": 40000, "carry": 0},
+    {"id": "exact-carry-first", "speed_units_per_second": 66667, "elapsed_us": 25000, "distance_units": 1666, "carry": 675000},
+    {"id": "exact-carry-second", "speed_units_per_second": 66667, "elapsed_us": 50000, "distance_units": 3333, "carry": 350000},
+    {"id": "SMO-13-just-below-200ms", "speed_units_per_second": 100000, "elapsed_us": 199999, "distance_units": 19999, "carry": 900000}
+  ]
+}

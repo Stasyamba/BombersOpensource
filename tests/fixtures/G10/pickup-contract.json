@@ -1,0 +1,33 @@
+{
+  "version": "G10-pickup-contract-1",
+  "units": {
+    "logical_time": "microseconds",
+    "speed": "milli-cells per second",
+    "range": "whole cells",
+    "health": "whole hit points",
+    "gold": "whole resource units"
+  },
+  "effects": {
+    "capacity_delta": 1,
+    "available_charge_delta": 1,
+    "power_range_delta_cells": 1,
+    "speed_delta_milli_cells_per_second": 125,
+    "heal_delta": 5
+  },
+  "scenarios": [
+    {"id": "MAP-08", "rule": "one bonus; exact centre-entry tie has one caller-chosen recipient"},
+    {"id": "BON-01", "rule": "capacity plus one immediately yields one free ordinary charge"},
+    {"id": "BON-02", "rule": "two power bonuses produce ordinary range 3 and dynamite range 7"},
+    {"id": "BON-03", "rule": "one speed bonus changes 2.5 to 2.625 cells per second"},
+    {"id": "BON-04", "rule": "full-health automatic heal is consumed and remains capped"},
+    {"id": "BON-05", "rule": "sequential and exact-tie contacts give one recipient"},
+    {"id": "BON-06", "rule": "gold belongs to the opener's actual picker, not the crate destroyer"},
+    {"id": "BON-07", "rule": "two gold are durable once; replay produces no second intent"}
+  ],
+  "provenance": [
+    "specs/05-weapons-and-bonuses.md: section 8, BON-01..BON-07",
+    "specs/07-economy-and-progression.md: LOOT-01..LOOT-05",
+    "specs/10-acceptance-scenarios.md: MAP-08, BON-01..BON-07",
+    "D-24: centre entry and exactly one caller-selected winner at an exact tie"
+  ]
+}

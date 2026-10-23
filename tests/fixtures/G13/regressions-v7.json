@@ -1,0 +1,46 @@
+{
+  "version": "g13-world-compose/regressions-v7",
+  "time_unit": "match-relative integer microseconds",
+  "segment_contact": {
+    "speed_units_per_second": 100000,
+    "elapsed_us": 800000,
+    "partition_us": 50000,
+    "fire_contact_at_us": 100000,
+    "centre_contact_at_us": 200000,
+    "end_axis": 80000,
+    "fire_damage": 5,
+    "health_before": 15,
+    "health_after": 10,
+    "immunity_until_us": 3100000
+  },
+  "prepared_items": {
+    "uses_before": 1,
+    "uses_after": 0,
+    "dynamite": {
+      "damage": 15,
+      "base_range_cells": 5,
+      "fuse_us": 2000000,
+      "fire_duration_us": 1500000
+    },
+    "mine_arm_us": 2000000,
+    "smoke_lifetime_us": 130000000,
+    "capacity_delta": 1,
+    "speed_delta_milli_cells_per_second": 125,
+    "heal_delta": 5
+  },
+  "bomb_pulse": {
+    "world_now_us": 500000,
+    "early_placed_at_us": 0,
+    "later_placed_at_us": 500000,
+    "early_pulse_at_us": 2400000,
+    "later_pulse_at_us": 3200000,
+    "observe_at_us": 2500000
+  },
+  "opaque_identity": {
+    "ordinary_fire_id": "opaque/777777/fire/not-a-source",
+    "dynamite_fire_id": "opaque/888888/fire/not-a-source",
+    "destruction_id": "crate-effect#opaque",
+    "ordinary_expires_at_us": 1000000,
+    "dynamite_expires_at_us": 1500000
+  }
+}

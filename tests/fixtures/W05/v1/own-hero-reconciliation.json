@@ -1,0 +1,54 @@
+{
+  "version": "w05-own-hero-reconciliation/v1",
+  "units": { "coordinate": "world-unit", "time": "microsecond", "coordinate_units_per_cell": 40000 },
+  "actors": { "own": "hero-ours", "other": "hero-rival" },
+  "open_grid": { "origin": { "col": 0, "row": 0 }, "width_cells": 4, "height_cells": 1, "passable": [true, true, true, true] },
+  "detour_grid": { "origin": { "col": 0, "row": 0 }, "width_cells": 3, "height_cells": 2, "passable": [true, false, true, true, true, true] },
+  "immediate": {
+    "initial": { "cursor": 0, "at_us": 0, "world_revision": 1, "position": { "x": 0, "y": 0 }, "held": [] },
+    "input": { "cursor": 1, "at_us": 0, "direction": "right", "pressed": true },
+    "target_us": 100000,
+    "speed_units_per_second": 100000,
+    "expected": { "position": { "x": 10000, "y": 0 }, "held": ["right"] }
+  },
+  "historical_confirmation": {
+    "first_input": { "cursor": 1, "at_us": 0, "direction": "right", "pressed": true },
+    "second_input": { "cursor": 2, "at_us": 100000, "direction": "left", "pressed": true },
+    "confirmation": { "cursor": 1, "at_us": 100000, "world_revision": 2, "position": { "x": 8000, "y": 0 }, "held": ["right"] },
+    "target_us": 200000,
+    "old_speed_units_per_second": 100000,
+    "new_speed_units_per_second": 80000,
+    "expected": {
+      "historical_position": { "x": 10000, "y": 0 },
+      "new_revision_position": { "x": 8000, "y": 0 },
+      "raw_error": { "x": -2000, "y": 0 },
+      "current_position": { "x": 0, "y": 0 },
+      "pending_cursors": [2],
+      "replay_from_us": 100000
+    }
+  },
+  "world_change_replay": {
+    "initial": { "cursor": 0, "at_us": 100000, "world_revision": 1, "position": { "x": 10000, "y": 0 }, "held": ["right"] },
+    "first_input": { "cursor": 1, "at_us": 100000, "direction": "right", "pressed": false },
+    "confirmation": { "cursor": 1, "at_us": 100000, "world_revision": 2, "position": { "x": 10000, "y": 0 }, "held": [] },
+    "second_input": { "cursor": 2, "at_us": 100000, "direction": "right", "pressed": true },
+    "target_us": 350000,
+    "blocked_cell": { "col": 1, "row": 0 },
+    "blocker_opens_at_us": 250000,
+    "speed_changes_at_us": 300000,
+    "speed_before_units_per_second": 100000,
+    "speed_after_units_per_second": 200000,
+    "expected": { "position": { "x": 25000, "y": 0 }, "pending_cursors": [2] }
+  },
+  "safe_correction": {
+    "initial": { "cursor": 0, "at_us": 0, "world_revision": 1, "position": { "x": 80000, "y": 0 }, "held": [] },
+    "authoritative": { "cursor": 0, "at_us": 0, "world_revision": 2, "position": { "x": 0, "y": 0 }, "held": [] },
+    "expected_raw_error": { "x": -80000, "y": 0 },
+    "expected_route": [
+      { "x": 80000, "y": 0 },
+      { "x": 80000, "y": 40000 },
+      { "x": 0, "y": 40000 },
+      { "x": 0, "y": 0 }
+    ]
+  }
+}

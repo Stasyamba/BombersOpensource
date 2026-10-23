@@ -1,0 +1,59 @@
+from pathlib import Path
+import hashlib, json, math, random, struct, wave
+
+RATE = 44100
+OUT = Path(__file__).parent
+TAU = math.tau
+
+def tone(t, start, end, duration):
+    return math.sin(TAU * (start * t + (end - start) * t * t / (2 * duration)))
+
+def envelope(t, duration, attack=0.006):
+    return min(1.0, t / attack) * max(0.0, 1.0 - t / duration) ** 2
+
+def chime(t, frequencies, note_duration):
+    index = min(len(frequencies)-1, int(t / note_duration))
+    local = t - index*note_duration
+    fade = min(1.0, local/.006, max(0.0,(note_duration-local)/.015))
+    return math.sin(TAU*frequencies[index]*local)*fade
+
+def sound(name, duration, voice, seed=0):
+    rng = random.Random(seed)
+    noise_state = 0.0
+    samples = []
+    for i in range(round(RATE * duration)):
+        t = i / RATE
+        noise_state = .78 * noise_state + .22 * rng.uniform(-1, 1)
+        samples.append(voice(t, noise_state) * envelope(t, duration))
+    peak = max(abs(x) for x in samples)
+    samples = [x * .42 / max(peak, .42) for x in samples]
+    path = OUT / (name + '.wav')
+    pcm = struct.pack('<' + 'h' * len(samples), *(round(x * 32767) for x in samples))
+    with wave.open(str(path), 'wb') as f:
+        f.setnchannels(1); f.setsampwidth(2); f.setframerate(RATE); f.writeframes(pcm)
+    return {'code': name, 'file': path.name, 'duration_seconds': len(samples)/RATE,
+            'sample_rate': RATE, 'channels': 1, 'sample_format': 'pcm_s16le',
+            'peak': max(abs(x) for x in samples), 'sha256': hashlib.sha256(path.read_bytes()).hexdigest(),
+            'origin': 'new deterministic procedural effect; not archival audio'}
+
+rows = [
+ sound('ui-click', .055, lambda t,n: .34*tone(t, 740, 430, .055)),
+ sound('ready-tick', .12, lambda t,n: .34*tone(t, 760, 740, .12)),
+ sound('ready-start', .24, lambda t,n: .30*tone(t, 900, 1250, .24)+.08*tone(t,1350,1875,.24)),
+ sound('bomb-place', .14, lambda t,n: .44*tone(t,180,70,.14)+.10*n, 1),
+ sound('explosion', .48, lambda t,n: 1.30*n*math.exp(-3*t)+.30*tone(t,105,28,.48), 2),
+ sound('pickup', .23, lambda t,n: .30*tone(t,720,1560,.23)+.10*tone(t,1080,2340,.23)),
+ sound('hurt', .16, lambda t,n: .35*tone(t,250,120,.16)+.16*n, 3),
+ sound('death', .38, lambda t,n: .32*tone(t,360,72,.38)+.15*n, 4),
+ sound('victory', .48, lambda t,n: .26*chime(t, [660,830,990], .16)),
+ sound('defeat', .42, lambda t,n: .28*tone(t,330,110,.42)+.08*tone(t,495,165,.42)),
+]
+(OUT/'manifest.json').write_text(json.dumps({'format':'bombers-sfx-preflight-v1','effects':rows},indent=2)+'\n')
+# A short review reel with separated events, without creating a gameplay asset.
+reel = bytearray()
+for name in ['bomb-place','explosion','pickup','ready-tick','ready-start','victory','defeat']:
+    with wave.open(str(OUT/(name+'.wav')),'rb') as f: reel.extend(f.readframes(f.getnframes()))
+    reel.extend(bytes(round(RATE*.15)*2))
+with wave.open(str(OUT/'preview.wav'),'wb') as f:
+    f.setnchannels(1);f.setsampwidth(2);f.setframerate(RATE);f.writeframes(reel)
+print(json.dumps({'effects':len(rows),'asset_bytes':sum((OUT/r['file']).stat().st_size for r in rows),'preview':str(OUT/'preview.wav')}))

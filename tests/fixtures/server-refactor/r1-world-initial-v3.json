@@ -1,0 +1,1409 @@
+{
+  "version": "server-refactor-r1/initial-v3",
+  "time_unit": "match-relative integer microseconds",
+  "initials": {
+    "ordinary": {
+      "now_us": 0,
+      "map": {
+        "code": "r1-canonical",
+        "rows": [
+          ".+..+++++",
+          "+++++++++",
+          "+++++++++",
+          "+++++++++",
+          "++++....."
+        ],
+        "spawns": [
+          {
+            "Column": 0,
+            "Row": 0
+          },
+          {
+            "Column": 2,
+            "Row": 0
+          },
+          {
+            "Column": 3,
+            "Row": 0
+          },
+          {
+            "Column": 4,
+            "Row": 4
+          }
+        ],
+        "seed": 1,
+        "reveals": []
+      },
+      "rewards": {
+        "winner": 20,
+        "second": 10,
+        "third": 5,
+        "fourth": 0,
+        "technical_defeat": 0,
+        "simultaneous_final_defeat": 0
+      },
+      "players": [
+        {
+          "id": "anna",
+          "position": {
+            "X": 0,
+            "Y": 0
+          },
+          "held": [],
+          "carry": 0,
+          "escape_cells": [],
+          "hp": 15,
+          "max_hp": 15,
+          "alive": true,
+          "invulnerable_until_us": 0,
+          "ordinary_capacity": 1,
+          "ordinary_charges": 1,
+          "power_bonus_cells": 0,
+          "base_range_cells": 1,
+          "speed_milli_cells_per_second": 2500,
+          "selected": "small-medkit",
+          "remaining": [
+            {
+              "Item": "small-medkit",
+              "Uses": 1
+            }
+          ],
+          "effects": []
+        },
+        {
+          "id": "boris",
+          "position": {
+            "X": 40000,
+            "Y": 0
+          },
+          "held": [],
+          "carry": 0,
+          "escape_cells": [],
+          "hp": 15,
+          "max_hp": 15,
+          "alive": true,
+          "invulnerable_until_us": 0,
+          "ordinary_capacity": 1,
+          "ordinary_charges": 1,
+          "power_bonus_cells": 0,
+          "base_range_cells": 1,
+          "speed_milli_cells_per_second": 2500,
+          "selected": "small-medkit",
+          "remaining": [
+            {
+              "Item": "small-medkit",
+              "Uses": 1
+            }
+          ],
+          "effects": []
+        }
+      ],
+      "mines": [],
+      "fires": [],
+      "smoke": [],
+      "dynamites": [],
+      "bonuses": []
+    },
+    "mine_tie": {
+      "now_us": 0,
+      "map": {
+        "code": "r1-open",
+        "rows": [
+          "....+++++",
+          "+++++++++",
+          "+++++++++",
+          "+++++++++",
+          "++++....."
+        ],
+        "spawns": [
+          {
+            "Column": 0,
+            "Row": 0
+          },
+          {
+            "Column": 1,
+            "Row": 0
+          },
+          {
+            "Column": 2,
+            "Row": 0
+          },
+          {
+            "Column": 3,
+            "Row": 0
+          }
+        ],
+        "seed": 2,
+        "reveals": []
+      },
+      "rewards": {
+        "winner": 20,
+        "second": 10,
+        "third": 5,
+        "fourth": 0,
+        "technical_defeat": 0,
+        "simultaneous_final_defeat": 0
+      },
+      "players": [
+        {
+          "id": "anna",
+          "position": {
+            "X": 0,
+            "Y": 0
+          },
+          "held": [],
+          "carry": 0,
+          "escape_cells": [],
+          "hp": 15,
+          "max_hp": 15,
+          "alive": true,
+          "invulnerable_until_us": 0,
+          "ordinary_capacity": 1,
+          "ordinary_charges": 1,
+          "power_bonus_cells": 0,
+          "base_range_cells": 1,
+          "speed_milli_cells_per_second": 2500,
+          "selected": "small-medkit",
+          "remaining": [
+            {
+              "Item": "small-medkit",
+              "Uses": 1
+            }
+          ],
+          "effects": []
+        },
+        {
+          "id": "boris",
+          "position": {
+            "X": 40000,
+            "Y": 0
+          },
+          "held": [],
+          "carry": 0,
+          "escape_cells": [],
+          "hp": 15,
+          "max_hp": 15,
+          "alive": true,
+          "invulnerable_until_us": 0,
+          "ordinary_capacity": 1,
+          "ordinary_charges": 1,
+          "power_bonus_cells": 0,
+          "base_range_cells": 1,
+          "speed_milli_cells_per_second": 2500,
+          "selected": "small-medkit",
+          "remaining": [
+            {
+              "Item": "small-medkit",
+              "Uses": 1
+            }
+          ],
+          "effects": []
+        }
+      ],
+      "mines": [
+        {
+          "id": "r1-mine",
+          "owner": "anna",
+          "cell": {
+            "Col": 1,
+            "Row": 0
+          },
+          "placed_us": 0
+        }
+      ],
+      "fires": [],
+      "smoke": [],
+      "dynamites": [],
+      "bonuses": []
+    },
+    "gold_replay": {
+      "now_us": 0,
+      "map": {
+        "code": "r1-bonus",
+        "rows": [
+          ".+..+++++",
+          ".++++++++",
+          ".++++++++",
+          ".++++++++",
+          "....+++++"
+        ],
+        "spawns": [
+          {
+            "Column": 0,
+            "Row": 0
+          },
+          {
+            "Column": 2,
+            "Row": 0
+          },
+          {
+            "Column": 3,
+            "Row": 0
+          },
+          {
+            "Column": 1,
+            "Row": 4
+          }
+        ],
+        "seed": 6,
+        "reveals": [
+          {
+            "cell": {
+              "Col": 1,
+              "Row": 0
+            },
+            "bonus": "gold",
+            "id": "r1-reveal-gold-6"
+          }
+        ]
+      },
+      "rewards": {
+        "winner": 20,
+        "second": 10,
+        "third": 5,
+        "fourth": 0,
+        "technical_defeat": 0,
+        "simultaneous_final_defeat": 0
+      },
+      "players": [
+        {
+          "id": "anna",
+          "position": {
+            "X": 0,
+            "Y": 0
+          },
+          "held": [],
+          "carry": 0,
+          "escape_cells": [],
+          "hp": 15,
+          "max_hp": 15,
+          "alive": true,
+          "invulnerable_until_us": 0,
+          "ordinary_capacity": 1,
+          "ordinary_charges": 1,
+          "power_bonus_cells": 0,
+          "base_range_cells": 1,
+          "speed_milli_cells_per_second": 2500,
+          "selected": "small-medkit",
+          "remaining": [
+            {
+              "Item": "small-medkit",
+              "Uses": 1
+            }
+          ],
+          "effects": []
+        },
+        {
+          "id": "boris",
+          "position": {
+            "X": 120000,
+            "Y": 0
+          },
+          "held": [],
+          "carry": 0,
+          "escape_cells": [],
+          "hp": 15,
+          "max_hp": 15,
+          "alive": true,
+          "invulnerable_until_us": 0,
+          "ordinary_capacity": 1,
+          "ordinary_charges": 1,
+          "power_bonus_cells": 0,
+          "base_range_cells": 1,
+          "speed_milli_cells_per_second": 2500,
+          "selected": "small-medkit",
+          "remaining": [
+            {
+              "Item": "small-medkit",
+              "Uses": 1
+            }
+          ],
+          "effects": []
+        }
+      ],
+      "mines": [],
+      "fires": [],
+      "smoke": [],
+      "dynamites": [],
+      "bonuses": [
+        {
+          "id": "r1-gold",
+          "kind": "gold",
+          "cell": {
+            "Col": 1,
+            "Row": 0
+          },
+          "gold": 7
+        }
+      ]
+    },
+    "postdamage": {
+      "now_us": 0,
+      "map": {
+        "code": "r1-route",
+        "rows": [
+          "....+++++",
+          ".++++++++",
+          ".++++++++",
+          ".++++++++",
+          "....+++++"
+        ],
+        "spawns": [
+          {
+            "Column": 0,
+            "Row": 0
+          },
+          {
+            "Column": 1,
+            "Row": 0
+          },
+          {
+            "Column": 2,
+            "Row": 0
+          },
+          {
+            "Column": 3,
+            "Row": 0
+          }
+        ],
+        "seed": 17,
+        "reveals": []
+      },
+      "rewards": {
+        "winner": 20,
+        "second": 10,
+        "third": 5,
+        "fourth": 0,
+        "technical_defeat": 0,
+        "simultaneous_final_defeat": 0
+      },
+      "players": [
+        {
+          "id": "anna",
+          "position": {
+            "X": 0,
+            "Y": 0
+          },
+          "held": [
+            4
+          ],
+          "carry": 0,
+          "escape_cells": [],
+          "hp": 15,
+          "max_hp": 15,
+          "alive": true,
+          "invulnerable_until_us": 0,
+          "ordinary_capacity": 1,
+          "ordinary_charges": 1,
+          "power_bonus_cells": 0,
+          "base_range_cells": 1,
+          "speed_milli_cells_per_second": 2500,
+          "selected": "small-medkit",
+          "remaining": [
+            {
+              "Item": "small-medkit",
+              "Uses": 1
+            }
+          ],
+          "effects": []
+        },
+        {
+          "id": "boris",
+          "position": {
+            "X": 120000,
+            "Y": 0
+          },
+          "held": [],
+          "carry": 0,
+          "escape_cells": [],
+          "hp": 15,
+          "max_hp": 15,
+          "alive": true,
+          "invulnerable_until_us": 0,
+          "ordinary_capacity": 1,
+          "ordinary_charges": 1,
+          "power_bonus_cells": 0,
+          "base_range_cells": 1,
+          "speed_milli_cells_per_second": 2500,
+          "selected": "small-medkit",
+          "remaining": [
+            {
+              "Item": "small-medkit",
+              "Uses": 1
+            }
+          ],
+          "effects": []
+        }
+      ],
+      "mines": [],
+      "fires": [
+        {
+          "id": "match-1/round-1/0/fire/segment",
+          "source": "segment",
+          "kind": "ordinary_bomb",
+          "damage": 5,
+          "cells": [
+            {
+              "Col": 1,
+              "Row": 0
+            }
+          ],
+          "expires_at_us": 1000000
+        }
+      ],
+      "smoke": [],
+      "dynamites": [],
+      "bonuses": []
+    },
+    "full_health": {
+      "now_us": 0,
+      "map": {
+        "code": "r1-route",
+        "rows": [
+          "....+++++",
+          ".++++++++",
+          ".++++++++",
+          ".++++++++",
+          "....+++++"
+        ],
+        "spawns": [
+          {
+            "Column": 0,
+            "Row": 0
+          },
+          {
+            "Column": 1,
+            "Row": 0
+          },
+          {
+            "Column": 2,
+            "Row": 0
+          },
+          {
+            "Column": 3,
+            "Row": 0
+          }
+        ],
+        "seed": 5,
+        "reveals": []
+      },
+      "rewards": {
+        "winner": 20,
+        "second": 10,
+        "third": 5,
+        "fourth": 0,
+        "technical_defeat": 0,
+        "simultaneous_final_defeat": 0
+      },
+      "players": [
+        {
+          "id": "anna",
+          "position": {
+            "X": 0,
+            "Y": 0
+          },
+          "held": [],
+          "carry": 0,
+          "escape_cells": [],
+          "hp": 15,
+          "max_hp": 15,
+          "alive": true,
+          "invulnerable_until_us": 0,
+          "ordinary_capacity": 1,
+          "ordinary_charges": 1,
+          "power_bonus_cells": 0,
+          "base_range_cells": 1,
+          "speed_milli_cells_per_second": 2500,
+          "selected": "small-medkit",
+          "remaining": [
+            {
+              "Item": "small-medkit",
+              "Uses": 1
+            }
+          ],
+          "effects": []
+        },
+        {
+          "id": "boris",
+          "position": {
+            "X": 120000,
+            "Y": 0
+          },
+          "held": [],
+          "carry": 0,
+          "escape_cells": [],
+          "hp": 15,
+          "max_hp": 15,
+          "alive": true,
+          "invulnerable_until_us": 0,
+          "ordinary_capacity": 1,
+          "ordinary_charges": 1,
+          "power_bonus_cells": 0,
+          "base_range_cells": 1,
+          "speed_milli_cells_per_second": 2500,
+          "selected": "small-medkit",
+          "remaining": [
+            {
+              "Item": "small-medkit",
+              "Uses": 1
+            }
+          ],
+          "effects": []
+        }
+      ],
+      "mines": [],
+      "fires": [],
+      "smoke": [],
+      "dynamites": [],
+      "bonuses": []
+    },
+    "timeout": {
+      "now_us": 0,
+      "map": {
+        "code": "r1-canonical",
+        "rows": [
+          ".+..+++++",
+          "+++++++++",
+          "+++++++++",
+          "+++++++++",
+          "++++....."
+        ],
+        "spawns": [
+          {
+            "Column": 0,
+            "Row": 0
+          },
+          {
+            "Column": 2,
+            "Row": 0
+          },
+          {
+            "Column": 3,
+            "Row": 0
+          },
+          {
+            "Column": 4,
+            "Row": 4
+          }
+        ],
+        "seed": 6,
+        "reveals": []
+      },
+      "rewards": {
+        "winner": 20,
+        "second": 10,
+        "third": 5,
+        "fourth": 0,
+        "technical_defeat": 0,
+        "simultaneous_final_defeat": 0
+      },
+      "players": [
+        {
+          "id": "anna",
+          "position": {
+            "X": 0,
+            "Y": 0
+          },
+          "held": [],
+          "carry": 0,
+          "escape_cells": [],
+          "hp": 15,
+          "max_hp": 15,
+          "alive": true,
+          "invulnerable_until_us": 0,
+          "ordinary_capacity": 1,
+          "ordinary_charges": 1,
+          "power_bonus_cells": 0,
+          "base_range_cells": 1,
+          "speed_milli_cells_per_second": 2500,
+          "selected": "small-medkit",
+          "remaining": [
+            {
+              "Item": "small-medkit",
+              "Uses": 1
+            }
+          ],
+          "effects": []
+        },
+        {
+          "id": "boris",
+          "position": {
+            "X": 40000,
+            "Y": 0
+          },
+          "held": [],
+          "carry": 0,
+          "escape_cells": [],
+          "hp": 15,
+          "max_hp": 15,
+          "alive": true,
+          "invulnerable_until_us": 0,
+          "ordinary_capacity": 1,
+          "ordinary_charges": 1,
+          "power_bonus_cells": 0,
+          "base_range_cells": 1,
+          "speed_milli_cells_per_second": 2500,
+          "selected": "small-medkit",
+          "remaining": [
+            {
+              "Item": "small-medkit",
+              "Uses": 1
+            }
+          ],
+          "effects": []
+        }
+      ],
+      "mines": [],
+      "fires": [],
+      "smoke": [],
+      "dynamites": [],
+      "bonuses": []
+    },
+    "leave": {
+      "now_us": 0,
+      "map": {
+        "code": "r1-canonical",
+        "rows": [
+          ".+..+++++",
+          "+++++++++",
+          "+++++++++",
+          "+++++++++",
+          "++++....."
+        ],
+        "spawns": [
+          {
+            "Column": 0,
+            "Row": 0
+          },
+          {
+            "Column": 2,
+            "Row": 0
+          },
+          {
+            "Column": 3,
+            "Row": 0
+          },
+          {
+            "Column": 4,
+            "Row": 4
+          }
+        ],
+        "seed": 7,
+        "reveals": []
+      },
+      "rewards": {
+        "winner": 20,
+        "second": 10,
+        "third": 5,
+        "fourth": 0,
+        "technical_defeat": 0,
+        "simultaneous_final_defeat": 0
+      },
+      "players": [
+        {
+          "id": "anna",
+          "position": {
+            "X": 0,
+            "Y": 0
+          },
+          "held": [],
+          "carry": 0,
+          "escape_cells": [],
+          "hp": 15,
+          "max_hp": 15,
+          "alive": true,
+          "invulnerable_until_us": 0,
+          "ordinary_capacity": 1,
+          "ordinary_charges": 1,
+          "power_bonus_cells": 0,
+          "base_range_cells": 1,
+          "speed_milli_cells_per_second": 2500,
+          "selected": "small-medkit",
+          "remaining": [
+            {
+              "Item": "small-medkit",
+              "Uses": 1
+            }
+          ],
+          "effects": []
+        },
+        {
+          "id": "boris",
+          "position": {
+            "X": 40000,
+            "Y": 0
+          },
+          "held": [],
+          "carry": 0,
+          "escape_cells": [],
+          "hp": 15,
+          "max_hp": 15,
+          "alive": true,
+          "invulnerable_until_us": 0,
+          "ordinary_capacity": 1,
+          "ordinary_charges": 1,
+          "power_bonus_cells": 0,
+          "base_range_cells": 1,
+          "speed_milli_cells_per_second": 2500,
+          "selected": "small-medkit",
+          "remaining": [
+            {
+              "Item": "small-medkit",
+              "Uses": 1
+            }
+          ],
+          "effects": []
+        }
+      ],
+      "mines": [],
+      "fires": [],
+      "smoke": [],
+      "dynamites": [],
+      "bonuses": []
+    },
+    "smoke_chameleon": {
+      "now_us": 0,
+      "map": {
+        "code": "r1-route",
+        "rows": [
+          "....+++++",
+          ".++++++++",
+          ".++++++++",
+          ".++++++++",
+          "....+++++"
+        ],
+        "spawns": [
+          {
+            "Column": 0,
+            "Row": 0
+          },
+          {
+            "Column": 1,
+            "Row": 0
+          },
+          {
+            "Column": 2,
+            "Row": 0
+          },
+          {
+            "Column": 3,
+            "Row": 0
+          }
+        ],
+        "seed": 8,
+        "reveals": []
+      },
+      "rewards": {
+        "winner": 20,
+        "second": 10,
+        "third": 5,
+        "fourth": 0,
+        "technical_defeat": 0,
+        "simultaneous_final_defeat": 0
+      },
+      "players": [
+        {
+          "id": "anna",
+          "position": {
+            "X": 0,
+            "Y": 0
+          },
+          "held": [],
+          "carry": 0,
+          "escape_cells": [],
+          "hp": 15,
+          "max_hp": 15,
+          "alive": true,
+          "invulnerable_until_us": 0,
+          "ordinary_capacity": 1,
+          "ordinary_charges": 1,
+          "power_bonus_cells": 0,
+          "base_range_cells": 1,
+          "speed_milli_cells_per_second": 2500,
+          "selected": "smoke",
+          "remaining": [
+            {
+              "Item": "smoke",
+              "Uses": 1
+            },
+            {
+              "Item": "chameleon",
+              "Uses": 1
+            }
+          ],
+          "effects": []
+        },
+        {
+          "id": "boris",
+          "position": {
+            "X": 120000,
+            "Y": 0
+          },
+          "held": [],
+          "carry": 0,
+          "escape_cells": [],
+          "hp": 15,
+          "max_hp": 15,
+          "alive": true,
+          "invulnerable_until_us": 0,
+          "ordinary_capacity": 1,
+          "ordinary_charges": 1,
+          "power_bonus_cells": 0,
+          "base_range_cells": 1,
+          "speed_milli_cells_per_second": 2500,
+          "selected": "small-medkit",
+          "remaining": [
+            {
+              "Item": "small-medkit",
+              "Uses": 1
+            }
+          ],
+          "effects": []
+        }
+      ],
+      "mines": [],
+      "fires": [],
+      "smoke": [],
+      "dynamites": [],
+      "bonuses": []
+    },
+    "dynamite": {
+      "now_us": 0,
+      "map": {
+        "code": "r1-route",
+        "rows": [
+          "....+++++",
+          ".++++++++",
+          ".++++++++",
+          ".++++++++",
+          "....+++++"
+        ],
+        "spawns": [
+          {
+            "Column": 0,
+            "Row": 0
+          },
+          {
+            "Column": 1,
+            "Row": 0
+          },
+          {
+            "Column": 2,
+            "Row": 0
+          },
+          {
+            "Column": 3,
+            "Row": 0
+          }
+        ],
+        "seed": 9,
+        "reveals": []
+      },
+      "rewards": {
+        "winner": 20,
+        "second": 10,
+        "third": 5,
+        "fourth": 0,
+        "technical_defeat": 0,
+        "simultaneous_final_defeat": 0
+      },
+      "players": [
+        {
+          "id": "anna",
+          "position": {
+            "X": 0,
+            "Y": 0
+          },
+          "held": [],
+          "carry": 0,
+          "escape_cells": [],
+          "hp": 15,
+          "max_hp": 15,
+          "alive": true,
+          "invulnerable_until_us": 0,
+          "ordinary_capacity": 1,
+          "ordinary_charges": 1,
+          "power_bonus_cells": 0,
+          "base_range_cells": 1,
+          "speed_milli_cells_per_second": 2500,
+          "selected": "dynamite",
+          "remaining": [
+            {
+              "Item": "dynamite",
+              "Uses": 1
+            }
+          ],
+          "effects": []
+        },
+        {
+          "id": "boris",
+          "position": {
+            "X": 120000,
+            "Y": 0
+          },
+          "held": [],
+          "carry": 0,
+          "escape_cells": [],
+          "hp": 15,
+          "max_hp": 15,
+          "alive": true,
+          "invulnerable_until_us": 0,
+          "ordinary_capacity": 1,
+          "ordinary_charges": 1,
+          "power_bonus_cells": 0,
+          "base_range_cells": 1,
+          "speed_milli_cells_per_second": 2500,
+          "selected": "small-medkit",
+          "remaining": [
+            {
+              "Item": "small-medkit",
+              "Uses": 1
+            }
+          ],
+          "effects": []
+        }
+      ],
+      "mines": [],
+      "fires": [],
+      "smoke": [],
+      "dynamites": [],
+      "bonuses": []
+    },
+    "bonus_carry": {
+      "now_us": 0,
+      "map": {
+        "code": "r1-bonus",
+        "rows": [
+          ".+..+++++",
+          ".++++++++",
+          ".++++++++",
+          ".++++++++",
+          "....+++++"
+        ],
+        "spawns": [
+          {
+            "Column": 0,
+            "Row": 0
+          },
+          {
+            "Column": 2,
+            "Row": 0
+          },
+          {
+            "Column": 3,
+            "Row": 0
+          },
+          {
+            "Column": 1,
+            "Row": 4
+          }
+        ],
+        "seed": 10,
+        "reveals": [
+          {
+            "cell": {
+              "Col": 1,
+              "Row": 0
+            },
+            "bonus": "capacity",
+            "id": "r1-reveal-capacity-10"
+          }
+        ]
+      },
+      "rewards": {
+        "winner": 20,
+        "second": 10,
+        "third": 5,
+        "fourth": 0,
+        "technical_defeat": 0,
+        "simultaneous_final_defeat": 0
+      },
+      "players": [
+        {
+          "id": "anna",
+          "position": {
+            "X": 0,
+            "Y": 0
+          },
+          "held": [],
+          "carry": 17,
+          "escape_cells": [],
+          "hp": 15,
+          "max_hp": 15,
+          "alive": true,
+          "invulnerable_until_us": 0,
+          "ordinary_capacity": 1,
+          "ordinary_charges": 1,
+          "power_bonus_cells": 0,
+          "base_range_cells": 1,
+          "speed_milli_cells_per_second": 2500,
+          "selected": "small-medkit",
+          "remaining": [
+            {
+              "Item": "small-medkit",
+              "Uses": 1
+            }
+          ],
+          "effects": []
+        },
+        {
+          "id": "boris",
+          "position": {
+            "X": 120000,
+            "Y": 0
+          },
+          "held": [],
+          "carry": 0,
+          "escape_cells": [],
+          "hp": 15,
+          "max_hp": 15,
+          "alive": true,
+          "invulnerable_until_us": 0,
+          "ordinary_capacity": 1,
+          "ordinary_charges": 1,
+          "power_bonus_cells": 0,
+          "base_range_cells": 1,
+          "speed_milli_cells_per_second": 2500,
+          "selected": "small-medkit",
+          "remaining": [
+            {
+              "Item": "small-medkit",
+              "Uses": 1
+            }
+          ],
+          "effects": []
+        }
+      ],
+      "mines": [],
+      "fires": [],
+      "smoke": [],
+      "dynamites": [],
+      "bonuses": [
+        {
+          "id": "r1-capacity",
+          "kind": "capacity",
+          "cell": {
+            "Col": 1,
+            "Row": 0
+          },
+          "gold": 0
+        },
+        {
+          "id": "r1-power",
+          "kind": "power",
+          "cell": {
+            "Col": 1,
+            "Row": 0
+          },
+          "gold": 0
+        }
+      ]
+    },
+    "charge_recovery": {
+      "now_us": 0,
+      "map": {
+        "code": "r1-canonical",
+        "rows": [
+          ".+..+++++",
+          "+++++++++",
+          "+++++++++",
+          "+++++++++",
+          "++++....."
+        ],
+        "spawns": [
+          {
+            "Column": 0,
+            "Row": 0
+          },
+          {
+            "Column": 2,
+            "Row": 0
+          },
+          {
+            "Column": 3,
+            "Row": 0
+          },
+          {
+            "Column": 4,
+            "Row": 4
+          }
+        ],
+        "seed": 12,
+        "reveals": []
+      },
+      "rewards": {
+        "winner": 20,
+        "second": 10,
+        "third": 5,
+        "fourth": 0,
+        "technical_defeat": 0,
+        "simultaneous_final_defeat": 0
+      },
+      "players": [
+        {
+          "id": "anna",
+          "position": {
+            "X": 0,
+            "Y": 0
+          },
+          "held": [],
+          "carry": 0,
+          "escape_cells": [],
+          "hp": 15,
+          "max_hp": 15,
+          "alive": true,
+          "invulnerable_until_us": 0,
+          "ordinary_capacity": 1,
+          "ordinary_charges": 1,
+          "power_bonus_cells": 0,
+          "base_range_cells": 1,
+          "speed_milli_cells_per_second": 2500,
+          "selected": "small-medkit",
+          "remaining": [
+            {
+              "Item": "small-medkit",
+              "Uses": 1
+            }
+          ],
+          "effects": []
+        },
+        {
+          "id": "boris",
+          "position": {
+            "X": 40000,
+            "Y": 0
+          },
+          "held": [],
+          "carry": 0,
+          "escape_cells": [],
+          "hp": 15,
+          "max_hp": 15,
+          "alive": true,
+          "invulnerable_until_us": 0,
+          "ordinary_capacity": 1,
+          "ordinary_charges": 1,
+          "power_bonus_cells": 0,
+          "base_range_cells": 1,
+          "speed_milli_cells_per_second": 2500,
+          "selected": "small-medkit",
+          "remaining": [
+            {
+              "Item": "small-medkit",
+              "Uses": 1
+            }
+          ],
+          "effects": []
+        }
+      ],
+      "mines": [],
+      "fires": [],
+      "smoke": [],
+      "dynamites": [],
+      "bonuses": []
+    },
+    "bomb_exit": {
+      "now_us": 0,
+      "map": {
+        "code": "r1-route",
+        "rows": [
+          "....+++++",
+          ".++++++++",
+          ".++++++++",
+          ".++++++++",
+          "....+++++"
+        ],
+        "spawns": [
+          {
+            "Column": 0,
+            "Row": 0
+          },
+          {
+            "Column": 1,
+            "Row": 0
+          },
+          {
+            "Column": 2,
+            "Row": 0
+          },
+          {
+            "Column": 3,
+            "Row": 0
+          }
+        ],
+        "seed": 13,
+        "reveals": []
+      },
+      "rewards": {
+        "winner": 20,
+        "second": 10,
+        "third": 5,
+        "fourth": 0,
+        "technical_defeat": 0,
+        "simultaneous_final_defeat": 0
+      },
+      "players": [
+        {
+          "id": "anna",
+          "position": {
+            "X": 0,
+            "Y": 0
+          },
+          "held": [],
+          "carry": 0,
+          "escape_cells": [],
+          "hp": 15,
+          "max_hp": 15,
+          "alive": true,
+          "invulnerable_until_us": 0,
+          "ordinary_capacity": 1,
+          "ordinary_charges": 1,
+          "power_bonus_cells": 0,
+          "base_range_cells": 1,
+          "speed_milli_cells_per_second": 2500,
+          "selected": "small-medkit",
+          "remaining": [
+            {
+              "Item": "small-medkit",
+              "Uses": 1
+            }
+          ],
+          "effects": []
+        },
+        {
+          "id": "boris",
+          "position": {
+            "X": 120000,
+            "Y": 0
+          },
+          "held": [],
+          "carry": 0,
+          "escape_cells": [],
+          "hp": 15,
+          "max_hp": 15,
+          "alive": true,
+          "invulnerable_until_us": 0,
+          "ordinary_capacity": 1,
+          "ordinary_charges": 1,
+          "power_bonus_cells": 0,
+          "base_range_cells": 1,
+          "speed_milli_cells_per_second": 2500,
+          "selected": "small-medkit",
+          "remaining": [
+            {
+              "Item": "small-medkit",
+              "Uses": 1
+            }
+          ],
+          "effects": []
+        }
+      ],
+      "mines": [],
+      "fires": [],
+      "smoke": [],
+      "dynamites": [],
+      "bonuses": []
+    },
+    "spiral_simultaneous": {
+      "now_us": 0,
+      "map": {
+        "code": "r1-open",
+        "rows": [
+          "....+++++",
+          "+++++++++",
+          "+++++++++",
+          "+++++++++",
+          "++++....."
+        ],
+        "spawns": [
+          {
+            "Column": 0,
+            "Row": 0
+          },
+          {
+            "Column": 1,
+            "Row": 0
+          },
+          {
+            "Column": 2,
+            "Row": 0
+          },
+          {
+            "Column": 3,
+            "Row": 0
+          }
+        ],
+        "seed": 11,
+        "reveals": []
+      },
+      "rewards": {
+        "winner": 20,
+        "second": 10,
+        "third": 5,
+        "fourth": 0,
+        "technical_defeat": 0,
+        "simultaneous_final_defeat": 7
+      },
+      "players": [
+        {
+          "id": "anna",
+          "position": {
+            "X": 0,
+            "Y": 0
+          },
+          "held": [],
+          "carry": 0,
+          "escape_cells": [],
+          "hp": 15,
+          "max_hp": 15,
+          "alive": true,
+          "invulnerable_until_us": 0,
+          "ordinary_capacity": 1,
+          "ordinary_charges": 1,
+          "power_bonus_cells": 0,
+          "base_range_cells": 1,
+          "speed_milli_cells_per_second": 2500,
+          "selected": "small-medkit",
+          "remaining": [
+            {
+              "Item": "small-medkit",
+              "Uses": 1
+            }
+          ],
+          "effects": []
+        },
+        {
+          "id": "boris",
+          "position": {
+            "X": 0,
+            "Y": 0
+          },
+          "held": [],
+          "carry": 0,
+          "escape_cells": [],
+          "hp": 15,
+          "max_hp": 15,
+          "alive": true,
+          "invulnerable_until_us": 0,
+          "ordinary_capacity": 1,
+          "ordinary_charges": 1,
+          "power_bonus_cells": 0,
+          "base_range_cells": 1,
+          "speed_milli_cells_per_second": 2500,
+          "selected": "small-medkit",
+          "remaining": [
+            {
+              "Item": "small-medkit",
+              "Uses": 1
+            }
+          ],
+          "effects": []
+        }
+      ],
+      "mines": [],
+      "fires": [],
+      "smoke": [],
+      "dynamites": [],
+      "bonuses": []
+    }
+  }
+}

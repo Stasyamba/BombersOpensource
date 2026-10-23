@@ -1,0 +1,21 @@
+{
+  "extends": "../../../tsconfig.app.json",
+  "compilerOptions": {
+    "allowImportingTsExtensions": true,
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "moduleResolution": "Bundler",
+    "noEmit": true,
+    "resolveJsonModule": true,
+    "tsBuildInfoFile": "../../../node_modules/.cache/l01.tsbuildinfo",
+    "types": []
+  },
+  "include": [
+    "./evidence.ts",
+    "./input-reaction.ts",
+    "./l01-harness.ts",
+    "./protocol.ts",
+    "./render-observation.ts",
+    "./transport.ts",
+    "../../../../tests/fixtures/L01/movement-lab.trace.ts"
+  ]
+}

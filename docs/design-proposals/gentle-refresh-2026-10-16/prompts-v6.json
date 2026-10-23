@@ -1,0 +1,9 @@
+{
+  "date": "2026-10-16",
+  "tool": "built-in image_gen",
+  "file": "variant-b-v6-home.png",
+  "edit_target": "variant-b-v5-home.png",
+  "prompt": "Precise minimal UI edit of the attached BOMBASTERS home mockup. The whole design is nearly approved. Change ONLY the small player profile and sound controls in the UPPER-RIGHT CORNER.\n- Remove the outer rounded rectangle/border/background around the profile control.\n- Remove the separate outer rounded square/border/background around the speaker.\n- Make them read as ONE quiet compact utility row, in the same upper-right position with its right edge aligned to the existing page margin.\n- Reduce the profile text and icon visual size by about20–25 percent; keep readable normal-weight dark-slate \"Игрок · 1 уровень\", a modest person-outline icon and small dropdown chevron. Keep an unobtrusive speaker icon on the same baseline, separated by a little space and at most a very subtle short vertical separator.\n- Keep text contrast readable. No badge, pill, shadow, XP bar, brand logo or new menu.\n- Retain generous invisible click-target space (this is a visual mockup; smaller artwork must not imply tiny targets).\n- The result should look like secondary utility controls, not two floating cards. Play remains the dominant first focal point.\n\nDO NOT change, move, scale, redraw or reinterpret anything outside that upper-right cluster. In particular preserve the exact Play button, energy caption, location artwork, hero, all other Russian copy, footer Bombasters, screen dimensions and overall composition. No extra explanatory text or presentation labels. Only this minor top-right visual-weight adjustment.",
+  "status": "minor visual proposal only",
+  "notes": "Upper-right account and sound retain position but lose separate card frames and use smaller artwork. Actual implementation must retain generous hit areas and visible keyboard focus."
+}

@@ -1,0 +1,110 @@
+import { cp, mkdir, mkdtemp, readdir, readFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { dirname, join, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { spawnSync } from 'node:child_process'
+import { describe, expect, it } from 'vitest'
+
+const testDirectory = dirname(fileURLToPath(import.meta.url))
+const webDirectory = resolve(testDirectory, '../../..')
+const repositoryDirectory = resolve(webDirectory, '..')
+const fixtureDirectory = resolve(repositoryDirectory, 'tests/fixtures/F02')
+
+type CommandResult = ReturnType<typeof spawnSync>
+
+function run(command: string, args: string[], cwd: string, env: NodeJS.ProcessEnv = {}): CommandResult {
+  return spawnSync(command, args, {
+    cwd,
+    encoding: 'utf8',
+    env: { ...process.env, ...env },
+  })
+}
+
+function commandOutput(result: CommandResult) {
+  return `${result.stdout ?? ''}${result.stderr ?? ''}`
+}
+
+async function copyWebSource() {
+  const repositoryCopy = await mkdtemp(join(tmpdir(), 'bombers-f02-lock-copy-'))
+  const directory = join(repositoryCopy, 'web')
+  await mkdir(directory)
+  const files = [
+    'index.html',
+    'package-lock.json',
+    'package.json',
+    'tsconfig.app.json',
+    'tsconfig.json',
+    'tsconfig.node.json',
+    'vite.config.ts',
+  ]
+
+  await Promise.all(files.map((file) => cp(join(webDirectory, file), join(directory, file))))
+  await cp(join(webDirectory, 'src'), join(directory, 'src'), { recursive: true })
+  await cp(join(repositoryDirectory, 'tests/fixtures'), join(repositoryCopy, 'tests/fixtures'), { recursive: true })
+  return directory
+}
+
+async function bundleContents(directory: string): Promise<string[]> {
+  const entries = await readdir(directory, { recursive: true, withFileTypes: true })
+  const files = entries.filter((entry) => entry.isFile()).map((entry) => entry.parentPath === undefined
+    ? join(directory, entry.name)
+    : join(entry.parentPath, entry.name))
+
+  return Promise.all(files.sort().map(async (file) => {
+    const relativePath = file.slice(directory.length + 1)
+    return `${relativePath}\n${await readFile(file, 'utf8')}`
+  }))
+}
+
+describe('F02 release contracts', () => {
+  it('F02-K01: produces identical bundles from two isolated lockfile installs without legacy peer mode', async () => {
+    const firstCopy = await copyWebSource()
+    const secondCopy = await copyWebSource()
+
+    for (const copy of [firstCopy, secondCopy]) {
+      const install = run('npm', ['ci'], copy)
+      expect(commandOutput(install)).not.toContain('ERESOLVE')
+      expect(install.status, commandOutput(install)).toBe(0)
+
+      const build = run('npm', ['run', 'build'], copy, { NODE_ENV: 'production' })
+      expect(commandOutput(build)).toContain('built in')
+      expect(build.status).toBe(0)
+    }
+
+    expect(await bundleContents(join(firstCopy, 'dist'))).toEqual(await bundleContents(join(secondCopy, 'dist')))
+  }, 120_000)
+
+  it('F02-K02: TypeScript returns a nonzero status for the intentional type error fixture', () => {
+    const fixture = join(fixtureDirectory, 'intentional-type-error.ts')
+    const typecheck = run(process.execPath, [
+      join(webDirectory, 'node_modules/typescript/bin/tsc'),
+      '--noEmit',
+      '--strict',
+      fixture,
+    ], webDirectory)
+
+    expect(typecheck.status).not.toBe(0)
+    expect(commandOutput(typecheck)).toContain("Type 'number' is not assignable to type 'string'")
+  })
+
+  it('F02-K03: excludes server and test sentinels from a production bundle', async () => {
+    const outputDirectory = await mkdtemp(join(tmpdir(), 'bombers-f02-secret-build-'))
+    const serverSecret = 'F02_SERVER_SECRET_MUST_NOT_SHIP_91d1c8'
+    const testHook = 'F02_TEST_HOOK_MUST_NOT_SHIP_23ab0e'
+    const build = run(process.execPath, [
+      join(webDirectory, 'node_modules/vite/bin/vite.js'),
+      'build',
+      '--outDir',
+      outputDirectory,
+    ], webDirectory, {
+      F02_SERVER_SECRET: serverSecret,
+      F02_TEST_HOOK: testHook,
+      NODE_ENV: 'production',
+    })
+
+    expect(build.status).toBe(0)
+    const productionBundle = (await bundleContents(outputDirectory)).join('\n')
+    expect(productionBundle).not.toContain(serverSecret)
+    expect(productionBundle).not.toContain(testHook)
+  }, 60_000)
+})

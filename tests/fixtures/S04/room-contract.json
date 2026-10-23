@@ -1,0 +1,34 @@
+{
+  "format": "s04-room-registry/v1",
+  "scope": "create, list, find, join, leave, started admission only",
+  "capacity": {"minimum": 2, "maximum": 4},
+  "title": {
+    "normalization": "NFC",
+    "trim_outer": "U+0020 only",
+    "minimum_code_points": 1,
+    "maximum_code_points": 40,
+    "generated_prefix": "Комната ",
+    "rejects": ["line breaks", "control characters", "format characters"]
+  },
+  "password": {
+	    "private_flag": "CreateRequest.Private explicitly selects public or private; password presence must not infer it",
+    "minimum_code_points": 4,
+    "maximum_code_points": 64,
+    "normalization": "none",
+    "spaces_significant": true,
+    "case_significant": true,
+    "argon2id": {"version": 19, "memory_kib": 65536, "passes": 3, "parallelism": 4, "salt_bytes": 16, "hash_bytes": 32}
+  },
+  "errors": ["ROOM_NOT_FOUND", "ROOM_FULL", "MATCH_STARTED", "WRONG_PASSWORD", "LOCATION_LOCKED", "INSUFFICIENT_ENERGY", "SESSION_ACTIVE", "INVALID_ARGUMENT"],
+  "invariants": [
+    "one current room per profile",
+	    "public RoomView declares whether a password is required but never exposes password material",
+    "room admission requires at least three available energy from the authenticated snapshot but does not reserve, spend, or write economic state",
+    "a same-session member may return without a password and without another slot",
+    "an empty waiting room is removed",
+    "password work is outside registry ownership and admission is rechecked afterwards",
+    "public room data contains no password, digest, salt, session token, or session ID",
+    "list projection is rebuilt from the registry owner and has no TTL authority"
+  ],
+  "deferred": ["readiness", "energy reservation", "match world", "password executor concurrency budget", "transport error envelope"]
+}

@@ -1,0 +1,26 @@
+{
+  "source_artifact": {
+    "path": "docs/implementation-reports/L01/code-4/artifacts/native-receive-repeat-0-render-frame-clock.json",
+    "sha256": "409377a4bf910e3bafc9b798220077fb641583c7f5a99de093d373b04da4ffb4",
+    "update_id": "own-snapshot-server-e1-2-constant-reverse-left"
+  },
+  "representation_uncertainty_ms": 0.1,
+  "captured": {
+    "rendered_at_ms": 815.1999988555908,
+    "raf_frame_timestamp_ms": 815.2,
+    "reported_difference_ms": 0.0000011444091796875,
+    "computed_js_difference_ms": 0.000001144409225162235,
+    "expected_errors": []
+  },
+  "meaningful_false_measurement": {
+    "rendered_at_ms": 815.1999988555908,
+    "raf_frame_timestamp_ms": 816.2,
+    "computed_js_difference_ms": 1.0000011444092252,
+    "expected_errors": ["raf-frame-after-handoff"]
+  },
+  "backwards_cadence": {
+    "prior_raf_frame_timestamp_ms": 815.2,
+    "current_raf_frame_timestamp_ms": 814.2,
+    "expected_error": "render-frame-cadence"
+  }
+}

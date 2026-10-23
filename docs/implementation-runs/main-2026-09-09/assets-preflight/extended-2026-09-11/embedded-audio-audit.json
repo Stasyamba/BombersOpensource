@@ -1,0 +1,102 @@
+[
+  {
+    "file": "reference/Bombers-Client-New/src/engine/data/FuryJoe.swf",
+    "sound_tags": []
+  },
+  {
+    "file": "reference/Bombers-Client-New/src/engine/data/Spider.swf",
+    "sound_tags": []
+  },
+  {
+    "file": "reference/Bombers-Client-New/src/engine/content/locations/l00/monsters/SpiderRed.swf",
+    "sound_tags": []
+  },
+  {
+    "file": "reference/Bombers-Client-New/src/engine/content/locations/l00/monsters/Spider.swf",
+    "sound_tags": []
+  },
+  {
+    "file": "reference/Bombers---development/Client/Bombers/bin-debug/rpc_4.0.0.14159.swf",
+    "sound_tags": []
+  },
+  {
+    "file": "reference/Bombers---development/Client/Bombers/bin-debug/framework_4.0.0.14159.swf",
+    "sound_tags": []
+  },
+  {
+    "file": "reference/Bombers---development/Client/Bombers/bin-debug/Bombers.swf",
+    "sound_tags": []
+  },
+  {
+    "file": "reference/Bombers---development/Client/Bombers/bin-debug/textLayout_1.0.0.595.swf",
+    "sound_tags": []
+  },
+  {
+    "file": "reference/Bombers---development/Client/Bombers/bin-debug/osmf_flex.4.0.0.13495.swf",
+    "sound_tags": []
+  },
+  {
+    "file": "reference/Bombers---development/Client/Bombers/bin-debug/sparkskins_4.0.0.14159.swf",
+    "sound_tags": []
+  },
+  {
+    "file": "reference/Bombers---development/Client/Bombers/bin-debug/spark_4.0.0.14159.swf",
+    "sound_tags": []
+  },
+  {
+    "file": "reference/Bombers---development/Client/Bombers/bin-debug/playerProductInstall.swf",
+    "sound_tags": []
+  },
+  {
+    "file": "reference/Bombers---development/Client/Bombers/libs/trunk.swc",
+    "sound_tags": []
+  },
+  {
+    "file": "reference/Bombers---development/Client/Bombers/libs/apivkontakte.swc",
+    "sound_tags": []
+  },
+  {
+    "file": "reference/Bombers---development/Client/Bombers/libs/as3-signals-v0.7.swc",
+    "sound_tags": []
+  },
+  {
+    "file": "reference/Bombers---development/Client/Bombers/libs/vyana.swc",
+    "sound_tags": []
+  },
+  {
+    "file": "reference/Bombers---development/Client/Bombers/libs/uivkontakte.swc",
+    "sound_tags": []
+  },
+  {
+    "file": "reference/Bombers---development/Client/Bombers/libs/SFS2X_API_AS3.swc",
+    "sound_tags": []
+  },
+  {
+    "file": "reference/Bombers-Client-New/src/engine/content/common/map/fire1.swf",
+    "sound_tags": []
+  },
+  {
+    "file": "reference/Bombers-Client-New/src/engine/content/common/DO/1013.swf",
+    "sound_tags": []
+  },
+  {
+    "file": "reference/Bombers-Client-New/src/engine/content/common/DO/1012.swf",
+    "sound_tags": []
+  },
+  {
+    "file": "reference/Bombers-Client-New/src/engine/content/common/DO/210.swc",
+    "sound_tags": []
+  },
+  {
+    "file": "reference/Bombers-Client-New/src/engine/content/common/bombers/R2D2.swc",
+    "sound_tags": []
+  },
+  {
+    "file": "reference/Bombers-Client-New/src/engine/content/common/bombers/Zombie.swc",
+    "sound_tags": []
+  },
+  {
+    "file": "reference/Bombers-Client-New/src/engine/content/common/bombers/FuryJoe.swc",
+    "sound_tags": []
+  }
+]

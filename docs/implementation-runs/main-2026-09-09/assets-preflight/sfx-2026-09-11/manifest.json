@@ -1,0 +1,115 @@
+{
+  "format": "bombers-sfx-preflight-v1",
+  "effects": [
+    {
+      "code": "ui-click",
+      "file": "ui-click.wav",
+      "duration_seconds": 0.055011337868480725,
+      "sample_rate": 44100,
+      "channels": 1,
+      "sample_format": "pcm_s16le",
+      "peak": 0.2655167094036248,
+      "sha256": "ffcbf74e2edeff4e6745f2a5ca71e493e5eb81a1931aa52715511f2dde026973",
+      "origin": "new deterministic procedural effect; not archival audio"
+    },
+    {
+      "code": "ready-tick",
+      "file": "ready-tick.wav",
+      "duration_seconds": 0.12,
+      "sample_rate": 44100,
+      "channels": 1,
+      "sample_format": "pcm_s16le",
+      "peak": 0.305398284787791,
+      "sha256": "3bd639fceb275038c4a47ffe603267a69f3a4898ab959a290395256edbf85d62",
+      "origin": "new deterministic procedural effect; not archival audio"
+    },
+    {
+      "code": "ready-start",
+      "file": "ready-start.wav",
+      "duration_seconds": 0.24,
+      "sample_rate": 44100,
+      "channels": 1,
+      "sample_format": "pcm_s16le",
+      "peak": 0.34545248328551936,
+      "sha256": "6dabae424614e73f9a19aab6a2a67d3585ebf4ba665c2003934a7c8863bc03df",
+      "origin": "new deterministic procedural effect; not archival audio"
+    },
+    {
+      "code": "bomb-place",
+      "file": "bomb-place.wav",
+      "duration_seconds": 0.14,
+      "sample_rate": 44100,
+      "channels": 1,
+      "sample_format": "pcm_s16le",
+      "peak": 0.4195789677204427,
+      "sha256": "dfe9f9ca83773fa59855fc2b1ac5f57599658e9fed86badb8720b5cda028597d",
+      "origin": "new deterministic procedural effect; not archival audio"
+    },
+    {
+      "code": "explosion",
+      "file": "explosion.wav",
+      "duration_seconds": 0.48,
+      "sample_rate": 44100,
+      "channels": 1,
+      "sample_format": "pcm_s16le",
+      "peak": 0.42,
+      "sha256": "d106e4f4e7687b496791f432933351092c07c926e873bdf61576376b4115b860",
+      "origin": "new deterministic procedural effect; not archival audio"
+    },
+    {
+      "code": "pickup",
+      "file": "pickup.wav",
+      "duration_seconds": 0.23,
+      "sample_rate": 44100,
+      "channels": 1,
+      "sample_format": "pcm_s16le",
+      "peak": 0.3564275620425632,
+      "sha256": "d7d9eb0d326c505545315af872815474e3068ddea14054ad78176d7f14ca0335",
+      "origin": "new deterministic procedural effect; not archival audio"
+    },
+    {
+      "code": "hurt",
+      "file": "hurt.wav",
+      "duration_seconds": 0.16,
+      "sample_rate": 44100,
+      "channels": 1,
+      "sample_format": "pcm_s16le",
+      "peak": 0.38517774178284186,
+      "sha256": "53b27dad87a8ea60ecf73a22d392157cbc2d09813bf8cd14b5542ad13fe6dfb1",
+      "origin": "new deterministic procedural effect; not archival audio"
+    },
+    {
+      "code": "death",
+      "file": "death.wav",
+      "duration_seconds": 0.38,
+      "sample_rate": 44100,
+      "channels": 1,
+      "sample_format": "pcm_s16le",
+      "peak": 0.37984222556622793,
+      "sha256": "7e6b6b8063b1ff093b02fcb545062765823c785b22dcbc28842102d2e153a768",
+      "origin": "new deterministic procedural effect; not archival audio"
+    },
+    {
+      "code": "victory",
+      "file": "victory.wav",
+      "duration_seconds": 0.48,
+      "sample_rate": 44100,
+      "channels": 1,
+      "sample_format": "pcm_s16le",
+      "peak": 0.25306965415109905,
+      "sha256": "582164358a6546cf556ad2b82553465f25cc3fc138f2be49b7517537b7ba831e",
+      "origin": "new deterministic procedural effect; not archival audio"
+    },
+    {
+      "code": "defeat",
+      "file": "defeat.wav",
+      "duration_seconds": 0.42,
+      "sample_rate": 44100,
+      "channels": 1,
+      "sample_format": "pcm_s16le",
+      "peak": 0.3341601299061535,
+      "sha256": "5603837dbf328f33aa854fc3baebfd49c54895f053f838b62a5bd667ca008e01",
+      "origin": "new deterministic procedural effect; not archival audio"
+    }
+  ]
+}

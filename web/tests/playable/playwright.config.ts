@@ -1,0 +1,10 @@
+import { defineConfig } from '@playwright/test'
+
+export default defineConfig({
+  testDir: '..', testMatch: process.env.PLAYABLE_SUITE === 'shop' ? 'playable/single-item*.spec.ts' : process.env.PLAYABLE_SUITE === 'gentle' ? 'playable/gentle*.spec.ts' : process.env.PLAYABLE_SUITE === 'ux' ? 'playable/quick-loop.spec.ts' : process.env.PLAYABLE_SUITE === 'economy' ? 'playable/economy.spec.ts' : process.env.PLAYABLE_SUITE === 'quick-recovery' ? 'playable/quick-recovery.spec.ts' : process.env.PLAYABLE_SUITE === 'quick' ? 'playable/quick-play.spec.ts' : process.env.PLAYABLE_SUITE === 'api' ? 'playable/api-contract.spec.ts' : process.env.PLAYABLE_SUITE === 'transport' ? 'playable/transport.spec.ts' : process.env.PLAYABLE_SUITE === 'notifications' ? 'playable/notifications.spec.ts' : process.env.PLAYABLE_SUITE === 'gear' ? 'playable/original-inventory.spec.ts' : process.env.PLAYABLE_SUITE === 'hud' ? 'playable/original-battle.spec.ts' : process.env.PLAYABLE_SUITE === 'home' ? 'playable/original-home.spec.ts' : process.env.PLAYABLE_SUITE === 'io' ? 'playable/io-isolation.spec.ts' : process.env.PLAYABLE_SUITE === 'recovery' ? 'playable/recovery.spec.ts' : process.env.PLAYABLE_SUITE === 'results' ? 'playable/results.spec.ts' : process.env.PLAYABLE_SUITE === 'rooms' ? 'playable/rooms.spec.ts' : process.env.PLAYABLE_SUITE === 'visuals' ? 'playable/hero-visuals.spec.ts' : process.env.PLAYABLE_SUITE === 'p2' ? 'p2/delayed-websocket.spec.ts' : process.env.PLAYABLE_SUITE === 'p4' ? 'playable/touch.spec.ts' : process.env.PLAYABLE_SUITE === 'content' ? ['playable/content.spec.ts', 'playable/castle.spec.ts'] : 'playable/smoke.spec.ts', timeout: 90_000, workers: 1, retries: 0,
+  outputDir: process.env.PLAYABLE_RESULT_DIR,
+  grep: process.env.PLAYABLE_GREP ? new RegExp(process.env.PLAYABLE_GREP) : undefined,
+  reporter: [['list'], ['json', { outputFile: process.env.PLAYABLE_REPORT_FILE }]],
+  use: { baseURL: process.env.PLAYABLE_BASE_URL, browserName: 'chromium', channel: 'chrome', headless: true, screenshot: 'only-on-failure',
+    launchOptions: { args: process.platform === 'darwin' ? ['--disable-updater-scheduler'] : [] } },
+})

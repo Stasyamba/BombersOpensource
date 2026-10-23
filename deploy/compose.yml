@@ -1,0 +1,80 @@
+name: ${COMPOSE_PROJECT_NAME:-bombers-playable}
+services:
+  db:
+    profiles: [managed-db]
+    image: postgres:18.1-trixie@sha256:1090bc3a8ccfb0b55f78a494d76f8d603434f7e4553543d6e807bc7bd6bbd17f
+    environment:
+      POSTGRES_USER: bombers
+      POSTGRES_DB: bombers
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-}
+    volumes:
+      - profiles:/var/lib/postgresql
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -U bombers -d bombers']
+      interval: 2s
+      timeout: 2s
+      retries: 30
+    restart: unless-stopped
+  app:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+      secrets: [npm_ca]
+      args:
+        BOMBERS_BUILD_VERSION: ${BOMBERS_BUILD_VERSION:-development}
+    environment:
+      DATABASE_URL: ${DATABASE_URL:-}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-}
+      BOMBERS_COOKIE_SECURE: ${BOMBERS_COOKIE_SECURE:-false}
+      BOMBERS_TELEMETRY_DIR: ${BOMBERS_TELEMETRY_DIR:-/app/telemetry}
+      BOMBERS_DIAGNOSTICS_TOKEN: ${BOMBERS_DIAGNOSTICS_TOKEN:-}
+      BOMBERS_BOTS_URL: http://bots:18103
+      BOMBERS_BOTS_CONTROL_TOKEN: ${BOMBERS_BOTS_CONTROL_TOKEN:-}
+      BOMBERS_BOTS_GAME_TOKEN: ${BOMBERS_BOTS_GAME_TOKEN:-}
+      BOMBERS_BOT_CATALOG: ${BOMBERS_BOT_CATALOG:-}
+      BOMBERS_BOT_POOL_SIZE: ${BOMBERS_BOT_POOL_SIZE:-306}
+      BOMBERS_QUICK_FIRST_BOT_DELAY: ${BOMBERS_QUICK_FIRST_BOT_DELAY:-5s}
+      BOMBERS_QUICK_NEXT_BOT_INTERVAL: ${BOMBERS_QUICK_NEXT_BOT_INTERVAL:-5s}
+      BOMBERS_QUICK_FALLBACK_WAIT: ${BOMBERS_QUICK_FALLBACK_WAIT:-20s}
+    volumes:
+      - telemetry:/app/telemetry
+    ports:
+      - '${BOMBERS_BIND:-127.0.0.1}:${BOMBERS_PORT:-4303}:18102'
+    extra_hosts:
+      - host.docker.internal:host-gateway
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    restart: unless-stopped
+  bots:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+      secrets: [npm_ca]
+      args:
+        BOMBERS_BUILD_VERSION: ${BOMBERS_BUILD_VERSION:-development}
+    entrypoint: ["/usr/local/bin/bots"]
+    environment:
+      BOMBERS_BOTS_LISTEN_ADDR: 0.0.0.0:18103
+      BOMBERS_GAME_BASE_URL: http://app:18102
+      BOMBERS_BOTS_CONTROL_TOKEN: ${BOMBERS_BOTS_CONTROL_TOKEN:-}
+      BOMBERS_BOTS_GAME_TOKEN: ${BOMBERS_BOTS_GAME_TOKEN:-}
+      BOMBERS_BOT_CATALOG: ${BOMBERS_BOT_CATALOG:-}
+      BOMBERS_BOTS_CAPACITY: ${BOMBERS_BOTS_CAPACITY:-32}
+    healthcheck:
+      test: [CMD, "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:18103/healthz"]
+      interval: 2s
+      timeout: 2s
+      retries: 15
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    restart: unless-stopped
+volumes:
+  profiles:
+  telemetry:
+secrets:
+  npm_ca:
+    file: ${BOMBERS_NPM_CA_FILE:-./empty-ca.pem}

@@ -1,0 +1,80 @@
+[
+  {
+    "id": "END-01",
+    "participants": [{"id": "anna", "confirmed_loot": [{"kind": "gold", "amount": 5}]}, {"id": "boris"}, {"id": "clara"}, {"id": "dima"}],
+    "batches": [
+      {"id": "end-01/first", "eliminations": [{"participant_id": "anna", "cause": "normal_death"}], "expect": {"result": {"Status": "in_progress"}, "participants": [{"id": "anna", "status": "defeat", "place": {"From": 4, "To": 4}, "awarded_xp": 0, "energy_refund": 0, "elimination_batch_id": "end-01/first", "elimination_cause": "normal_death"}, {"id": "boris", "status": "alive", "place": {}, "awarded_xp": 0, "energy_refund": 0}, {"id": "clara", "status": "alive", "place": {}, "awarded_xp": 0, "energy_refund": 0}, {"id": "dima", "status": "alive", "place": {}, "awarded_xp": 0, "energy_refund": 0}]}},
+      {"id": "end-01/second", "eliminations": [{"participant_id": "boris", "cause": "normal_death"}], "expect": {"result": {"Status": "in_progress"}, "participants": [{"id": "anna", "status": "defeat", "place": {"From": 4, "To": 4}, "awarded_xp": 0, "energy_refund": 0, "elimination_batch_id": "end-01/first", "elimination_cause": "normal_death"}, {"id": "boris", "status": "defeat", "place": {"From": 3, "To": 3}, "awarded_xp": 5, "energy_refund": 0, "elimination_batch_id": "end-01/second", "elimination_cause": "normal_death"}, {"id": "clara", "status": "alive", "place": {}, "awarded_xp": 0, "energy_refund": 0}, {"id": "dima", "status": "alive", "place": {}, "awarded_xp": 0, "energy_refund": 0}]}},
+      {"id": "end-01/final", "eliminations": [{"participant_id": "clara", "cause": "normal_death"}], "expect": {"result": {"Status": "finished", "WinnerID": "dima"}, "participants": [{"id": "anna", "status": "defeat", "place": {"From": 4, "To": 4}, "awarded_xp": 0, "energy_refund": 0, "elimination_batch_id": "end-01/first", "elimination_cause": "normal_death"}, {"id": "boris", "status": "defeat", "place": {"From": 3, "To": 3}, "awarded_xp": 5, "energy_refund": 0, "elimination_batch_id": "end-01/second", "elimination_cause": "normal_death"}, {"id": "clara", "status": "defeat", "place": {"From": 2, "To": 2}, "awarded_xp": 10, "energy_refund": 0, "elimination_batch_id": "end-01/final", "elimination_cause": "normal_death"}, {"id": "dima", "status": "winner", "place": {"From": 1, "To": 1}, "awarded_xp": 20, "energy_refund": 0}]}}
+    ]
+  },
+  {
+    "id": "END-02",
+    "participants": [{"id": "anna"}, {"id": "boris"}],
+    "batches": [
+      {"id": "end-02/simultaneous-final", "eliminations": [{"participant_id": "anna", "cause": "normal_death"}, {"participant_id": "boris", "cause": "normal_death"}], "expect": {"result": {"Status": "finished"}, "participants": [{"id": "anna", "status": "defeat", "place": {"From": 1, "To": 2}, "awarded_xp": 0, "energy_refund": 0, "elimination_batch_id": "end-02/simultaneous-final", "elimination_cause": "normal_death"}, {"id": "boris", "status": "defeat", "place": {"From": 1, "To": 2}, "awarded_xp": 0, "energy_refund": 0, "elimination_batch_id": "end-02/simultaneous-final", "elimination_cause": "normal_death"}]}}
+    ]
+  },
+  {
+    "id": "END-03",
+    "participants": [{"id": "anna"}, {"id": "boris"}, {"id": "clara"}, {"id": "dima"}],
+    "batches": [
+      {"id": "end-03/shared-third-fourth", "eliminations": [{"participant_id": "anna", "cause": "normal_death"}, {"participant_id": "boris", "cause": "normal_death"}], "expect": {"result": {"Status": "in_progress"}, "participants": [{"id": "anna", "status": "defeat", "place": {"From": 3, "To": 4}, "awarded_xp": 0, "energy_refund": 0, "elimination_batch_id": "end-03/shared-third-fourth", "elimination_cause": "normal_death"}, {"id": "boris", "status": "defeat", "place": {"From": 3, "To": 4}, "awarded_xp": 0, "energy_refund": 0, "elimination_batch_id": "end-03/shared-third-fourth", "elimination_cause": "normal_death"}, {"id": "clara", "status": "alive", "place": {}, "awarded_xp": 0, "energy_refund": 0}, {"id": "dima", "status": "alive", "place": {}, "awarded_xp": 0, "energy_refund": 0}]}}
+    ]
+  },
+  {
+    "id": "G12-SHARED-2-3",
+    "participants": [{"id": "anna"}, {"id": "boris"}, {"id": "clara"}, {"id": "dima"}],
+    "batches": [
+      {"id": "g12-shared-2-3/fourth", "eliminations": [{"participant_id": "anna", "cause": "normal_death"}], "expect": {"result": {"Status": "in_progress"}, "participants": [{"id": "anna", "status": "defeat", "place": {"From": 4, "To": 4}, "awarded_xp": 0, "energy_refund": 0, "elimination_batch_id": "g12-shared-2-3/fourth", "elimination_cause": "normal_death"}, {"id": "boris", "status": "alive", "place": {}, "awarded_xp": 0, "energy_refund": 0}, {"id": "clara", "status": "alive", "place": {}, "awarded_xp": 0, "energy_refund": 0}, {"id": "dima", "status": "alive", "place": {}, "awarded_xp": 0, "energy_refund": 0}]}},
+      {"id": "g12-shared-2-3/simultaneous", "eliminations": [{"participant_id": "boris", "cause": "normal_death"}, {"participant_id": "clara", "cause": "normal_death"}], "expect": {"result": {"Status": "finished", "WinnerID": "dima"}, "participants": [{"id": "anna", "status": "defeat", "place": {"From": 4, "To": 4}, "awarded_xp": 0, "energy_refund": 0, "elimination_batch_id": "g12-shared-2-3/fourth", "elimination_cause": "normal_death"}, {"id": "boris", "status": "defeat", "place": {"From": 2, "To": 3}, "awarded_xp": 5, "energy_refund": 0, "elimination_batch_id": "g12-shared-2-3/simultaneous", "elimination_cause": "normal_death"}, {"id": "clara", "status": "defeat", "place": {"From": 2, "To": 3}, "awarded_xp": 5, "energy_refund": 0, "elimination_batch_id": "g12-shared-2-3/simultaneous", "elimination_cause": "normal_death"}, {"id": "dima", "status": "winner", "place": {"From": 1, "To": 1}, "awarded_xp": 20, "energy_refund": 0}]}}
+    ]
+  },
+  {
+    "id": "G12-VOLUNTARY-LEAVE-2-3",
+    "participants": [{"id": "anna"}, {"id": "boris", "confirmed_loot": [{"kind": "gold", "amount": 5}]}, {"id": "clara", "confirmed_loot": [{"kind": "crystal", "amount": 2}]}, {"id": "dima"}],
+    "batches": [
+      {"id": "g12-voluntary-leave/fourth", "eliminations": [{"participant_id": "anna", "cause": "normal_death"}], "expect": {"result": {"Status": "in_progress"}, "participants": [{"id": "anna", "status": "defeat", "place": {"From": 4, "To": 4}, "awarded_xp": 0, "energy_refund": 0, "elimination_batch_id": "g12-voluntary-leave/fourth", "elimination_cause": "normal_death"}, {"id": "boris", "status": "alive", "place": {}, "awarded_xp": 0, "energy_refund": 0}, {"id": "clara", "status": "alive", "place": {}, "awarded_xp": 0, "energy_refund": 0}, {"id": "dima", "status": "alive", "place": {}, "awarded_xp": 0, "energy_refund": 0}]}},
+      {"id": "g12-voluntary-leave/third", "eliminations": [{"participant_id": "boris", "cause": "voluntary_leave"}], "expect": {"result": {"Status": "in_progress"}, "participants": [{"id": "anna", "status": "defeat", "place": {"From": 4, "To": 4}, "awarded_xp": 0, "energy_refund": 0, "elimination_batch_id": "g12-voluntary-leave/fourth", "elimination_cause": "normal_death"}, {"id": "boris", "status": "defeat", "place": {"From": 3, "To": 3}, "awarded_xp": 0, "energy_refund": 0, "elimination_batch_id": "g12-voluntary-leave/third", "elimination_cause": "voluntary_leave"}, {"id": "clara", "status": "alive", "place": {}, "awarded_xp": 0, "energy_refund": 0}, {"id": "dima", "status": "alive", "place": {}, "awarded_xp": 0, "energy_refund": 0}]}},
+      {"id": "g12-voluntary-leave/second", "eliminations": [{"participant_id": "clara", "cause": "voluntary_leave"}], "expect": {"result": {"Status": "finished", "WinnerID": "dima"}, "participants": [{"id": "anna", "status": "defeat", "place": {"From": 4, "To": 4}, "awarded_xp": 0, "energy_refund": 0, "elimination_batch_id": "g12-voluntary-leave/fourth", "elimination_cause": "normal_death"}, {"id": "boris", "status": "defeat", "place": {"From": 3, "To": 3}, "awarded_xp": 0, "energy_refund": 0, "elimination_batch_id": "g12-voluntary-leave/third", "elimination_cause": "voluntary_leave"}, {"id": "clara", "status": "defeat", "place": {"From": 2, "To": 2}, "awarded_xp": 0, "energy_refund": 0, "elimination_batch_id": "g12-voluntary-leave/second", "elimination_cause": "voluntary_leave"}, {"id": "dima", "status": "winner", "place": {"From": 1, "To": 1}, "awarded_xp": 20, "energy_refund": 0}]}}
+    ]
+  },
+  {
+    "id": "END-04",
+    "participants": [{"id": "anna"}, {"id": "boris"}, {"id": "clara"}, {"id": "dima"}],
+    "batches": [
+      {"id": "end-04/opening", "eliminations": [{"participant_id": "anna", "cause": "normal_death"}, {"participant_id": "boris", "cause": "normal_death"}], "expect": {"result": {"Status": "in_progress"}, "participants": [{"id": "anna", "status": "defeat", "place": {"From": 3, "To": 4}, "awarded_xp": 0, "energy_refund": 0, "elimination_batch_id": "end-04/opening", "elimination_cause": "normal_death"}, {"id": "boris", "status": "defeat", "place": {"From": 3, "To": 4}, "awarded_xp": 0, "energy_refund": 0, "elimination_batch_id": "end-04/opening", "elimination_cause": "normal_death"}, {"id": "clara", "status": "alive", "place": {}, "awarded_xp": 0, "energy_refund": 0}, {"id": "dima", "status": "alive", "place": {}, "awarded_xp": 0, "energy_refund": 0}]}},
+      {"id": "end-04/simultaneous-final", "eliminations": [{"participant_id": "clara", "cause": "normal_death"}, {"participant_id": "dima", "cause": "normal_death"}], "expect": {"result": {"Status": "finished"}, "participants": [{"id": "anna", "status": "defeat", "place": {"From": 3, "To": 4}, "awarded_xp": 0, "energy_refund": 0, "elimination_batch_id": "end-04/opening", "elimination_cause": "normal_death"}, {"id": "boris", "status": "defeat", "place": {"From": 3, "To": 4}, "awarded_xp": 0, "energy_refund": 0, "elimination_batch_id": "end-04/opening", "elimination_cause": "normal_death"}, {"id": "clara", "status": "defeat", "place": {"From": 1, "To": 2}, "awarded_xp": 0, "energy_refund": 0, "elimination_batch_id": "end-04/simultaneous-final", "elimination_cause": "normal_death"}, {"id": "dima", "status": "defeat", "place": {"From": 1, "To": 2}, "awarded_xp": 0, "energy_refund": 0, "elimination_batch_id": "end-04/simultaneous-final", "elimination_cause": "normal_death"}]}}
+    ]
+  },
+  {
+    "id": "END-05",
+    "participants": [{"id": "anna"}, {"id": "boris"}],
+    "batches": [
+      {"id": "end-05/technical-timeout", "eliminations": [{"participant_id": "anna", "cause": "technical_timeout"}], "expect": {"result": {"Status": "finished", "WinnerID": "boris"}, "participants": [{"id": "anna", "status": "technical_defeat", "place": {"From": 2, "To": 2}, "awarded_xp": 0, "energy_refund": 0, "elimination_batch_id": "end-05/technical-timeout", "elimination_cause": "technical_timeout"}, {"id": "boris", "status": "winner", "place": {"From": 1, "To": 1}, "awarded_xp": 20, "energy_refund": 0}]}}
+    ]
+  },
+  {
+    "id": "END-06",
+    "participants": [{"id": "anna"}, {"id": "boris"}, {"id": "clara"}],
+    "batches": [
+      {"id": "end-06/ordinary-death", "eliminations": [{"participant_id": "anna", "cause": "normal_death"}], "expect": {"result": {"Status": "in_progress"}, "participants": [{"id": "anna", "status": "defeat", "place": {"From": 3, "To": 3}, "awarded_xp": 5, "energy_refund": 0, "elimination_batch_id": "end-06/ordinary-death", "elimination_cause": "normal_death"}, {"id": "boris", "status": "alive", "place": {}, "awarded_xp": 0, "energy_refund": 0}, {"id": "clara", "status": "alive", "place": {}, "awarded_xp": 0, "energy_refund": 0}]}},
+      {"id": "end-06/late-timeout-for-already-dead", "eliminations": [{"participant_id": "anna", "cause": "technical_timeout"}], "expect": {"result": {"Status": "in_progress"}, "participants": [{"id": "anna", "status": "defeat", "place": {"From": 3, "To": 3}, "awarded_xp": 5, "energy_refund": 0, "elimination_batch_id": "end-06/ordinary-death", "elimination_cause": "normal_death"}, {"id": "boris", "status": "alive", "place": {}, "awarded_xp": 0, "energy_refund": 0}, {"id": "clara", "status": "alive", "place": {}, "awarded_xp": 0, "energy_refund": 0}]}}
+    ]
+  },
+  {
+    "id": "END-07",
+    "participants": [{"id": "anna"}, {"id": "boris"}],
+    "batches": [
+      {"id": "end-07/final", "eliminations": [{"participant_id": "anna", "cause": "normal_death"}], "expect": {"result": {"Status": "finished", "WinnerID": "boris"}, "participants": [{"id": "anna", "status": "defeat", "place": {"From": 2, "To": 2}, "awarded_xp": 10, "energy_refund": 0, "elimination_batch_id": "end-07/final", "elimination_cause": "normal_death"}, {"id": "boris", "status": "winner", "place": {"From": 1, "To": 1}, "awarded_xp": 20, "energy_refund": 0}]}},
+      {"id": "end-07/late-bomb", "eliminations": [{"participant_id": "boris", "cause": "normal_death"}], "expect": {"result": {"Status": "finished", "WinnerID": "boris"}, "participants": [{"id": "anna", "status": "defeat", "place": {"From": 2, "To": 2}, "awarded_xp": 10, "energy_refund": 0, "elimination_batch_id": "end-07/final", "elimination_cause": "normal_death"}, {"id": "boris", "status": "winner", "place": {"From": 1, "To": 1}, "awarded_xp": 20, "energy_refund": 0}]}}
+    ]
+  },
+  {
+    "id": "END-08",
+    "participants": [{"id": "anna"}, {"id": "boris"}],
+    "batches": [
+      {"id": "end-08/new-match-fresh-state", "eliminations": [{"participant_id": "anna", "cause": "normal_death"}], "expect": {"result": {"Status": "finished", "WinnerID": "boris"}, "participants": [{"id": "anna", "status": "defeat", "place": {"From": 2, "To": 2}, "awarded_xp": 10, "energy_refund": 0, "elimination_batch_id": "end-08/new-match-fresh-state", "elimination_cause": "normal_death"}, {"id": "boris", "status": "winner", "place": {"From": 1, "To": 1}, "awarded_xp": 20, "energy_refund": 0}]}}
+    ]
+  }
+]

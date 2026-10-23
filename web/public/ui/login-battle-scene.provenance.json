@@ -1,0 +1,112 @@
+{
+  "kind": "controlled visual wire fixture rendered by actual DOM/CSS playable renderer; not a naturally observed match or server mechanics test",
+  "source": "13ba68f7b39edc11242664f6021b2b8c4a71ff0b",
+  "seed": 1,
+  "arena": "fields-1",
+  "utc": "2026-10-16T20:01:59.719Z",
+  "heroes": [
+    {
+      "code": "joe",
+      "x": 12,
+      "y": 5
+    },
+    {
+      "code": "r2-d3",
+      "x": 11,
+      "y": 6
+    },
+    {
+      "code": "zombie",
+      "x": 15,
+      "y": 5
+    }
+  ],
+  "bomb": {
+    "x": 13,
+    "y": 5
+  },
+  "fire": [
+    {
+      "x": 14,
+      "y": 5
+    },
+    {
+      "x": 14,
+      "y": 6
+    },
+    {
+      "x": 14,
+      "y": 7
+    }
+  ],
+  "clearedCrates": [
+    "11,5",
+    "14,6",
+    "14,7"
+  ],
+  "capture": {
+    "arena": {
+      "x": 278.359375,
+      "y": 84,
+      "width": 680,
+      "height": 440
+    },
+    "clip": {
+      "x": 638.359375,
+      "y": 224,
+      "width": 320,
+      "height": 266.6666666666667
+    },
+    "hiddenOnlyForCapture": "nickname and numeric health labels"
+  },
+  "constraints": "original hard walls, tiles, hero layers, bomb/fire PNG retained; no actor in fire or on a hard wall; no production hooks/history/economy edits",
+  "file": "login-battle-scene.png",
+  "png_sha256": "359e516a99bcd9dfad44962ef8b4035bd6610079e99df77dc606f589f99c0899",
+  "pixel_dimensions": {
+    "width": 320,
+    "height": 266
+  },
+  "capture_source": "web/test-results/playable-71622_5632/artifacts/scene-capture-a-staged-bat-70538-rough-the-existing-renderer/login-battle-scene.png",
+  "capture_report": "web/test-results/playable-71622_5632/results.json",
+  "fixture_recipe": "web/tests/playable/gentle-login-scene.spec.ts",
+  "original_renderer": "web/src/PlayableApp.tsx + web/src/ui/original/OriginalBattle.tsx",
+  "asset_origin": "Original fields, Joe/R2-D3/Zombie layer PNG, ordinary bomb and original explosion PNG; no generated art",
+  "crop_guarantee": "All3hero cells,bomb and full3-cell fire lie inside the common desktop1.2/touch2.0 crop",
+  "features": [
+    {
+      "kind": "joe",
+      "x": 120,
+      "y": 60,
+      "width": 40,
+      "height": 40
+    },
+    {
+      "kind": "r2-d3",
+      "x": 80,
+      "y": 100,
+      "width": 40,
+      "height": 40
+    },
+    {
+      "kind": "zombie",
+      "x": 240,
+      "y": 60,
+      "width": 40,
+      "height": 40
+    },
+    {
+      "kind": "bomb",
+      "x": 160,
+      "y": 60,
+      "width": 40,
+      "height": 40
+    },
+    {
+      "kind": "fire",
+      "x": 200,
+      "y": 60,
+      "width": 40,
+      "height": 120
+    }
+  ]
+}

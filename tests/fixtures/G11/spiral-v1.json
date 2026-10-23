@@ -1,0 +1,30 @@
+{
+  "version": "g11-spiral/v1",
+  "units": "match_relative_microseconds",
+  "start_delay_us": 90000000,
+  "interval_us": 1250000,
+  "order_fixture": {
+    "width_cells": 5,
+    "height_cells": 4,
+    "cells": [
+      {"col": 0, "row": 0}, {"col": 1, "row": 0}, {"col": 2, "row": 0}, {"col": 3, "row": 0}, {"col": 4, "row": 0},
+      {"col": 4, "row": 1}, {"col": 4, "row": 2}, {"col": 4, "row": 3}, {"col": 3, "row": 3}, {"col": 2, "row": 3},
+      {"col": 1, "row": 3}, {"col": 0, "row": 3}, {"col": 0, "row": 2}, {"col": 0, "row": 1}, {"col": 1, "row": 1},
+      {"col": 2, "row": 1}, {"col": 3, "row": 1}, {"col": 3, "row": 2}, {"col": 2, "row": 2}, {"col": 1, "row": 2}
+    ]
+  },
+  "exact_edges": {
+    "before_first_us": 89999999,
+    "first_us": 90000000,
+    "before_second_us": 91249999,
+    "second_us": 91250000,
+    "skipped_frame_us": 95000000,
+    "due_through_skipped_frame": 5
+  },
+  "mapstate_overlap": {
+    "map_code": "fields-1",
+    "cell": {"col": 2, "row": 0},
+    "crate_effect_id": "ordinary-crate-expiry",
+    "due_at_us": 92500000
+  }
+}

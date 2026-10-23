@@ -1,0 +1,23 @@
+{
+  "version": "bombers.fixture-negative-expectations/v1",
+  "cases": [
+    { "fixture": "invalid-version.json", "error": { "code": "unsupported_version", "field": "version" } },
+    { "fixture": "invalid-units.json", "error": { "code": "invalid_units", "field": "units" } },
+    { "fixture": "unknown-field.json", "error": { "code": "unknown_field", "field": "$.unexpected" } },
+    { "fixture": "invalid-nested-unknown.json", "error": { "code": "unknown_field", "field": "content.movement.unexpected" } },
+    { "fixture": "invalid-missing-phase.json", "error": { "code": "schema_violation", "field": "$.phase" } },
+    { "fixture": "invalid-wrong-type.json", "error": { "code": "schema_violation", "field": "content.movement.duration_us" } },
+    { "fixture": "invalid-seed.json", "error": { "code": "schema_violation", "field": "seed" } },
+    { "fixture": "invalid-phase.json", "error": { "code": "schema_violation", "field": "phase" } },
+    { "fixture": "invalid-out-of-range.json", "error": { "code": "out_of_range", "field": "content.movement.start.x" } },
+    { "fixture": "invalid-movement-scene-nested-unknown.json", "error": { "code": "unknown_field", "field": "content.movement_scene.actor.unexpected" } },
+    { "fixture": "invalid-movement-scene-missing-bomb-state.json", "error": { "code": "schema_violation", "field": "content.movement_scene.bombs[0].state" } },
+    { "fixture": "invalid-movement-scene-unordered-inputs.json", "error": { "code": "schema_violation", "field": "content.movement_scene.inputs[1].at_us" } },
+    { "fixture": "invalid-movement-scene-missing-owner-id.json", "error": { "code": "schema_violation", "field": "content.movement_scene.bombs[0].owner_id" } },
+    { "fixture": "invalid-movement-scene-ambiguous-topology.json", "error": { "code": "schema_violation", "field": "content.movement_scene.map.cells[3]" } },
+    { "fixture": "invalid-movement-scene-out-of-bounds-topology.json", "error": { "code": "schema_violation", "field": "content.movement_scene.map.cells[3]" } },
+    { "fixture": "invalid-movement-scene-missing-cell.json", "error": { "code": "schema_violation", "field": "content.movement_scene.map.cells" } },
+    { "fixture": "invalid-movement-scene-start-mismatch.json", "error": { "code": "schema_violation", "field": "content.movement_scene.actor.position" } },
+    { "fixture": "invalid-movement-scene-equal-input-times.json", "error": { "code": "schema_violation", "field": "content.movement_scene.inputs[1].at_us" } }
+  ]
+}

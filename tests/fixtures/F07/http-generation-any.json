@@ -1,0 +1,8 @@
+{
+  "version": "bombers.ci-manifest/v1",
+  "scope": "full",
+  "require_git_head": true,
+  "pins": {"go":"1.26.8","node":"22.20.0","npm":"10.9.3","postgres_image":"postgres:18.1-trixie@sha256:1090bc3a8ccfb0b55f78a494d76f8d603434f7e4553543d6e807bc7bd6bbd17f","golangci_lint":"2.12.2","govulncheck":"1.8.0"},
+  "checks": [],
+  "deferred_checks": [{"id":"public-http-generation","kind":"http_generation","required_for_full_readiness":true,"claimed_state":"passed","http_generation":{"openapi":"tests/fixtures/F07/http-fakes/minimal-openapi.yaml","shared_examples":["tests/fixtures/F07/http-fakes/shared-positive.json","tests/fixtures/F07/http-fakes/shared-negative.json"],"generated":"tests/fixtures/F07/http-fakes/generated-any.ts","provenance":{"source_revision":"actual","oapi_codegen":"2.8.0","openapi_typescript":"7.13.0","ajv":"8.20.0"},"regeneration_evidence":"no_diff"}}]
+}

@@ -1,0 +1,31 @@
+{
+  "version": "g13-world-compose/chronology-regressions-v9",
+  "time_unit": "match-relative integer microseconds",
+  "speed_pickup": {
+    "contact_at_us": 200000,
+    "contact_x": 20000,
+    "until_us": 400000,
+    "base_speed_units_per_second": 100000,
+    "boosted_speed_units_per_second": 105000,
+    "remaining_us": 200000,
+    "remaining_distance": 21000,
+    "expected_x": 41000
+  },
+  "lethal_fire": {
+    "contact_at_us": 100000,
+    "contact_x": 10000,
+    "until_us": 800000,
+    "health_before": 5,
+    "damage": 5
+  },
+  "later_fire_after_speed": {
+    "cell": {"col": 2, "row": 0},
+    "contact_x": 50000,
+    "stale_contact_at_us": 500000,
+    "recomputed_contact_at_us": 485715,
+    "until_us": 600000,
+    "expected_x": 62000,
+    "health_after": 10,
+    "immunity_until_us": 3485715
+  }
+}

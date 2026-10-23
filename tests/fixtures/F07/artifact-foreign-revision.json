@@ -1,0 +1,17 @@
+{
+  "version": "bombers.ci-manifest/v1",
+  "scope": "current",
+  "require_git_head": true,
+  "pins": {
+    "go": "1.26.8", "node": "22.20.0", "npm": "10.9.3",
+    "postgres_image": "postgres:18.1-trixie@sha256:1090bc3a8ccfb0b55f78a494d76f8d603434f7e4553543d6e807bc7bd6bbd17f",
+    "golangci_lint": "2.12.2", "govulncheck": "1.8.0"
+  },
+  "checks": [
+    { "id": "artifact-retention", "kind": "synthetic_orchestration_probe", "required": true, "working_directory": ".", "command": ["/bin/sh", "-c", "exit 0"] }
+  ],
+  "artifacts": [
+    { "path": "tests/fixtures/F07/retained-artifact.txt", "expected_source_revision": "0000000000000000000000000000000000000000" }
+  ],
+  "deferred_checks": []
+}

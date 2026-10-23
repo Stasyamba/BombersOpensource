@@ -1,0 +1,718 @@
+{
+  "status": "PREFLIGHT_ONLY_NOT_W07_ACCEPTANCE",
+  "reference_repository": "Bombers-Client-New",
+  "reference_commit": "e4ac8519f332fec311d887f693e719fd3d595c03",
+  "common_content_embeds": [
+    {
+      "source": "src/engine/content/common/DO/00.png",
+      "exists": true,
+      "sha256": "ad9cad9cd1a7b6f14502d2a16968d2e010cf0d1bd6a2d5b54bc55a5e2ff4f523",
+      "bytes": 4802
+    },
+    {
+      "source": "src/engine/content/common/DO/01.png",
+      "exists": true,
+      "sha256": "9a8cd9ff30f1927a8d79dd01e7fb7a9056d2c3bfedb8a4c605ae98299a8e7bb3",
+      "bytes": 5822
+    },
+    {
+      "source": "src/engine/content/common/DO/03.png",
+      "exists": true,
+      "sha256": "90d974c1c934788f502aee3e314d8c84410b18252abcfc0c42dd4526770bce13",
+      "bytes": 6452
+    },
+    {
+      "source": "src/engine/content/common/DO/41.png",
+      "exists": true,
+      "sha256": "0c15d3d97b38374a8c0cfcd5bb639ec80a14591677a61f9ba9c205889985a19a",
+      "bytes": 5609
+    },
+    {
+      "source": "src/engine/content/common/DO/100.3.png",
+      "exists": true,
+      "sha256": "8b7c6424a48395fed13c8bb27f941f3e5a9488b34a66c3dcae585d2e1bee713c",
+      "bytes": 5505
+    },
+    {
+      "source": "src/engine/content/common/DO/101.png",
+      "exists": true,
+      "sha256": "28c1c1ef8600af438e665730c724fa858182850141c8391a7e57635e23350061",
+      "bytes": 4841
+    },
+    {
+      "source": "src/engine/content/common/DO/1011.png",
+      "exists": true,
+      "sha256": "eb62d4f8cbb7ae23cc204cf17f13c9e6acf2318f92ae475b0058d181d52218c6",
+      "bytes": 3420
+    },
+    {
+      "source": "src/engine/content/common/DO/1012.swf",
+      "exists": true,
+      "sha256": "a54cedbeec974419f461cacfe5cb6dc67178ae1fd7271ea3f21a0921567c1bd5",
+      "bytes": 7717
+    },
+    {
+      "source": "src/engine/content/common/DO/1013.swf",
+      "exists": true,
+      "sha256": "c5f058ade80dbfa6a5c8298e63ffe1707e336cb1dc12574db5d9075c430a70db",
+      "bytes": 7703
+    },
+    {
+      "source": "src/engine/content/common/DO/102.png",
+      "exists": true,
+      "sha256": "8ad8c40a6970f4c41974d04dbe5d8432c43089209d0acb1ba7fbf68958071c6e",
+      "bytes": 5216
+    },
+    {
+      "source": "src/engine/content/common/DO/103.png",
+      "exists": true,
+      "sha256": "d97c3d121ae9048fbdfdb9b573707a0f37e814ff7635349feb173a11220067b2",
+      "bytes": 5052
+    },
+    {
+      "source": "src/engine/content/common/DO/104.png",
+      "exists": true,
+      "sha256": "d56b7c38005a1b12d45c2d565baef7ff5aa4059151b3c6ed456ab2861d579a99",
+      "bytes": 4874
+    },
+    {
+      "source": "src/engine/content/common/DO/106.1.png",
+      "exists": true,
+      "sha256": "cb394e957e246dfd47c9f27b79c07c26aebf9a531a0709831f8ad00afe1106a7",
+      "bytes": 5126
+    },
+    {
+      "source": "src/engine/content/common/DO/106.10.png",
+      "exists": true,
+      "sha256": "1743d1442b993777486f73f2a6d141336a4e241e66e29618afb6023f43212ba0",
+      "bytes": 5407
+    },
+    {
+      "source": "src/engine/content/common/DO/106.2.png",
+      "exists": true,
+      "sha256": "92bc5d4ef151f37dfc3c45447553f1243329d95d74c2da047ad26bcf7a28c6a4",
+      "bytes": 5267
+    },
+    {
+      "source": "src/engine/content/common/DO/106.5.png",
+      "exists": true,
+      "sha256": "230172a6a020c42d9ed7faacc17752e2c258fa6b44b48faf63403ca2ac10a951",
+      "bytes": 5306
+    },
+    {
+      "source": "src/engine/content/common/explosions/cross.png",
+      "exists": true,
+      "sha256": "2a67f39ca99bbc10c4a8ab518203fe4d3dbac07c13ef31fde996dbae842cf505",
+      "bytes": 4897
+    },
+    {
+      "source": "src/engine/content/common/explosions/die0.png",
+      "exists": true,
+      "sha256": "7770c9be066ba6f3114c9ab9a6a55893346e92cfa0a3ba973a931e535edac212",
+      "bytes": 25234
+    },
+    {
+      "source": "src/engine/content/common/explosions/die1.png",
+      "exists": true,
+      "sha256": "faace132aa0200b4e703763d0335e7e7afa95563d67fd6cefbea10e0ade9ae23",
+      "bytes": 40906
+    },
+    {
+      "source": "src/engine/content/common/explosions/die2.png",
+      "exists": true,
+      "sha256": "56f98471e9b5824e06965295a77ef88d6e9eb65baaddfb8ed97a9e75a9954614",
+      "bytes": 27479
+    },
+    {
+      "source": "src/engine/content/common/explosions/down.png",
+      "exists": true,
+      "sha256": "5b2b8d46095a0f97112fe07fff78dcf6133a91efe215f5e839d382d3f8e0f71f",
+      "bytes": 4864
+    },
+    {
+      "source": "src/engine/content/common/explosions/horizontal.png",
+      "exists": true,
+      "sha256": "308b8efa491e869a216101238cd75dfae942749851fa8e2b5d48e5be797c8a2a",
+      "bytes": 4204
+    },
+    {
+      "source": "src/engine/content/common/explosions/left.png",
+      "exists": true,
+      "sha256": "9eff35788454efc9e0d4abecfd6f9d2cf30474f40a8d25b380476fe38dd1696d",
+      "bytes": 4884
+    },
+    {
+      "source": "src/engine/content/common/explosions/print.png",
+      "exists": true,
+      "sha256": "9b086ad560b7efd32fd64bfdad4910d3c5fddf807aeb9c1a2a6a029e39ac3f4c",
+      "bytes": 6220
+    },
+    {
+      "source": "src/engine/content/common/explosions/right.png",
+      "exists": true,
+      "sha256": "ab91f0e61f4807dd396c86540821865e7c7ac68999d48f4b1600687d0beee1fe",
+      "bytes": 4895
+    },
+    {
+      "source": "src/engine/content/common/explosions/smoke1.png",
+      "exists": true,
+      "sha256": "a3983d0a9b098de0723cb222636c0ce1816241263b3354c606f6d2e6b8a16f5b",
+      "bytes": 12974
+    },
+    {
+      "source": "src/engine/content/common/explosions/up.png",
+      "exists": true,
+      "sha256": "8b98babbf49227c3d7d28ec6b240bdef1a896e71bd162b4917c0cfc5ac44cc7c",
+      "bytes": 4841
+    },
+    {
+      "source": "src/engine/content/common/explosions/vertical.png",
+      "exists": true,
+      "sha256": "7ccfcc9e6c3fd87e93815295ffaef392c17fd1ae52448b42ce40db0cdde6760e",
+      "bytes": 4262
+    },
+    {
+      "source": "src/engine/content/common/healthBar/green_center.png",
+      "exists": true,
+      "sha256": "a0f8feab7dcfb90e210066299664d532b7c196ba0c7f80b46809b3c350cd763b",
+      "bytes": 2803
+    },
+    {
+      "source": "src/engine/content/common/healthBar/green_side.png",
+      "exists": true,
+      "sha256": "e38e60dcde1c884e9e70a9b97a0081cc6b0f9650b4c90bfd22c0d406aef4ca76",
+      "bytes": 2808
+    },
+    {
+      "source": "src/engine/content/common/healthBar/red_center.png",
+      "exists": true,
+      "sha256": "aac92f9fea60cfe927b283b66d2f9bf7e99a9f0a827700251c2f3dc01045fdef",
+      "bytes": 2803
+    },
+    {
+      "source": "src/engine/content/common/healthBar/red_side.png",
+      "exists": true,
+      "sha256": "63b54dba1476a6d819d1f77af7d0deaadf0183d278332e2235607f29757787b7",
+      "bytes": 2808
+    },
+    {
+      "source": "src/engine/content/common/healthBar/yellow_center.png",
+      "exists": true,
+      "sha256": "415f46c06756e1b8cd513ed6b8addf4156567f8a20e379f6151b67055e7ab5f7",
+      "bytes": 2803
+    },
+    {
+      "source": "src/engine/content/common/healthBar/yellow_side.png",
+      "exists": true,
+      "sha256": "bc6d3fc26774d47d9d1538aea8655bd7ab62543232a9b315a72a446215230976",
+      "bytes": 2809
+    },
+    {
+      "source": "src/engine/content/common/map/fire1.swf",
+      "exists": true,
+      "sha256": "056be12f03901bd33401f77976827e6152168579c2c2d6534ac5811ea7c870ca",
+      "bytes": 7710
+    },
+    {
+      "source": "src/engine/content/common/other/DYNAMITE_tip.png",
+      "exists": true,
+      "sha256": "31e1040190616c4ba713379b4e921e06679935edca84eb3094e301a8cef4cad6",
+      "bytes": 6899
+    },
+    {
+      "source": "src/engine/content/common/other/playerPointer.png",
+      "exists": true,
+      "sha256": "6e92612e3b78414c7cddff0095debad54b7ababdff9efb04831045c17d5b4a82",
+      "bytes": 11100
+    },
+    {
+      "source": "src/engine/content/common/q00_00.xml",
+      "exists": true,
+      "sha256": "6fab850da519075bae9051c3480169f5eae8d9b11b329c2b4c6e18f0e5cb6420",
+      "bytes": 5039
+    },
+    {
+      "source": "src/engine/content/locations/l00/map/background.jpg",
+      "exists": true,
+      "sha256": "41aba4ec7d288ea78104069dbd9ac35fc02e3820b23813f151ac778ec3de3404",
+      "bytes": 100940
+    },
+    {
+      "source": "src/engine/content/locations/l00/map/box1.png",
+      "exists": true,
+      "sha256": "cbf5493ddc4f86385382211125cbf9a1e61966ba0e08973fb539b95ae621559f",
+      "bytes": 5695
+    },
+    {
+      "source": "src/engine/content/locations/l00/map/box2.png",
+      "exists": true,
+      "sha256": "185b68b05ea4fa4c4af7051d820e6d69753977734be19f5a1f80645b0949a3c4",
+      "bytes": 5685
+    },
+    {
+      "source": "src/engine/content/locations/l00/map/box3.png",
+      "exists": true,
+      "sha256": "367f530b291db41dcf1814921f7fd8cf87f11b3b42ace4a33a93b57507420c1e",
+      "bytes": 5705
+    },
+    {
+      "source": "src/engine/content/locations/l00/map/goldBox.png",
+      "exists": true,
+      "sha256": "e71bc40261dc80baa56d3d5460616295587a530a7bb6fe1f18a48cad8db1885c",
+      "bytes": 6230
+    },
+    {
+      "source": "src/engine/content/locations/l00/map/wall1.png",
+      "exists": true,
+      "sha256": "7b33bd2003da1e980f682a86609deedc6aaedda1271e8693e61d11cf645b89c8",
+      "bytes": 5905
+    },
+    {
+      "source": "src/engine/content/locations/l00/monsters/Spider.swf",
+      "exists": true,
+      "sha256": "36ff13660bf8a6d52bfeff818255492975dae27835b5999e1b8d710b1b57a969",
+      "bytes": 11210
+    },
+    {
+      "source": "src/engine/content/locations/l00/monsters/SpiderRed.swf",
+      "exists": true,
+      "sha256": "a3674e038b17433a8820f630ac9495495931b64698d979ec5cf9d7e7679a903b",
+      "bytes": 11204
+    },
+    {
+      "source": "src/engine/content/locations/l01/map/background.jpg",
+      "exists": true,
+      "sha256": "26e5154d069ca88f682360a084ebc159fd1616bfac7d62c688fe49faf3a675e3",
+      "bytes": 247089
+    },
+    {
+      "source": "src/engine/content/locations/l01/map/box1.png",
+      "exists": true,
+      "sha256": "c29a9865bd1929a23b7a35fd6bb34436a6701170678d75ec69e64268cafb65e8",
+      "bytes": 5901
+    },
+    {
+      "source": "src/engine/content/locations/l01/map/goldBox.png",
+      "exists": true,
+      "sha256": "e0f57608be333b553d88a8d110bcd67ae501ccfd6e86fab26edfd0202d026dcf",
+      "bytes": 7624
+    },
+    {
+      "source": "src/engine/content/locations/l01/map/wall1.png",
+      "exists": true,
+      "sha256": "9a2f63e5bf27d64fd2934dc7c6f8800847cced6cf915579b460ef44fe1afe42b",
+      "bytes": 6173
+    }
+  ],
+  "extracted_animation": [
+    {
+      "name": "lava",
+      "source": "src/engine/content/common/map/fire1.swf",
+      "source_sha256": "056be12f03901bd33401f77976827e6152168579c2c2d6534ac5811ea7c870ca",
+      "swf": {
+        "signature": "CWS",
+        "swf_version": 10,
+        "frame_rate": 24.0,
+        "root_frames": 1
+      },
+      "frames": [
+        {
+          "file": "docs/implementation-runs/main-2026-09-09/assets-preflight/extended-2026-09-11/lava/01.png",
+          "frame": 1,
+          "width": 40,
+          "height": 40,
+          "sha256": "97917d4b31dc6384af68963db1458bcffda322d5ce458322290c5298afde84d7"
+        },
+        {
+          "file": "docs/implementation-runs/main-2026-09-09/assets-preflight/extended-2026-09-11/lava/02.png",
+          "frame": 2,
+          "width": 40,
+          "height": 40,
+          "sha256": "9703802afdae05fe0ee115b5433a75a5e681c8b747b485d19f3e8ae846adbb26"
+        },
+        {
+          "file": "docs/implementation-runs/main-2026-09-09/assets-preflight/extended-2026-09-11/lava/03.png",
+          "frame": 3,
+          "width": 40,
+          "height": 40,
+          "sha256": "a6df3000267913c8a44a569f29536e4443f7aa1a3300d322a931957a00bc2a82"
+        },
+        {
+          "file": "docs/implementation-runs/main-2026-09-09/assets-preflight/extended-2026-09-11/lava/04.png",
+          "frame": 4,
+          "width": 40,
+          "height": 40,
+          "sha256": "d05ec4b586c17db5e4e47f922ef1381efd75c0e8bbb8d7e119c69ecd2a70f24c"
+        },
+        {
+          "file": "docs/implementation-runs/main-2026-09-09/assets-preflight/extended-2026-09-11/lava/05.png",
+          "frame": 5,
+          "width": 40,
+          "height": 40,
+          "sha256": "104c312a4f8d5e73655710b81396aa5f9d9be27d926bead55306183df92291e7"
+        },
+        {
+          "file": "docs/implementation-runs/main-2026-09-09/assets-preflight/extended-2026-09-11/lava/06.png",
+          "frame": 6,
+          "width": 40,
+          "height": 40,
+          "sha256": "06772c72dd4bd2fe0348e0c1c7f5554164d2c19b9fd7ebb461f3b608647ad678"
+        },
+        {
+          "file": "docs/implementation-runs/main-2026-09-09/assets-preflight/extended-2026-09-11/lava/07.png",
+          "frame": 7,
+          "width": 40,
+          "height": 40,
+          "sha256": "fde010aefdca836b72245b682743cdeee184c25e6e472bce1bb88ed7a7032fac"
+        },
+        {
+          "file": "docs/implementation-runs/main-2026-09-09/assets-preflight/extended-2026-09-11/lava/08.png",
+          "frame": 8,
+          "width": 40,
+          "height": 40,
+          "sha256": "464d9dcb75886d35c0e7eced789c804ac868866a5322e56ff89333129d7f1335"
+        },
+        {
+          "file": "docs/implementation-runs/main-2026-09-09/assets-preflight/extended-2026-09-11/lava/09.png",
+          "frame": 9,
+          "width": 40,
+          "height": 40,
+          "sha256": "994ffb7908cf6e7ef4e53ee2b751748d0fc08e01b5c17457c0cc3bbdc40716b2"
+        },
+        {
+          "file": "docs/implementation-runs/main-2026-09-09/assets-preflight/extended-2026-09-11/lava/10.png",
+          "frame": 10,
+          "width": 40,
+          "height": 40,
+          "sha256": "219e2c7b761fc170e0dc14a632d38a43b1cbd46ca6778bd8ec981fce0f70a86d"
+        },
+        {
+          "file": "docs/implementation-runs/main-2026-09-09/assets-preflight/extended-2026-09-11/lava/11.png",
+          "frame": 11,
+          "width": 40,
+          "height": 40,
+          "sha256": "d7d13b70192742d7ed2d139eefbdfb66d7ab4fd11699d4519f523b75c1ba2be2"
+        },
+        {
+          "file": "docs/implementation-runs/main-2026-09-09/assets-preflight/extended-2026-09-11/lava/12.png",
+          "frame": 12,
+          "width": 40,
+          "height": 40,
+          "sha256": "fa879f9ab09a49e04e660393d92e4daa0d2c548de7ee0213f8c32aa2a998687d"
+        },
+        {
+          "file": "docs/implementation-runs/main-2026-09-09/assets-preflight/extended-2026-09-11/lava/13.png",
+          "frame": 13,
+          "width": 40,
+          "height": 40,
+          "sha256": "c86fa224208c6ce02f9e6a8939ae5b3989972ceb20e24bcca75e95224449268f"
+        },
+        {
+          "file": "docs/implementation-runs/main-2026-09-09/assets-preflight/extended-2026-09-11/lava/14.png",
+          "frame": 14,
+          "width": 40,
+          "height": 40,
+          "sha256": "d5a52899aa3538a8aeaed44e4fecc5996806e8c7e24118154f5cc5db012d2d68"
+        },
+        {
+          "file": "docs/implementation-runs/main-2026-09-09/assets-preflight/extended-2026-09-11/lava/15.png",
+          "frame": 15,
+          "width": 40,
+          "height": 40,
+          "sha256": "1205345d48c14b5c5d0a8eccea8d602ce5c923f4933cf0030a7cf95a2a2fcf92"
+        },
+        {
+          "file": "docs/implementation-runs/main-2026-09-09/assets-preflight/extended-2026-09-11/lava/16.png",
+          "frame": 16,
+          "width": 40,
+          "height": 40,
+          "sha256": "4f5f821a9248434c40065cf65988966ea58ff2a31163c91cf35ef7e855a3dc82"
+        },
+        {
+          "file": "docs/implementation-runs/main-2026-09-09/assets-preflight/extended-2026-09-11/lava/17.png",
+          "frame": 17,
+          "width": 40,
+          "height": 40,
+          "sha256": "ad9fac21514c2f39f5e9eba5e3dfe21d02b9c28f66b9efbff787da2cefcdc0a3"
+        },
+        {
+          "file": "docs/implementation-runs/main-2026-09-09/assets-preflight/extended-2026-09-11/lava/18.png",
+          "frame": 18,
+          "width": 40,
+          "height": 40,
+          "sha256": "f23b40be705e2eabe76089d3228ffa5f27ee932fad835f8590f408e7d045c42c"
+        },
+        {
+          "file": "docs/implementation-runs/main-2026-09-09/assets-preflight/extended-2026-09-11/lava/19.png",
+          "frame": 19,
+          "width": 40,
+          "height": 40,
+          "sha256": "ac8940acd9e465b043595a8fd0c5ea91fc36d5be34d256321a2ea3a2174d8172"
+        },
+        {
+          "file": "docs/implementation-runs/main-2026-09-09/assets-preflight/extended-2026-09-11/lava/20.png",
+          "frame": 20,
+          "width": 40,
+          "height": 40,
+          "sha256": "97917d4b31dc6384af68963db1458bcffda322d5ce458322290c5298afde84d7"
+        }
+      ],
+      "unique_pngs": 19
+    },
+    {
+      "name": "spikes",
+      "source": "src/engine/content/common/DO/210.swc",
+      "source_sha256": "7a89b664b0acdddf75ee60dd44a085ccf1b01aa9b5af344233710994b47a9c31",
+      "swf": {
+        "signature": "CWS",
+        "swf_version": 10,
+        "frame_rate": 24.0,
+        "root_frames": 1
+      },
+      "frames": [
+        {
+          "file": "docs/implementation-runs/main-2026-09-09/assets-preflight/extended-2026-09-11/spikes/01.png",
+          "frame": 1,
+          "width": 34,
+          "height": 66,
+          "sha256": "1d1bd06097f7eda01eb6aa029cd6448ac8e9c2029b27d6d8a3f25dc5771834d9"
+        },
+        {
+          "file": "docs/implementation-runs/main-2026-09-09/assets-preflight/extended-2026-09-11/spikes/02.png",
+          "frame": 2,
+          "width": 34,
+          "height": 66,
+          "sha256": "45eac55c6bf4c52f73dc65e999b40e3b52eb587d54aa7fb36f7194eb736197f3"
+        },
+        {
+          "file": "docs/implementation-runs/main-2026-09-09/assets-preflight/extended-2026-09-11/spikes/03.png",
+          "frame": 3,
+          "width": 34,
+          "height": 66,
+          "sha256": "d19b3bbc00ab40a4338ec07e36faaa6dbe351c1aad7192eb136b34ba243e1d64"
+        },
+        {
+          "file": "docs/implementation-runs/main-2026-09-09/assets-preflight/extended-2026-09-11/spikes/04.png",
+          "frame": 4,
+          "width": 34,
+          "height": 66,
+          "sha256": "5ae232a83f3edaffcfbbaba1402146a0b34cc7c9060781e530758d5dcf5ca016"
+        },
+        {
+          "file": "docs/implementation-runs/main-2026-09-09/assets-preflight/extended-2026-09-11/spikes/05.png",
+          "frame": 5,
+          "width": 34,
+          "height": 66,
+          "sha256": "3924189d548d6cb2adad544010bebff3bd50e66ed8b245b8af8492ec5da6199c"
+        },
+        {
+          "file": "docs/implementation-runs/main-2026-09-09/assets-preflight/extended-2026-09-11/spikes/06.png",
+          "frame": 6,
+          "width": 34,
+          "height": 66,
+          "sha256": "6eb3c27e64c2af6382c67152879f4ee526e71f330b1a542dca64a961b28fec8a"
+        },
+        {
+          "file": "docs/implementation-runs/main-2026-09-09/assets-preflight/extended-2026-09-11/spikes/07.png",
+          "frame": 7,
+          "width": 34,
+          "height": 66,
+          "sha256": "94f3de6579b0474f499ed4b0bd3931866bb7094f5510b6d36311f0868713ac7e"
+        },
+        {
+          "file": "docs/implementation-runs/main-2026-09-09/assets-preflight/extended-2026-09-11/spikes/08.png",
+          "frame": 8,
+          "width": 34,
+          "height": 66,
+          "sha256": "0030b178c7e893cd933bdf03ac1eee62321126f91cd8af48bcf8feeb26b375ed"
+        },
+        {
+          "file": "docs/implementation-runs/main-2026-09-09/assets-preflight/extended-2026-09-11/spikes/09.png",
+          "frame": 9,
+          "width": 34,
+          "height": 66,
+          "sha256": "8e5e791d2fa19c312fa3a2db01d16405dc218645c85fe5bb5f951150ccba8497"
+        },
+        {
+          "file": "docs/implementation-runs/main-2026-09-09/assets-preflight/extended-2026-09-11/spikes/10.png",
+          "frame": 10,
+          "width": 34,
+          "height": 66,
+          "sha256": "ed4bae0042d92ac92b4e5593b158ce44ea3789f9bd0ce57e2845a81b94b890cf"
+        },
+        {
+          "file": "docs/implementation-runs/main-2026-09-09/assets-preflight/extended-2026-09-11/spikes/11.png",
+          "frame": 11,
+          "width": 34,
+          "height": 66,
+          "sha256": "1c2d9a83972c5692dcf844c66e284f81cba6deb53777e8c1c574ed8d744d4e7a"
+        },
+        {
+          "file": "docs/implementation-runs/main-2026-09-09/assets-preflight/extended-2026-09-11/spikes/12.png",
+          "frame": 12,
+          "width": 34,
+          "height": 66,
+          "sha256": "6cde34c4003f13969edaa02633a61018fabc9e073ab6e9e8a3448218ed61673d"
+        },
+        {
+          "file": "docs/implementation-runs/main-2026-09-09/assets-preflight/extended-2026-09-11/spikes/13.png",
+          "frame": 13,
+          "width": 34,
+          "height": 66,
+          "sha256": "205e0180fc4826dc183401294d0842dece8a38f674e3fadbf9aa8b5e6fe44012"
+        },
+        {
+          "file": "docs/implementation-runs/main-2026-09-09/assets-preflight/extended-2026-09-11/spikes/14.png",
+          "frame": 14,
+          "width": 34,
+          "height": 66,
+          "sha256": "577a5ff1c547929f442a333ada50d4a2b69b3d96c5500b7cfc4d3006955befdd"
+        },
+        {
+          "file": "docs/implementation-runs/main-2026-09-09/assets-preflight/extended-2026-09-11/spikes/15.png",
+          "frame": 15,
+          "width": 34,
+          "height": 66,
+          "sha256": "58136be92fede3c8cf26c969979e7050b8faaf9599990054ad129554aa9f0b2f"
+        },
+        {
+          "file": "docs/implementation-runs/main-2026-09-09/assets-preflight/extended-2026-09-11/spikes/16.png",
+          "frame": 16,
+          "width": 34,
+          "height": 66,
+          "sha256": "577a5ff1c547929f442a333ada50d4a2b69b3d96c5500b7cfc4d3006955befdd"
+        },
+        {
+          "file": "docs/implementation-runs/main-2026-09-09/assets-preflight/extended-2026-09-11/spikes/17.png",
+          "frame": 17,
+          "width": 34,
+          "height": 66,
+          "sha256": "205e0180fc4826dc183401294d0842dece8a38f674e3fadbf9aa8b5e6fe44012"
+        },
+        {
+          "file": "docs/implementation-runs/main-2026-09-09/assets-preflight/extended-2026-09-11/spikes/18.png",
+          "frame": 18,
+          "width": 34,
+          "height": 66,
+          "sha256": "6cde34c4003f13969edaa02633a61018fabc9e073ab6e9e8a3448218ed61673d"
+        },
+        {
+          "file": "docs/implementation-runs/main-2026-09-09/assets-preflight/extended-2026-09-11/spikes/19.png",
+          "frame": 19,
+          "width": 34,
+          "height": 66,
+          "sha256": "ce158dd7b57566e8ca64f21f738bcdb0bd977486a1ec33ed39d0158e5f884dba"
+        },
+        {
+          "file": "docs/implementation-runs/main-2026-09-09/assets-preflight/extended-2026-09-11/spikes/20.png",
+          "frame": 20,
+          "width": 34,
+          "height": 66,
+          "sha256": "76c709eb1d7b205aca8ca956c9d4bf86dda2cfbf1bcfee663dd5597f9f31816b"
+        },
+        {
+          "file": "docs/implementation-runs/main-2026-09-09/assets-preflight/extended-2026-09-11/spikes/21.png",
+          "frame": 21,
+          "width": 34,
+          "height": 66,
+          "sha256": "8e5e791d2fa19c312fa3a2db01d16405dc218645c85fe5bb5f951150ccba8497"
+        },
+        {
+          "file": "docs/implementation-runs/main-2026-09-09/assets-preflight/extended-2026-09-11/spikes/22.png",
+          "frame": 22,
+          "width": 34,
+          "height": 66,
+          "sha256": "f699ff2feb195a443ff97d67a1581c815908b6c9b205307246cf8b8dfc916f4a"
+        },
+        {
+          "file": "docs/implementation-runs/main-2026-09-09/assets-preflight/extended-2026-09-11/spikes/23.png",
+          "frame": 23,
+          "width": 34,
+          "height": 66,
+          "sha256": "a07375770ac20d5846deb4aa3ad72b241fd0f96a313f9ac1bb6faa54f830c7ae"
+        },
+        {
+          "file": "docs/implementation-runs/main-2026-09-09/assets-preflight/extended-2026-09-11/spikes/24.png",
+          "frame": 24,
+          "width": 34,
+          "height": 66,
+          "sha256": "94f3de6579b0474f499ed4b0bd3931866bb7094f5510b6d36311f0868713ac7e"
+        },
+        {
+          "file": "docs/implementation-runs/main-2026-09-09/assets-preflight/extended-2026-09-11/spikes/25.png",
+          "frame": 25,
+          "width": 34,
+          "height": 66,
+          "sha256": "86b55992a71748dfe7515a0f4f30fdab0a6f4b62c0de4495734be31a8c55e421"
+        },
+        {
+          "file": "docs/implementation-runs/main-2026-09-09/assets-preflight/extended-2026-09-11/spikes/26.png",
+          "frame": 26,
+          "width": 34,
+          "height": 66,
+          "sha256": "3924189d548d6cb2adad544010bebff3bd50e66ed8b245b8af8492ec5da6199c"
+        },
+        {
+          "file": "docs/implementation-runs/main-2026-09-09/assets-preflight/extended-2026-09-11/spikes/27.png",
+          "frame": 27,
+          "width": 34,
+          "height": 66,
+          "sha256": "5113d617508a97a7c4829fb7c1f34389f59f1356efd16a94ee49bdea2a2f635b"
+        },
+        {
+          "file": "docs/implementation-runs/main-2026-09-09/assets-preflight/extended-2026-09-11/spikes/28.png",
+          "frame": 28,
+          "width": 34,
+          "height": 66,
+          "sha256": "d19b3bbc00ab40a4338ec07e36faaa6dbe351c1aad7192eb136b34ba243e1d64"
+        },
+        {
+          "file": "docs/implementation-runs/main-2026-09-09/assets-preflight/extended-2026-09-11/spikes/29.png",
+          "frame": 29,
+          "width": 34,
+          "height": 66,
+          "sha256": "45eac55c6bf4c52f73dc65e999b40e3b52eb587d54aa7fb36f7194eb736197f3"
+        },
+        {
+          "file": "docs/implementation-runs/main-2026-09-09/assets-preflight/extended-2026-09-11/spikes/30.png",
+          "frame": 30,
+          "width": 34,
+          "height": 66,
+          "sha256": "1d1bd06097f7eda01eb6aa029cd6448ac8e9c2029b27d6d8a3f25dc5771834d9"
+        }
+      ],
+      "unique_pngs": 21
+    }
+  ],
+  "sound_manager_basenames": {
+    "windowMoveOpen.mp3": [],
+    "button_20.mp3": [],
+    "button_21.mp3": [],
+    "button_30.mp3": [],
+    "button_46.mp3": [],
+    "03.mp3": [],
+    "battle1.mp3": [],
+    "bg.mp3": [
+      "reference/Bombers-Client-New/src/engine/data/bg.mp3",
+      "reference/Bombers-Client-New/src/assets/sounds/pageworld/bg.mp3",
+      "reference/Bombers-Client/src/assets/sounds/pageworld/bg.mp3"
+    ],
+    "bonus1.mp3": [],
+    "expl1.mp3": [],
+    "fight1.mp3": []
+  },
+  "tools": {
+    "ffdec": "26.2.1",
+    "headless_required": true,
+    "initial_non_headless_attempt_exit": 134,
+    "headless_exports_exit": 0,
+    "external_imports": "local only"
+  },
+  "mapping_note": "GRASS_FIELDS value0 -> l00 in LocationType.as; location1 map XML directory does not select l01 castle graphics.",
+  "limitations": [
+    "CommonContent embed existence is not complete W07 catalog mapping",
+    "Frame pixel exports do not execute ActionScript; playback activation/stop/rotation must follow exported script",
+    "Missing gameplay sound names are not substituted with unrelated music files",
+    "No browser atlas loading/mobile validation yet"
+  ]
+}

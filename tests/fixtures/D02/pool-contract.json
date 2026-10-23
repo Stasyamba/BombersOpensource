@@ -1,0 +1,21 @@
+{
+  "default_max_conns": 32,
+  "small_pool_max_conns": 2,
+  "single_pool_max_conns": 1,
+  "acquire_timeout": "250ms",
+  "short_acquire_timeout": "25ms",
+  "close_acquire_timeout": "2s",
+  "sql_timeout": "2s",
+  "k03_acquire_timeout": "1s",
+  "k03_sql_timeout": "1s",
+  "max_conn_idle_time": "1m",
+  "max_conn_lifetime": "1h",
+  "max_conn_lifetime_jitter": "10m",
+  "integration_sql_sleep": "200ms",
+  "sql_timeout_sleep": "150ms",
+  "k03_pre_release_wait": "75ms",
+  "acquire_wait_hold": "75ms",
+  "close_observation_hold": "50ms",
+  "timeout_observation_budget": "250ms",
+  "harness_timeout": "2s"
+}

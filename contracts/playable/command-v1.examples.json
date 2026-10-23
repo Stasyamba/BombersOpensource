@@ -1,0 +1,155 @@
+{
+  "version": 1,
+  "cases": [
+    {
+      "name": "heartbeat",
+      "valid": true,
+      "wire": "{\"type\":\"heartbeat\"}"
+    },
+    {
+      "name": "press",
+      "valid": true,
+      "wire": "{\"type\":\"move\",\"direction\":\"up\",\"pressed\":true,\"cursor\":1}"
+    },
+    {
+      "name": "release",
+      "valid": true,
+      "wire": "{\"type\":\"move\",\"direction\":\"right\",\"pressed\":false,\"cursor\":2}"
+    },
+    {
+      "name": "bomb",
+      "valid": true,
+      "wire": "{\"type\":\"bomb\",\"cursor\":3}"
+    },
+    {
+      "name": "select",
+      "valid": true,
+      "wire": "{\"type\":\"select_item\",\"item\":\"small-medkit\",\"cursor\":4}"
+    },
+    {
+      "name": "use",
+      "valid": true,
+      "wire": "{\"type\":\"use_item\",\"item\":\"dynamite\",\"cursor\":5}"
+    },
+    {
+      "name": "safe-max",
+      "valid": true,
+      "wire": "{\"type\":\"bomb\",\"cursor\":9007199254740991}"
+    },
+    {
+      "name": "unknown-type",
+      "valid": false,
+      "wire": "{\"type\":\"teleport\",\"cursor\":1}"
+    },
+    {
+      "name": "unknown-field",
+      "valid": false,
+      "wire": "{\"type\":\"bomb\",\"cursor\":1,\"x\":3}"
+    },
+    {
+      "name": "mixed-field",
+      "valid": false,
+      "wire": "{\"type\":\"bomb\",\"cursor\":1,\"direction\":\"right\"}"
+    },
+    {
+      "name": "heartbeat-cursor",
+      "valid": false,
+      "wire": "{\"type\":\"heartbeat\",\"cursor\":1}"
+    },
+    {
+      "name": "missing-pressed",
+      "valid": false,
+      "wire": "{\"type\":\"move\",\"direction\":\"right\",\"cursor\":1}"
+    },
+    {
+      "name": "null-pressed",
+      "valid": false,
+      "wire": "{\"type\":\"move\",\"direction\":\"right\",\"pressed\":null,\"cursor\":1}"
+    },
+    {
+      "name": "false-string",
+      "valid": false,
+      "wire": "{\"type\":\"move\",\"direction\":\"right\",\"pressed\":\"false\",\"cursor\":1}"
+    },
+    {
+      "name": "wrong-direction",
+      "valid": false,
+      "wire": "{\"type\":\"move\",\"direction\":\"diagonal\",\"pressed\":true,\"cursor\":1}"
+    },
+    {
+      "name": "unnumbered-bomb",
+      "valid": false,
+      "wire": "{\"type\":\"bomb\"}"
+    },
+    {
+      "name": "zero-cursor",
+      "valid": false,
+      "wire": "{\"type\":\"bomb\",\"cursor\":0}"
+    },
+    {
+      "name": "negative-cursor",
+      "valid": false,
+      "wire": "{\"type\":\"bomb\",\"cursor\":-1}"
+    },
+    {
+      "name": "unsafe-cursor",
+      "valid": false,
+      "wire": "{\"type\":\"bomb\",\"cursor\":9007199254740992}"
+    },
+    {
+      "name": "fractional-cursor",
+      "valid": false,
+      "wire": "{\"type\":\"bomb\",\"cursor\":1.5}"
+    },
+    {
+      "name": "string-cursor",
+      "valid": false,
+      "wire": "{\"type\":\"bomb\",\"cursor\":\"1\"}"
+    },
+    {
+      "name": "missing-item",
+      "valid": false,
+      "wire": "{\"type\":\"use_item\",\"cursor\":1}"
+    },
+    {
+      "name": "invalid-item-code",
+      "valid": false,
+      "wire": "{\"type\":\"use_item\",\"item\":\"<script>\",\"cursor\":1}"
+    },
+    {
+      "name": "field-case",
+      "valid": false,
+      "wire": "{\"Type\":\"heartbeat\"}"
+    },
+    {
+      "name": "null",
+      "valid": false,
+      "wire": "null"
+    },
+    {
+      "name": "array",
+      "valid": false,
+      "wire": "[]"
+    },
+    {
+      "name": "broken-json",
+      "valid": false,
+      "wire": "{"
+    },
+    {
+      "name": "concatenated-json",
+      "valid": false,
+      "wire": "{\"type\":\"heartbeat\"}{\"type\":\"heartbeat\"}"
+    },
+    {
+      "name": "integral-decimal-cursor",
+      "valid": true,
+      "wire": "{\"type\":\"bomb\",\"cursor\":1.0}"
+    },
+    {
+      "name": "integral-exponent-cursor",
+      "valid": true,
+      "wire": "{\"type\":\"bomb\",\"cursor\":1e0}"
+    }
+  ]
+}

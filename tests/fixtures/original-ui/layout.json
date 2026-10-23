@@ -1,0 +1,67 @@
+{
+  "source_revision": "e4ac8519f332fec311d887f693e719fd3d595c03",
+  "source_ui": [
+    {
+      "path": "src/Bombers.mxml",
+      "sha256": "1316751f7f2b3ae2b50cd23ec0b0b3efefd3c56ed88e66ebc4667431743afe7c"
+    },
+    {
+      "path": "src/components/pages/world/WorldPage.mxml",
+      "sha256": "b54071ffb0f403bec0b90dfca4acc25428980319b7b550becad07bd477336192"
+    },
+    {
+      "path": "src/components/pages/world/worlds/WorldsView.mxml",
+      "sha256": "ac570e9777ac9fedffe838a8264cd90344ca8c47c187e8e0c706522e19c62ea2"
+    },
+    {
+      "path": "src/components/pages/world/toppanel/TopPanelView.mxml",
+      "sha256": "0125eea215ed681c5dfa3fb36bd2cfc9cfc5b94dc3420ec500583d7ba414d9c7"
+    },
+    {
+      "path": "src/components/pages/world/toppanel/energy/EnergyView.mxml",
+      "sha256": "e2b8d2826f8a5603812535b8e2a06464c853319517b29c229c986ac4ee2db4e5"
+    },
+    {
+      "path": "src/components/pages/world/toppanel/expirance/Experiance.mxml",
+      "sha256": "9e7c70f08d845e6ef65faef41556ee7976448cdd59398104d34ff8f2dd06ad47"
+    },
+    {
+      "path": "src/skins/buttons/PlayGameButtonS.mxml",
+      "sha256": "b1ace2c700ac1f3e76742453186c285dcedc043f1fcce4108aefdb055ee447b4"
+    },
+    {
+      "path": "src/skins/buttons/InventoryButtonS.mxml",
+      "sha256": "c3721ddbc9466ef88e007ec1b7c10f7a52b7e22363c86c9ef5174b92779e7257"
+    },
+    {
+      "path": "src/components/pages/world/bottompanel/BottomPanelView.mxml",
+      "sha256": "33f01d4f23792fab09871ccd4d0565dec7c37c58e036a09e51aa265989f89601"
+    }
+  ],
+  "rectangles": {
+    "world": [
+      0,
+      40,
+      808,
+      444
+    ],
+    "top": [
+      0,
+      0,
+      808,
+      41
+    ],
+    "bottom": [
+      0,
+      485,
+      808,
+      41
+    ],
+    "fields": [
+      240,
+      289,
+      242,
+      119
+    ]
+  }
+}

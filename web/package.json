@@ -1,0 +1,31 @@
+{
+  "name": "bombers-web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "tsc -b && vite build",
+    "typecheck": "tsc -b --pretty false",
+    "test:unit": "vitest run --config vitest.config.ts",
+    "test:browser": "playwright test --config playwright.config.ts",
+    "test:playable": "bash scripts/test-playable.sh",
+    "test:smoothness:unit": "vitest run --config vitest.config.ts tests/component/smoothness tests/component/w05 tests/component/w06 tests/component/w09 tests/component/notifications tests/component/transport"
+  },
+  "dependencies": {
+    "pixi.js": "8.20.1",
+    "react": "19.1.1",
+    "react-dom": "19.1.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.61.1",
+    "@types/react": "19.1.16",
+    "@types/react-dom": "19.1.9",
+    "@vitejs/plugin-react": "5.0.2",
+    "ajv": "8.20.0",
+    "openapi-typescript": "7.13.0",
+    "typescript": "5.9.2",
+    "vite": "7.3.6",
+    "vitest": "4.1.11"
+  }
+}
