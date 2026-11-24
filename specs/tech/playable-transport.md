@@ -1,6 +1,6 @@
 # Действующий транспорт первого PvP
 
-Партия18.09: границы и приёмка (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/docs/implementation-runs/main-2026-09-09/transport-2026-09-18.md`).
+Партия18.09: границы и приёмка.
 Этот документ описывает подключённый путь `cmd/playable → transport → app/room → app/match`
 и `web/src/PlayableApp.tsx`. Старые F05/F06/S02/W03 карточки не объявляются
 принятыми только потому, что их часть работает в этом игровом срезе.
@@ -170,4 +170,4 @@ raw `name`/nickname остаётся прежним идентификаторо
 `[Basic]`, `[A]` или `[B]`; отсутствие/неизвестное значение не добавляет суффикс.
 Источник — фактическое проверенное назначение бота; после Ready — immutable
 metadata существующего `loadout_snapshot`. Схема БД11 не меняется. Старые
-snapshot без поля совместимы. Полный узкий контракт (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/tech/bot-type-labels-2026-10-15.md`).
+snapshot без поля совместимы. Полный узкий контракт.

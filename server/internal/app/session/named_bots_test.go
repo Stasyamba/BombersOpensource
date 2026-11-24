@@ -54,7 +54,12 @@ func (m *namedMemory) FirstLogin(_ context.Context, in sessionStore.FirstLoginIn
 		return sessionStore.LoginReceipt{}, sessionStore.ErrActive
 	}
 	slot := int32(in.BotSlot)
-	p := domain.Snapshot{ID: in.ProfileID, Nickname: in.Nickname, IsBot: in.IsBot, BotSlot: &slot, Level: int16(in.Starter.Level), Experience: int64(in.Starter.Experience)}
+	p := domain.Snapshot{
+		ID: in.ProfileID, Nickname: in.Nickname, IsBot: in.IsBot, BotSlot: &slot,
+		Level: int16(in.Starter.Level), Experience: int64(in.Starter.Experience),
+		SelectedCharacterCode: in.Starter.SelectedCharacter,
+		CharacterColors:       []domain.CharacterColor{{CharacterCode: in.Starter.SelectedCharacter, ColorCode: in.BotStarterColor}},
+	}
 	m.profiles[in.BotSlot] = p
 	m.creations++
 	if m.unknownAt == in.BotSlot {
@@ -85,6 +90,8 @@ func TestNamedReserveResumesPartialUnknownCommitWithoutStarterReplay(t *testing.
 	original := m.profiles[1]
 	original.Level = 3
 	original.Wallets.Gold = 17
+	original.SelectedCharacterCode = "zombie"
+	original.CharacterColors = []domain.CharacterColor{{CharacterCode: "zombie", ColorCode: "violet"}}
 	m.profiles[1] = original
 	profiles, err := manager.ProvisionNamedBots(t.Context(), levels)
 	if err != nil {
@@ -92,6 +99,12 @@ func TestNamedReserveResumesPartialUnknownCommitWithoutStarterReplay(t *testing.
 	}
 	if len(profiles) != 306 || m.creations != 306 || profiles[0].ID != original.ID || profiles[0].Level != 3 || profiles[0].Wallets.Gold != 17 {
 		t.Fatal("existing starter reset")
+	}
+	if profiles[0].SelectedCharacterCode != "zombie" || profiles[0].ColorFor("zombie") != "violet" {
+		t.Fatal("existing appearance reset")
+	}
+	if profiles[1].SelectedCharacterCode != "r2-d3" || profiles[1].ColorFor("r2-d3") != "scarlet" {
+		t.Fatal("named bot received wrong starter appearance")
 	}
 	for _, p := range profiles[300:] {
 		if p.Level != 4 || p.Experience != 120 {

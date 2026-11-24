@@ -1,0 +1,40 @@
+{
+  "default_level": 60,
+  "tracks": [
+    {
+      "output": "battle-v07.mp3",
+      "bytes": 2496514,
+      "sha256": "18cc38b7d2ee94b88542fe7bc4464166e6c89e288035799297de37b86feae65a",
+      "default_gain_db": -20.4,
+      "start_seconds": 0,
+      "intro_preroll_seconds": 5.8,
+      "end_seconds": 154
+    },
+    {
+      "output": "battle-v09.mp3",
+      "bytes": 2880618,
+      "sha256": "22a124533ba4260eb85a76223d21bc2f941dea5c0e6ff9a34b6fc0eeb6bf8835",
+      "default_gain_db": -19.8,
+      "start_seconds": 0.35,
+      "match_start_seconds": 0,
+      "end_seconds": 180
+    },
+    {
+      "output": "battle-v11.mp3",
+      "bytes": 2560461,
+      "sha256": "0a286b615620465ef5c0a7291798f1d2eb81a008c83e95735812f9ffa26383b2",
+      "default_gain_db": -20.6,
+      "start_seconds": 0,
+      "end_seconds": 155.5
+    },
+    {
+      "output": "battle-v12.mp3",
+      "bytes": 2880618,
+      "sha256": "fe512df9e2bb6ffa9ec8acfd857e3d36ab6b5d8b94ca63ebef7f6699ebacd29c",
+      "default_gain_db": -21.1,
+      "start_seconds": 0,
+      "end_seconds": 177.5
+    }
+  ],
+  "source": "Eleven Music, supplied separately"
+}

@@ -15,7 +15,7 @@ production DDL and does not seed player data.
 
   ```sh
   GOOSE_DBSTRING="$TEST_DATABASE_URL" \
-    /private/tmp/bombers-main-20260909/tools/bin/goose \
+    goose \
     -dir db/migrations postgres up
   ```
 

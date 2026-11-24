@@ -11,7 +11,7 @@ Run it from `server/` with an isolated load stack, for example:
 go run ./cmd/loadplayable \
   -base-url http://127.0.0.1:4318 \
   -players 100 -match-size 2 -duration 30s \
-  -prefix load2a -output /private/tmp/load-100-2.json -setup-parallel 8
+  -prefix load2a -output .local/load-100-2.json -setup-parallel 8
 ```
 
 `-players` must divide exactly into `-match-size` (`2` or `4`). The tool

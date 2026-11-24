@@ -1,4 +1,5 @@
-export type PickupTotals = { capacity: number; power_cells: number; speed_milli_cells_per_second: number; healed_health: number; gold: number }
+export type PickupCollections = { capacity: number; range: number; speed: number; health: number; gold: number }
+export type PickupTotals = { capacity: number; power_cells: number; speed_milli_cells_per_second: number; healed_health: number; gold: number; collected?: PickupCollections }
 export type SpiralState = { starts_at_us: number; active: boolean }
 const keys = ['capacity', 'power_cells', 'speed_milli_cells_per_second', 'healed_health', 'gold'] as const
 const zero: PickupTotals = { capacity:0, power_cells:0, speed_milli_cells_per_second:0, healed_health:0, gold:0 }
@@ -30,7 +31,7 @@ export class PickupTimeline {
     // displayed cumulative loot still includes gains before this client joined.
     if (!previous) return
     const parts: string[] = []
-    const delta = (key: keyof PickupTotals) => current[key] - previous[key]
+    const delta = (key: typeof keys[number]) => current[key] - previous[key]
     if (delta('capacity')) parts.push(`Вместимость +${delta('capacity')}`)
     if (delta('power_cells')) parts.push(`Мощность +${delta('power_cells')}`)
     if (delta('speed_milli_cells_per_second')) parts.push(`Скорость +${delta('speed_milli_cells_per_second') * .04} пикс/с`)

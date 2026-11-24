@@ -8,6 +8,7 @@ import (
 	"encoding/base64"
 	"encoding/binary"
 	"errors"
+	"fmt"
 	"math"
 	"time"
 
@@ -175,7 +176,7 @@ func (a *Coordinator) StartQuick(ctx context.Context, token []byte, command app.
 			if outErr != nil && !durableOwned {
 				finishCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 2*time.Second)
 				defer cancel()
-				_ = a.quickAttempts.Finish(finishCtx, login.Profile.ID, command.SearchID, "failed", "Поиск не начался.", a.clock.Now().UTC())
+				_ = a.quickAttempts.Finish(finishCtx, login.Profile.ID, command.SearchID, "failed", quickFailureReason(outErr), a.clock.Now().UTC())
 			}
 		}()
 	}
@@ -228,11 +229,13 @@ func (a *Coordinator) StartQuick(ctx context.Context, token []byte, command app.
 			return app.ErrRoomUnavailable
 		}
 		choices := make([]quickArenaChoice, 0, len(a.release.Maps()))
+		var selectionErr error
 		for _, location := range locations {
 			botID, gap := "", false
 			if a.bots != nil {
 				botID, gap, err = a.availableBotLocked(ctx, entrant, location.Code)
 				if err != nil {
+					selectionErr = errors.Join(selectionErr, err)
 					continue
 				}
 			}
@@ -241,6 +244,9 @@ func (a *Coordinator) StartQuick(ctx context.Context, token []byte, command app.
 			}
 		}
 		if len(choices) == 0 {
+			if selectionErr != nil {
+				return selectionErr
+			}
 			return app.ErrRoomUnavailable
 		}
 		choice := choices[quickArenaIndex(command.SearchID, len(choices))]
@@ -338,6 +344,41 @@ func (a *Coordinator) availableBotLocked(ctx context.Context, target matchmaking
 	if !available {
 		return "", false, app.ErrRoomUnavailable
 	}
+	if reader, ok := a.profileReader.(interface {
+		QuickCandidates(context.Context, []string) ([]domainprofile.QuickCandidate, error)
+	}); ok {
+		ids := make([]string, 0, len(a.botProfiles))
+		for _, p := range a.botProfiles {
+			if a.botHeld[p.ID] != "" || a.botQuarantine[p.ID] != "" {
+				continue
+			}
+			if _, inRoom := a.rooms.Current(p.ID); !inRoom {
+				ids = append(ids, p.ID)
+			}
+		}
+		candidates, err := reader.QuickCandidates(ctx, ids)
+		if err != nil {
+			return "", false, fmt.Errorf("%w: %w", app.ErrRoomUnavailable, err)
+		}
+		// Recheck only a selected account through the complete ordinary reader.
+		// A concurrent durable eligibility change may invalidate a candidate;
+		// bounded retries avoid turning that race back into an unbounded scan.
+		for retry := 0; retry < 3; retry++ {
+			index, fits := quickCandidateIndex(target, candidates, location.RequiredLevel, a.release.Manifest())
+			if index < 0 {
+				return "", false, app.ErrRoomUnavailable
+			}
+			fresh, err := a.readProfile(ctx, candidates[index].Profile.ID)
+			if err != nil {
+				return "", false, fmt.Errorf("%w: %w", app.ErrRoomUnavailable, err)
+			}
+			if quickBotEligible(fresh, location.RequiredLevel) {
+				return fresh.ID, !fits, nil
+			}
+			candidates = append(candidates[:index], candidates[index+1:]...)
+		}
+		return "", false, app.ErrBusy
+	}
 	bestID := ""
 	bestDistance := math.MaxFloat64
 	bestFits := false
@@ -373,6 +414,47 @@ func (a *Coordinator) availableBotLocked(ctx context.Context, target matchmaking
 		return "", false, app.ErrRoomUnavailable
 	}
 	return bestID, !bestFits, nil
+}
+
+func quickBotEligible(profile domainprofile.Snapshot, requiredLevel int) bool {
+	return profile.IsBot && int(profile.Level) >= requiredLevel && profile.Energy.Units-int64(profile.Energy.ReservedUses) >= 3
+}
+
+func quickCandidateIndex(target matchmaking.Strength, candidates []domainprofile.QuickCandidate, requiredLevel int, manifest catalog.Manifest) (int, bool) {
+	best, distance, fits := -1, math.MaxFloat64, false
+	for index, candidate := range candidates {
+		if !quickBotEligible(candidate.Profile, requiredLevel) {
+			continue
+		}
+		strength := matchmaking.Estimate(candidate.Profile, matchmaking.Record{Played: candidate.Played, Wins: candidate.Wins}, manifest)
+		compatible := matchmaking.Compatible(target, strength)
+		d := matchmaking.Distance(target, strength)
+		if best < 0 || compatible && !fits || compatible == fits && d < distance {
+			best, distance, fits = index, d, compatible
+		}
+		if compatible && d < 0.25 {
+			break
+		}
+	}
+	return best, fits
+}
+
+// Persist only stable user-facing classifications, never raw database errors.
+func quickFailureReason(err error) string {
+	switch {
+	case errors.Is(err, context.DeadlineExceeded), errors.Is(err, context.Canceled):
+		return "Подбор не успел завершиться. Повтори поиск."
+	case errors.Is(err, app.ErrInsufficientEnergy):
+		return "Недостаточно энергии для начала матча."
+	case errors.Is(err, app.ErrRoomSessionActive):
+		return "Сначала выйди из текущей комнаты или матча."
+	case errors.Is(err, app.ErrReadyRefused), errors.Is(err, app.ErrPreparationChanged), errors.Is(err, app.ErrReadyConflict):
+		return "Не удалось подтвердить готовность. Обнови состояние и повтори поиск."
+	case errors.Is(err, app.ErrBusy):
+		return "Сервер занят. Повтори поиск."
+	default:
+		return "Комната временно недоступна. Повтори поиск."
+	}
 }
 
 func (a *Coordinator) retireBotAssignmentLocked(id string, assigned *botAssignment, status string) {

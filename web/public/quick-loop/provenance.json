@@ -1,17 +1,76 @@
 {
-  "purpose": "Approved D89 control hint, exact historical public gameplay screenshot copies; only UI CSS crops. No new artwork or gameplay geometry.",
+  "purpose": "HDrefresh of the two approvedcontrol meanings;controlledrenderfixture,notnaturalmatchhistory",
+  "source": "38e97478ccd0ba6e78c1559697714f084d6d54f1",
+  "captureDPR": 4,
+  "css": "existingaspect1.55;newPNGsalreadycontainold430%lower-rightcrop,display100%withoutadditionalzoom",
   "assets": [
     {
       "file": "placed-bomb.png",
-      "source": "docs/implementation-reports/lean-pvp/render-bomb-2026-09-13.png",
-      "sha256": "ecd0ca6c8b0354cbd7e6fa516a3876cb5bcc02326eae10a269cb1851a7af4744",
-      "kind": "historical actual game screenshot; unchanged full PNG, matching lower-right UI crop only"
+      "sha256": "2f422fc5b37ac246d49887888db85e2e477469cf0d57aca9f47a1cf54aece0c2",
+      "pixel_dimensions": [
+        632,
+        408
+      ],
+      "kind": "controlledactualHD DOMcapture;existinglower-right430%crop bakedintoPNG;CSSslotunchanged",
+      "logicalClip": {
+        "x": 521.8604651162791,
+        "y": 337.97449362340586,
+        "width": 158.13953488372093,
+        "height": 102.02550637659414
+      },
+      "hero": {
+        "x": 15,
+        "y": 10
+      },
+      "bomb": {
+        "x": 16,
+        "y": 10
+      },
+      "fire": []
     },
     {
       "file": "blast-danger.png",
-      "source": "docs/implementation-reports/lean-pvp/render-fire-2026-09-13.png",
-      "sha256": "f40e22cb6b08d8eae6b606902f26816a3d1202a42e06b67058aba9171783accc",
-      "kind": "historical actual game screenshot; unchanged full PNG, matching lower-right UI crop only"
+      "sha256": "0bd29c87916605a3e24c42203743205b5842b7b5fd5f25c2845006c42e4265ca",
+      "pixel_dimensions": [
+        632,
+        408
+      ],
+      "kind": "controlledactualHD DOMcapture;existinglower-right430%crop bakedintoPNG;CSSslotunchanged",
+      "logicalClip": {
+        "x": 521.8604651162791,
+        "y": 337.97449362340586,
+        "width": 158.13953488372093,
+        "height": 102.02550637659414
+      },
+      "hero": {
+        "x": 15,
+        "y": 10
+      },
+      "bomb": null,
+      "fire": [
+        [
+          14,
+          10
+        ],
+        [
+          15,
+          10
+        ],
+        [
+          16,
+          10
+        ]
+      ]
     }
-  ]
+  ],
+  "rendererFilesSHA256": {
+    "web/src/PlayableApp.tsx": "f79f366c4cdffa931d1313e248208772dfeffae988db1b64f9eea58eae447ab0",
+    "web/src/playable.css": "df4e5a58c6f1f8cea9048b4df218e6121cd24f1a98fcf34f4bd5713d39552cf8",
+    "web/src/ui/original/HeroLayers.tsx": "5eff8a253dbfaad0fc937dc2c72b0e91085f3e1226bee703958ea057d3bd6f97",
+    "web/src/ui/original/artAssets.ts": "9a6223cbe865734f9326f74ea3ba25330c596577c961c339f28f55f703ca4a83",
+    "web/src/ui/original/hero-colors.css": "c2647397c4a2913c5673311f8903273d36cf4617d91f53ad64d7d8bccc07e650",
+    "web/src/ui/original/battle.css": "c72fe4be9e440e732a171aebfd074294527a624480e318be2a243de124b1a22e",
+    "web/public/generated/art/hd-v1/manifest.json": "e14f266fc49c8e04705039e6e84839f7e9daffdc0dfaab442e87a8867b7f474b"
+  },
+  "sourceNote": "Controlled actual candidate DOM capture from the recorded base plus current renderer files; final candidate acceptance binds these hashes. No live profiles or matches were created."
 }

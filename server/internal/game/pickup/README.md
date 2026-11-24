@@ -8,5 +8,5 @@
 
 Геометрию контактов и общий порядок событий собирает [World](../world_model.go); подтверждение
 постоянного начисления выполняет слой хранения. Реализация: [pickup.go](pickup.go).
-Проверенные версии: приёмка (локальный источник: `../../../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/docs/implementation-reports/G10/acceptance-1/report.md`),
-интеграция (локальный источник: `../../../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/docs/implementation-reports/G10/integration-1/receipt.json`).
+Проверенные версии: приёмка,
+интеграция.

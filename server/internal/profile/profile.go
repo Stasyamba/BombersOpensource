@@ -14,12 +14,13 @@ import (
 // accepted catalog release. The acquisition operation is supplied separately
 // by the D03 transaction owner.
 type CreateInput struct {
-	ProfileID string
-	Nickname  nickname.Normalized
-	Starter   catalog.StarterProfile
-	Now       time.Time
-	IsBot     bool
-	BotSlot   int
+	ProfileID       string
+	Nickname        nickname.Normalized
+	Starter         catalog.StarterProfile
+	Now             time.Time
+	IsBot           bool
+	BotSlot         int
+	BotStarterColor string
 }
 
 // Snapshot is the complete durable profile state needed by later session and

@@ -54,6 +54,8 @@ func (m *Manager) ProvisionNamedBots(ctx context.Context, levels []catalog.Level
 			return nil, fmt.Errorf("bot manifest nickname conflicts at slot %d", e.Slot)
 		}
 		starter := m.starter
+		character, color := e.Appearance()
+		starter.SelectedCharacter = character
 		if e.Level != starter.Level {
 			found := false
 			for _, l := range levels {
@@ -85,7 +87,7 @@ func (m *Manager) ProvisionNamedBots(ctx context.Context, levels []catalog.Level
 			OperationKey: loginOperationPrefix + sessionID, RequestHash: hash[:], Kind: loginOperationKind,
 			ExpectedGeneration: owner.Generation, ProfileID: profileID, SessionID: sessionID,
 			Nickname: name, TokenHash: sha256.Sum256(token), Generation: owner.Generation,
-			Starter: starter, IsBot: true, BotSlot: e.Slot,
+			Starter: starter, IsBot: true, BotSlot: e.Slot, BotStarterColor: color,
 		})
 		// A failed/unknown COMMIT stops bootstrap. The next startup resolves the
 		// durable slot first, including when that commit actually succeeded.

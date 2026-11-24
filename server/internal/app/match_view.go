@@ -34,6 +34,11 @@ type MatchPickupTotalsView struct {
 	SpeedMilliCellsPerSecond int
 	HealedHealth             int
 	Gold                     int
+	Collected                MatchPickupCollectionsView
+}
+
+type MatchPickupCollectionsView struct {
+	Capacity, Range, Speed, Health, Gold int
 }
 
 type MatchPlayerView struct {
@@ -91,9 +96,10 @@ type MatchActionResultView struct {
 }
 
 type MatchEquipmentView struct {
-	Selected string
-	Items    []MatchItemUsesView
-	Action   MatchActionResultView
+	MineTriggers uint64
+	Selected     string
+	Items        []MatchItemUsesView
+	Action       MatchActionResultView
 }
 
 type MatchMineView struct {

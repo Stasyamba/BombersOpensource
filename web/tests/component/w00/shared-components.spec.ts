@@ -524,7 +524,7 @@ test('W00-K01/K02: browser loads all approved local font files with the declared
 test('W00-K01/K02: browser applies accepted semantic tokens and contrast pairs to ActionButton, Panel, TextField, and error FeedbackState', async ({ page }) => {
   await page.goto('/tests/component/w00/shared-components.harness.html')
   const primary = page.getByRole('button', { name: 'Войти', exact: true })
-  const field = page.getByLabel('Имя игрока', { exact: true })
+  const field = page.getByLabel('Ник', { exact: true })
   const panel = page.getByRole('region', { name: 'Вход', exact: true })
   const feedback = page.getByRole('alert').filter({ hasText: 'Недостаточно энергии' })
   const panelTitle = panel.getByRole('heading', { name: 'Вход', exact: true })

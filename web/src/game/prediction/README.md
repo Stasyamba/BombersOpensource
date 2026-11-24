@@ -12,5 +12,5 @@
 подтверждения и окончательная политика сглаживания выбираются через L01.
 
 Контракт: [фикстуры](../../../../tests/fixtures/W05/CONTRACT.md).
-Проверенные версии: приёмка (локальный источник: `../../../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/docs/implementation-reports/W05/acceptance-2/report.md`),
-интеграция (локальный источник: `../../../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/docs/implementation-reports/W05/integration-1/receipt.json`).
+Проверенные версии: приёмка,
+интеграция.

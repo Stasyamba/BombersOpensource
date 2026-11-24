@@ -93,6 +93,47 @@ func catalogObservation() Observation {
 	return o
 }
 
+func TestOrdinaryR2DecisionMatchesJoeForAllModels(t *testing.T) {
+	c, err := LoadOrdinaryCatalog("../../../content/bot-models/catalog.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for slot := 1; slot <= 3; slot++ {
+		binding, err := c.Binding(slot, false)
+		if err != nil {
+			t.Fatal(err)
+		}
+		facts, err := c.Resolve(binding)
+		if err != nil {
+			t.Fatal(err)
+		}
+		observation := catalogObservation()
+		observation.Players[0].Speed = 2500
+		joe, err := facts.PrepareAdaptive(observation)
+		if err != nil {
+			t.Fatal(err)
+		}
+		observation.Players[0].Character = "r2-d3"
+		robot, err := facts.PrepareAdaptive(observation)
+		if err != nil {
+			t.Fatal(err)
+		}
+		memory := NewAdaptiveMemory("self", "match")
+		if !reflect.DeepEqual(joe.Decide(memory), robot.Decide(memory)) {
+			t.Fatalf("R2 changed %s model decision", binding.Variant)
+		}
+		preview := facts
+		preview.ordinary = false
+		if _, err := preview.PrepareAdaptive(observation); err == nil {
+			t.Fatal("preview admitted R2 outside ordinary pool")
+		}
+		observation.Players[0].Character = "zombie"
+		if _, err := facts.PrepareAdaptive(observation); err == nil {
+			t.Fatal("ordinary catalog admitted Zombie")
+		}
+	}
+}
+
 func TestOrdinaryDynamiteEnvelopeHasNoFuseWindow(t *testing.T) {
 	c, err := LoadOrdinaryCatalog("../../../content/bot-models/catalog.json")
 	if err != nil {

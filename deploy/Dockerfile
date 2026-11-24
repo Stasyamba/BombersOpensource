@@ -1,26 +1,34 @@
 FROM node:22.20.0-alpine@sha256:dbcedd8aeab47fbc0f4dd4bffa55b7c3c729a707875968d467aaaea42d6225af AS web
 ARG BOMBERS_BUILD_VERSION=development
-ENV VITE_BUILD_VERSION=$BOMBERS_BUILD_VERSION
+ARG BOMBERS_AUDIO_SET=legacy
+ENV VITE_BUILD_VERSION=$BOMBERS_BUILD_VERSION VITE_BOMBERS_AUDIO_SET=$BOMBERS_AUDIO_SET
 WORKDIR /build/web
 COPY web/package.json web/package-lock.json ./
 RUN --mount=type=secret,id=npm_ca \
     if [ -s /run/secrets/npm_ca ]; then export NODE_EXTRA_CA_CERTS=/run/secrets/npm_ca; fi; \
     npm ci --no-audit --no-fund
 COPY web/ ./
+COPY audio/ /build/audio/
+COPY tools/audio/validate-build.* /build/tools/audio/
 COPY tests/fixtures/ /build/tests/fixtures/
 RUN npm run build
 
 FROM golang:1.26.8-alpine@sha256:ce864e7223ac17b1775e6fd0b4c0db580c2eb50e7953a427916379e4b92a1628 AS server
 ARG BOMBERS_BUILD_VERSION=development
-ENV GOTOOLCHAIN=local CGO_ENABLED=0
+ARG BOMBERS_GO_PROXY=https://proxy.golang.org,direct
+ENV GOTOOLCHAIN=local CGO_ENABLED=0 GOPROXY=$BOMBERS_GO_PROXY
 WORKDIR /build/server
 COPY server/go.mod server/go.sum ./
-RUN go mod download
+RUN --mount=type=secret,id=npm_ca \
+    if [ -s /run/secrets/npm_ca ]; then cat /etc/ssl/certs/ca-certificates.crt /run/secrets/npm_ca > /tmp/build-ca.pem; export SSL_CERT_FILE=/tmp/build-ca.pem; fi; \
+    go mod download && go mod verify && rm -f /tmp/build-ca.pem
 COPY server/ ./
 RUN go build -trimpath -ldflags="-X main.buildVersion=${BOMBERS_BUILD_VERSION}" -o /out/playable ./cmd/playable
 RUN go build -trimpath -o /out/bots ./cmd/bots
 RUN go build -trimpath -o /out/offline-activate ./cmd/offline-activate
-RUN GOBIN=/out go install -tags='no_clickhouse no_libsql no_mssql no_mysql no_sqlite3 no_vertica no_ydb' github.com/pressly/goose/v3/cmd/goose@v3.27.3
+RUN --mount=type=secret,id=npm_ca \
+    if [ -s /run/secrets/npm_ca ]; then cat /etc/ssl/certs/ca-certificates.crt /run/secrets/npm_ca > /tmp/build-ca.pem; export SSL_CERT_FILE=/tmp/build-ca.pem; fi; \
+    GOBIN=/out go install -tags='no_clickhouse no_libsql no_mssql no_mysql no_sqlite3 no_vertica no_ydb' github.com/pressly/goose/v3/cmd/goose@v3.27.3 && rm -f /tmp/build-ca.pem
 
 FROM alpine:3.23@sha256:fd791d74b68913cbb027c6546007b3f0d3bc45125f797758156952bc2d6daf40
 WORKDIR /app

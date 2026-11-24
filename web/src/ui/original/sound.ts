@@ -1,31 +1,51 @@
-const key = 'bombers-sound-enabled'
-export const soundChange = 'bombers:sound-change'
-const playing = new Set<HTMLAudioElement>()
+import { ExplosionPool } from './explosionPool'
+import type { ExplosionKind } from './explosionCues'
+import { getAudioPreferences, selectedAudio } from './audioPreferences'
+import selectedSounds from '../../../../audio/local-selected.json'
+import { BufferEffects } from './bufferEffects'
+export const soundURLs: Record<string, string> = selectedAudio
+  ? Object.fromEntries(selectedSounds.assets.map(asset => [asset.kind, '/sfx/local-selected/' + asset.output]))
+  : {
+  ordinary: '/sfx/explosion.wav', dynamite: '/sfx/explosion.wav',
+  ...Object.fromEntries(['bomb-place', 'hurt', 'ready-tick', 'ui-click', 'victory', 'defeat'].map(kind => [kind, `/sfx/${kind}.wav`])),
+}
+export const explosionURLs: Record<ExplosionKind, string> = { ordinary: soundURLs.ordinary!, dynamite: soundURLs.dynamite! }
 
-export function soundEnabled(): boolean {
-  try { return localStorage.getItem(key) !== 'false' } catch { return true }
+const defaultGain = .35
+let explosions: ExplosionPool | BufferEffects | undefined
+let foreground = true
+
+/** Called during app setup, never from snapshot/input/RAF. */
+export function prepareExplosionSounds(): void {
+  if (explosions) return
+  // iOS sets media element volume from the device. Route through a gain node when the setter is ignored.
+  const probe = new Audio()
+  try { probe.volume = defaultGain } catch { /* Use the Web Audio path below. */ }
+  // Safari also checks autoplay per element. A gesture unlocks the Web Audio effects bus once.
+  const needsAudioContext = probe.volume !== defaultGain || navigator.vendor === 'Apple Computer, Inc.'
+  explosions = needsAudioContext ? new BufferEffects(soundURLs) : new ExplosionPool(soundURLs)
+  syncSoundLevel()
 }
-export function setSoundEnabled(enabled: boolean): void {
-  try { localStorage.setItem(key, String(enabled)) } catch { /* Storage can be unavailable; update this session below. */ }
-  sessionEnabled = enabled
-  if (!enabled) stopSounds()
-  window.dispatchEvent(new Event(soundChange))
+
+export function unlockEffects(): void {
+  if (explosions instanceof BufferEffects) explosions.unlock()
 }
-let sessionEnabled: boolean | undefined
-export function currentSoundEnabled(): boolean { return sessionEnabled ?? soundEnabled() }
-function stopSounds(): void { for (const audio of playing) audio.pause(); playing.clear() }
-if (typeof window !== 'undefined') window.addEventListener('storage', event => {
-  if (event.key !== key) return
-  sessionEnabled = soundEnabled()
-  if (!sessionEnabled) stopSounds()
-  window.dispatchEvent(new Event(soundChange))
-})
+
+export function stopExplosionSounds(): void { explosions?.stop(['ordinary', 'dynamite']) }
+
+export function setSoundForeground(visible: boolean): void {
+  foreground = visible
+  if (!visible) explosions?.stop()
+}
+
+export function syncSoundLevel(): void {
+  const { level } = getAudioPreferences().effects
+  explosions?.setVolume(defaultGain * (level / 80))
+  if (!level) explosions?.stop()
+}
+
+export function playExplosion(kind: ExplosionKind): void { playSound(kind) }
+
 export function playSound(name: string): void {
-  if (!currentSoundEnabled()) return
-  const audio = new Audio(`/sfx/${name}.wav`)
-  audio.volume = .35; playing.add(audio)
-  const release = () => playing.delete(audio)
-  audio.addEventListener('ended', release, { once: true })
-  audio.addEventListener('error', release, { once: true })
-  void audio.play().catch(release)
+  if (foreground && getAudioPreferences().effects.level) explosions?.play(name)
 }

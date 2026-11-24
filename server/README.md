@@ -5,8 +5,7 @@
 этот же сервер. Архитектурные границы обязательны: [AGENTS.md](AGENTS.md).
 [Карта текущих владельцев и примеры маршрутов изменений](../docs/architecture/server-layers.md)
 показывает transport → app → game/storage и единственный Player.
-[Приёмка перехода R0–R7](../docs/implementation-reports/server-refactor-2026-09-21/final.md)
-содержит полный manifest, сравнение ресурсов, проверку данных и установленный образ.
+[Проверки сервера](../tools/servercheck/README.md) выполняются по текущему манифесту.
 
 Для полной локальной игры с клиентом и базой используйте `./scripts/playable`
 из корня репозитория: [запуск игры](../web/README-playable.md).

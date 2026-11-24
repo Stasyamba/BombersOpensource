@@ -3,6 +3,10 @@
   --hero-azure: oklch(78% .12 220);
   --hero-violet: oklch(72% .14 300);
 }
+.hero-image { filter:none; image-rendering:auto; }
+.slot-portrait img.hero-image,
+.character-portrait img.hero-image,
+.result-portrait img.hero-image { image-rendering:auto; }
 .hero-body.appearance-scarlet { filter: grayscale(1) sepia(1) saturate(3.5) hue-rotate(315deg) brightness(1.15); }
 .hero-body.appearance-azure { filter: grayscale(1) sepia(1) saturate(2.5) hue-rotate(150deg) brightness(1.25); }
 .hero-body.appearance-violet { filter: grayscale(1) sepia(1) saturate(2.5) hue-rotate(230deg) brightness(1.2); }

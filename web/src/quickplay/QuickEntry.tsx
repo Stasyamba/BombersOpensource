@@ -6,7 +6,7 @@ export function QuickEntryButton({ energy, recovery, price, busy, reason, label 
   energy: number; recovery?: EnergyRecovery; price: number; busy: boolean; reason?: string; label?: string; compactLabel?: string; showMessages?:boolean; onPlay: () => void
 }) {
   const available = recovery?.available_units ?? energy
-  return <div className="quick-entry"><button data-quick-entry aria-label={`${label} · ${price} энергии`} className="quick-primary" disabled={busy || available < price || !!reason} onClick={onPlay}><span className={compactLabel?'entry-label-full':undefined}>{label}</span>{compactLabel&&<span className="entry-label-compact">{compactLabel}</span>} · {price}<span aria-hidden="true" className="energy-bolt"> ⚡</span><span className="battle-sr"> энергии</span></button>
+  return <div className="quick-entry"><button data-quick-entry aria-label={`${label} · ${price} энергии`} className="quick-primary" disabled={busy || available < price || !!reason} onClick={onPlay}><span className={compactLabel?'entry-label-full':undefined}>{label}</span>{compactLabel&&<span className="entry-label-compact">{compactLabel}</span>}<span className="arena-entry-price"> · {price} энергии</span></button>
     <EnergyAvailability energy={energy} recovery={recovery} price={price} showShortage={showMessages} />
     {showMessages && reason && <p className="quick-entry-message" role="status">{reason}</p>}
   </div>

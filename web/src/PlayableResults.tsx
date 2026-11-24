@@ -88,6 +88,7 @@ export function ResultsScreen({ result, profile, catalog, quick, inRoom, price, 
   const gold=result.gold_total??(result.gold_loot??result.gold)+(result.gold_survival??0)
   const place=canceled?'Матч отменён':result.place_from===result.place_to?`${result.place_from}-е место`:`${result.place_from}–${result.place_to}-е место`
   return <main className="quick-results menu-polish" data-result-match={result.match_id}>
+   <div className="arena-result-art" aria-hidden="true"><div className="arena-result-rank">{canceled?'—':result.place_from===result.place_to?result.place_from:`${result.place_from}–${result.place_to}`}<small>{canceled?'Матч отменён':'место'}</small></div><span className="quick-hero-art"><HeroLayers character={profile.character_code} colorCode={profile.character_colors?.find(value=>value.character_code===profile.character_code)?.color_code}/></span></div>
    <section className="current-result" aria-label="Итоги матча"><p>{profile.nickname}</p><h1 ref={heading} tabIndex={-1}>{canceled?'Матч отменён':resultTitle(result)}</h1>
     {!canceled&&<p className="quick-result-place">{place}</p>}
     {canceled?<p>Энергия возвращена{result.energy_refunded!=null?`: +${result.energy_refunded}`:''}.</p>:<div className="quick-result-awards"><span><b>+{gold}</b>золота</span><span><b>+{result.xp}</b>опыта</span></div>}

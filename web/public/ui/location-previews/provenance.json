@@ -1,15 +1,15 @@
 {
-  "command": "bash web/scripts/test-playable.sh gentle (PLAYABLE_GREP=\"deterministic location previews\", owned TEST_DATABASE_URL; harness seed1)",
+  "command": "PLAYABLE_SUITE=asset-capture,controlledHTTP/WSfixture,noDB/profilewrites",
   "records": [
     {
       "file": "fields.png",
-      "sha256": "f7ea7b862d0ab46412760efcd53ff60276a3cbe1e1640260082dc51d3ac93098",
+      "sha256": "bc7bcb007c40c7541007eab5cafe3b8b1b32526922e26bf7578773d7b87d26aa",
       "arena_code": "fields-1",
       "seed": 1,
-      "moment": "countdown before combat",
-      "source_base": "2b160c969e615f9e4c9a8158f884c62bbddc9079",
-      "capture": "real .arena screenshot; dynamic actors/countdown hidden only for capture",
-      "crop": "full 680x440 arena; UI applies object-fit crop",
+      "source_base": "38e97478ccd0ba6e78c1559697714f084d6d54f1",
+      "content_release": "content-05",
+      "capture": "controlled actual candidateHD DOM renderer;authoritative catalog rows;actors hidden only for capture;no gameplay",
+      "crop": "full680x440logicalarena,1360x880physicalPNG",
       "tiles": [
         {
           "x": 0,
@@ -950,13 +950,13 @@
     },
     {
       "file": "castle.png",
-      "sha256": "224b6664d683b262825e2c99241a443d986352126385940999b80586692bf825",
+      "sha256": "8c7e3e441ac6a76fc22384f6e38d70fb42cbf326c1633da3dede6074509da74f",
       "arena_code": "castle-1",
       "seed": 1,
-      "moment": "countdown before combat",
-      "source_base": "2b160c969e615f9e4c9a8158f884c62bbddc9079",
-      "capture": "real .arena screenshot; dynamic actors/countdown hidden only for capture",
-      "crop": "full 680x440 arena; UI applies object-fit crop",
+      "source_base": "38e97478ccd0ba6e78c1559697714f084d6d54f1",
+      "content_release": "content-05",
+      "capture": "controlled actual candidateHD DOM renderer;authoritative catalog rows;actors hidden only for capture;no gameplay",
+      "crop": "full680x440logicalarena,1360x880physicalPNG",
       "tiles": [
         {
           "x": 0,
@@ -1895,5 +1895,15 @@
         }
       ]
     }
-  ]
+  ],
+  "rendererFilesSHA256": {
+    "web/src/PlayableApp.tsx": "f79f366c4cdffa931d1313e248208772dfeffae988db1b64f9eea58eae447ab0",
+    "web/src/playable.css": "df4e5a58c6f1f8cea9048b4df218e6121cd24f1a98fcf34f4bd5713d39552cf8",
+    "web/src/ui/original/HeroLayers.tsx": "5eff8a253dbfaad0fc937dc2c72b0e91085f3e1226bee703958ea057d3bd6f97",
+    "web/src/ui/original/artAssets.ts": "9a6223cbe865734f9326f74ea3ba25330c596577c961c339f28f55f703ca4a83",
+    "web/src/ui/original/hero-colors.css": "c2647397c4a2913c5673311f8903273d36cf4617d91f53ad64d7d8bccc07e650",
+    "web/src/ui/original/battle.css": "c72fe4be9e440e732a171aebfd074294527a624480e318be2a243de124b1a22e",
+    "web/public/generated/art/hd-v1/manifest.json": "e14f266fc49c8e04705039e6e84839f7e9daffdc0dfaab442e87a8867b7f474b"
+  },
+  "sourceNote": "Controlled actual candidate DOM capture from the recorded base plus current renderer files; final candidate acceptance binds these hashes. No live profiles or matches were created."
 }

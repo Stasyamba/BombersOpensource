@@ -32,6 +32,8 @@ type Player struct {
 	Movement        movement.State
 	Equipment       equipment.State
 	PowerBonusCells int
+	// MineTriggers is an observational receipt for this victim, not a rule input.
+	MineTriggers uint64
 }
 
 // DamageProgress retains only the ordering receipt needed by the pure damage
@@ -248,6 +250,22 @@ type PickupDelta struct {
 	SpeedMilliCellsPerSecond int
 	HealedHealth             int
 	Gold                     int
+	Collected                PickupCollections
+}
+
+// PickupCollections counts actual consumed objects, independently of gains.
+// A field heal at full HP or zero-valued gold can be collected with no gain.
+// Only the five current kinds are represented; there are no object identities.
+type PickupCollections struct {
+	Capacity, Range, Speed, Health, Gold int
+}
+
+func (c *PickupCollections) Add(other PickupCollections) {
+	c.Capacity += other.Capacity
+	c.Range += other.Range
+	c.Speed += other.Speed
+	c.Health += other.Health
+	c.Gold += other.Gold
 }
 
 // MaxPickupDeltas is fixed by the accepted maximum of four match participants.

@@ -17,3 +17,8 @@ archive/
 *.bundle
 
 !deploy/empty-ca.pem
+
+# Licensed recordings are supplied separately and stay outside source control.
+web/public/sfx/local-selected/
+web/public/music/battle/
+audio/custom-battle-music.json

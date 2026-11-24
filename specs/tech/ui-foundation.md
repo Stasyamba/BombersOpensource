@@ -1,10 +1,10 @@
 # Принятая основа интерфейса
 
 Статус: **принято пользователем 2026-09-11, D-26**.
-Подтверждение (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/docs/implementation-runs/main-2026-09-09/decisions-2026-09-11.md`).
+Подтверждение.
 Принята подготовленная тёмная оболочка с исходной графикой и жёлтыми
 основными действиями. Общие токены, локальные шрифты и исходные размеры —
-в DESIGN (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/docs/implementation-runs/main-2026-09-09/ui-proposal/DESIGN.md`).
+в DESIGN.
 Проверяемая версия исходного макета: `b59c87ea1a8a8e7e0df995ef24afd8647788db9c`.
 
 React управляет оболочкой, обычный CSS с custom properties задаёт тему,

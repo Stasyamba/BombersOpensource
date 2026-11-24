@@ -6,8 +6,12 @@
 **/*.tsbuildinfo
 **/bin
 .local
+**/.local
 .claude
 .env*
+**/.env*
+**/.npmrc
+**/.DS_Store
 docs
 pilot
 specs

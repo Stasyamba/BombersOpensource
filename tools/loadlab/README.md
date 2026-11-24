@@ -1,6 +1,6 @@
 # Локальный нагрузочный стенд
 
-Границы партии: load-2026-09-15 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/docs/implementation-runs/main-2026-09-09/load-2026-09-15.md`).
+Границы партии: load-2026-09-15.
 Протокольный генератор описан в [protocol.md](protocol.md).
 
 `run.py` объединяет Go-клиентов, настоящий headless Chrome и наблюдение

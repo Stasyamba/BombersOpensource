@@ -13,6 +13,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/Stasyamba/BombersOpensource/server/internal/catalog"
 	"github.com/Stasyamba/BombersOpensource/server/internal/storage/offline"
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
@@ -111,4 +112,82 @@ func TestIntegrationNamedPoolCompletesBeforeAdmissionWithoutDispatcher(t *testin
 	if login.Code == http.StatusOK {
 		t.Fatal("human claimed reserved manifest nickname")
 	}
+	t.Run("appearances survive startup and stopped-owner activation", func(t *testing.T) {
+		slotSHA, err := offline.Inspect(ctx, conn)
+		if err != nil {
+			t.Fatal(err)
+		}
+		release, err := catalog.LoadFirstRelease(os.DirFS("../../.."))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := offline.ApplyBotAppearance(ctx, conn, release.Manifest(), slotSHA.SlotSHA); err == nil {
+			t.Fatal("appearance activation took a running owner's lock")
+		}
+		human := httptest.NewRecorder()
+		request := httptest.NewRequest(http.MethodPost, "/api/login", strings.NewReader(`{"nickname":"Human Style QA"}`))
+		request.Header.Set("Content-Type", "application/json")
+		app.handler.ServeHTTP(human, request)
+		if human.Code != http.StatusOK {
+			t.Fatalf("human login %d: %s", human.Code, human.Body.String())
+		}
+		var active string
+		if err := conn.QueryRow(ctx, `
+ SELECT p.selected_character_code||':'||c.color_code FROM profiles p JOIN profile_characters c
+ ON (c.profile_id,c.character_code)=(p.id,p.selected_character_code) WHERE p.bot_slot=2`).Scan(&active); err != nil || active != "r2-d3:scarlet" {
+			t.Fatalf("durable new slot appearance %q: %v", active, err)
+		}
+		app.service.Close()
+		if _, err := conn.Exec(ctx, `
+ UPDATE sessions SET ended_at=now(),end_reason='server_restart' WHERE ended_at IS NULL;
+ UPDATE profiles SET selected_character_code='joe' WHERE bot_slot=2;
+ UPDATE profile_characters SET color_code='default' WHERE character_code='r2-d3' AND profile_id=(SELECT id FROM profiles WHERE bot_slot=2);
+ UPDATE profile_characters SET color_code='scarlet' WHERE character_code='r2-d3' AND profile_id=(SELECT id FROM profiles WHERE bot_slot=4)`); err != nil {
+			t.Fatal(err)
+		}
+		before := preservedAppearanceFixture(t, ctx, conn)
+		receipt, err := offline.ApplyBotAppearance(ctx, conn, release.Manifest(), slotSHA.SlotSHA)
+		if err != nil || receipt.Updated != 1 || receipt.Preserved != 1 || receipt.Already {
+			t.Fatalf("activation %+v: %v", receipt, err)
+		}
+		if after := preservedAppearanceFixture(t, ctx, conn); after != before {
+			t.Fatal("appearance activation rewrote a human profile, ownership, wallet, energy or inventory")
+		}
+		if _, err := conn.Exec(ctx, `
+ UPDATE profile_characters SET color_code='violet' WHERE character_code='r2-d3' AND profile_id=(SELECT id FROM profiles WHERE bot_slot=2)`); err != nil {
+			t.Fatal(err)
+		}
+		receipt, err = offline.ApplyBotAppearance(ctx, conn, release.Manifest(), slotSHA.SlotSHA)
+		if err != nil || !receipt.Already {
+			t.Fatalf("activation retry %+v: %v", receipt, err)
+		}
+		restarted, err := newGeneration(ctx, dsn, "../../..", TelemetryOptions{})
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer restarted.service.Close()
+		var persisted string
+		if err := conn.QueryRow(ctx, `
+ SELECT p.selected_character_code||':'||c.color_code FROM profiles p JOIN profile_characters c
+ ON (c.profile_id,c.character_code)=(p.id,p.selected_character_code) WHERE p.bot_slot=2`).Scan(&persisted); err != nil || persisted != "r2-d3:violet" {
+			t.Fatalf("retry or restart rewrote appearance %q: %v", persisted, err)
+		}
+	})
+}
+
+func preservedAppearanceFixture(t *testing.T, ctx context.Context, conn *pgx.Conn) string {
+	t.Helper()
+	var result string
+	err := conn.QueryRow(ctx, `SELECT jsonb_build_array(
+ (SELECT jsonb_agg(to_jsonb(p) ORDER BY p.id) FROM profiles p WHERE NOT p.is_bot),
+ (SELECT jsonb_agg(to_jsonb(p) - 'selected_character_code' - 'version' - 'updated_at' ORDER BY p.id) FROM profiles p WHERE p.is_bot),
+ (SELECT jsonb_agg(to_jsonb(c) - 'color_code' ORDER BY c.profile_id,c.character_code) FROM profile_characters c),
+ (SELECT jsonb_agg(to_jsonb(c) ORDER BY c.profile_id,c.character_code) FROM profile_characters c JOIN profiles p ON p.id=c.profile_id WHERE NOT p.is_bot),
+ (SELECT jsonb_agg(to_jsonb(w) ORDER BY w.profile_id,w.currency) FROM wallets w),
+ (SELECT jsonb_agg(to_jsonb(e) ORDER BY e.profile_id) FROM profile_energy e),
+ (SELECT jsonb_agg(to_jsonb(i) ORDER BY i.profile_id,i.item_code) FROM profile_items i))::text`).Scan(&result)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return result
 }

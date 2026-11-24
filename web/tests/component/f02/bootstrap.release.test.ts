@@ -1,9 +1,9 @@
-import { cp, mkdir, mkdtemp, readdir, readFile } from 'node:fs/promises'
+import { cp, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { spawnSync } from 'node:child_process'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, onTestFinished } from 'vitest'
 
 const testDirectory = dirname(fileURLToPath(import.meta.url))
 const webDirectory = resolve(testDirectory, '../../..')
@@ -26,6 +26,7 @@ function commandOutput(result: CommandResult) {
 
 async function copyWebSource() {
   const repositoryCopy = await mkdtemp(join(tmpdir(), 'bombers-f02-lock-copy-'))
+  onTestFinished(() => rm(repositoryCopy, { force: true, recursive: true }))
   const directory = join(repositoryCopy, 'web')
   await mkdir(directory)
   const files = [
@@ -39,8 +40,8 @@ async function copyWebSource() {
   ]
 
   await Promise.all(files.map((file) => cp(join(webDirectory, file), join(directory, file))))
-  await cp(join(webDirectory, 'src'), join(directory, 'src'), { recursive: true })
-  await cp(join(repositoryDirectory, 'tests/fixtures'), join(repositoryCopy, 'tests/fixtures'), { recursive: true })
+  const directories = ['web/src', 'web/public', 'audio', 'tools/audio', 'tests/fixtures']
+  await Promise.all(directories.map(path => cp(join(repositoryDirectory, path), join(repositoryCopy, path), { recursive: true })))
   return directory
 }
 
@@ -61,14 +62,20 @@ describe('F02 release contracts', () => {
     const firstCopy = await copyWebSource()
     const secondCopy = await copyWebSource()
 
+    for (const folder of ['sfx/local-selected', 'music/battle']) {
+      const mediaDirectory = join(secondCopy, 'public', folder)
+      await mkdir(mediaDirectory, { recursive: true })
+      await writeFile(join(mediaDirectory, 'recording.mp3'), 'optional audio sentinel')
+    }
+
     for (const copy of [firstCopy, secondCopy]) {
       const install = run('npm', ['ci'], copy)
       expect(commandOutput(install)).not.toContain('ERESOLVE')
       expect(install.status, commandOutput(install)).toBe(0)
 
-      const build = run('npm', ['run', 'build'], copy, { NODE_ENV: 'production' })
+      const build = run('npm', ['run', 'build'], copy, { NODE_ENV: 'production', VITE_BOMBERS_AUDIO_SET: 'legacy' })
+      expect(build.status, commandOutput(build)).toBe(0)
       expect(commandOutput(build)).toContain('built in')
-      expect(build.status).toBe(0)
     }
 
     expect(await bundleContents(join(firstCopy, 'dist'))).toEqual(await bundleContents(join(secondCopy, 'dist')))
@@ -89,6 +96,7 @@ describe('F02 release contracts', () => {
 
   it('F02-K03: excludes server and test sentinels from a production bundle', async () => {
     const outputDirectory = await mkdtemp(join(tmpdir(), 'bombers-f02-secret-build-'))
+    onTestFinished(() => rm(outputDirectory, { force: true, recursive: true }))
     const serverSecret = 'F02_SERVER_SECRET_MUST_NOT_SHIP_91d1c8'
     const testHook = 'F02_TEST_HOOK_MUST_NOT_SHIP_23ab0e'
     const build = run(process.execPath, [
@@ -100,6 +108,7 @@ describe('F02 release contracts', () => {
       F02_SERVER_SECRET: serverSecret,
       F02_TEST_HOOK: testHook,
       NODE_ENV: 'production',
+      VITE_BOMBERS_AUDIO_SET: 'legacy',
     })
 
     expect(build.status).toBe(0)

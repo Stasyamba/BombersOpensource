@@ -190,7 +190,11 @@ func (facts PreviewFacts) PrepareAdaptive(observation Observation) (AdaptiveFram
 		math.IsNaN(board.self.X) || math.IsNaN(board.self.Y) || math.IsInf(board.self.X, 0) || math.IsInf(board.self.Y, 0) {
 		return AdaptiveFrame{}, ErrPreviewCompatibility
 	}
-	if board.self.Character != "" && board.self.Character != "joe" {
+	// The ordinary pool admits R2-D3 on the same combat stats as Joe. The
+	// pinned preview/research loadout remains Joe.
+	supportedCharacter := board.self.Character == "" || board.self.Character == "joe" ||
+		(facts.ordinary && board.self.Character == "r2-d3")
+	if !supportedCharacter {
 		return AdaptiveFrame{}, ErrPreviewCompatibility
 	}
 	for _, item := range observation.Items {

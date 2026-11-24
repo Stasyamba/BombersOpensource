@@ -1,5 +1,5 @@
-// Command offline-activate inspects or changes only a stopped game's energy
-// policy and, explicitly, retires the previous bot reserve once.
+// Command offline-activate applies stopped-owner transitions for energy and
+// the named bot reserve.
 package main
 
 import (
@@ -11,6 +11,7 @@ import (
 	"os"
 	"time"
 
+	"github.com/Stasyamba/BombersOpensource/server/internal/catalog"
 	"github.com/Stasyamba/BombersOpensource/server/internal/storage/offline"
 	"github.com/jackc/pgx/v5"
 )
@@ -27,9 +28,21 @@ func run() error {
 	expected := flag.Int64("expected-revision", -1, "required revision from inspect")
 	retire := flag.Bool("retire-old-pool", false, "retire previous0 or24 bot slots once")
 	digest := flag.String("expected-slot-sha256", "", "required previous slot fingerprint from inspect")
+	appearance := flag.Bool("apply-bot-appearance", false, "apply one-time appearance to the existing named bot reserve")
 	flag.Parse()
 	if flag.NArg() != 0 {
 		return fmt.Errorf("unexpected arguments")
+	}
+	if *appearance {
+		var incompatible string
+		flag.Visit(func(option *flag.Flag) {
+			if option.Name != "apply-bot-appearance" && option.Name != "expected-slot-sha256" {
+				incompatible = option.Name
+			}
+		})
+		if incompatible != "" {
+			return fmt.Errorf("bot appearance activation is incompatible with --%s", incompatible)
+		}
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 90*time.Second)
 	defer cancel()
@@ -47,6 +60,21 @@ func run() error {
 		return fmt.Errorf("connect activation database: %w", err)
 	}
 	defer func() { _ = conn.Close(ctx) }()
+	if *appearance {
+		contentRoot := os.Getenv("BOMBERS_CONTENT_ROOT")
+		if contentRoot == "" {
+			contentRoot = "."
+		}
+		release, err := catalog.LoadFirstRelease(os.DirFS(contentRoot))
+		if err != nil {
+			return fmt.Errorf("load bot appearance catalog: %w", err)
+		}
+		receipt, err := offline.ApplyBotAppearance(ctx, conn, release.Manifest(), *digest)
+		if err != nil {
+			return err
+		}
+		return json.NewEncoder(os.Stdout).Encode(receipt)
+	}
 	if *inspect {
 		s, e := offline.Inspect(ctx, conn)
 		if e != nil {

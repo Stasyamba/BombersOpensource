@@ -277,13 +277,13 @@ func TestContentHUDWireUsesLogicalSpiralAndRecipientPickupTotals(t *testing.T) {
 	if preview.Spiral.StartsAtUS != 90_000_000 || preview.Spiral.Active || preview.Players[0].OrdinaryPowerCells != 1 || preview.Players[0].Level != 7 {
 		t.Fatalf("countdown HUD=%#v", preview)
 	}
-	actor.applyPickupDeltas([]game.PickupDelta{{PlayerID: "a", Capacity: 1, PowerCells: 2, SpeedMilliCellsPerSecond: 125, HealedHealth: 4, Gold: 7}})
+	actor.applyPickupDeltas([]game.PickupDelta{{PlayerID: "a", Capacity: 1, PowerCells: 2, SpeedMilliCellsPerSecond: 125, HealedHealth: 4, Gold: 7, Collected: game.PickupCollections{Capacity: 1, Range: 2, Speed: 1, Health: 1, Gold: 1}}})
 	actor.state.NowUS = 90_000_000
 	a, b := &subscription{out: make(chan app.MatchView, 2)}, &subscription{out: make(chan app.MatchView, 2)}
 	actor.subscriptions = map[string]map[*subscription]struct{}{"a": {a: {}}, "b": {b: {}}}
 	actor.broadcast()
 	own, other := <-a.out, <-b.out
-	want := app.MatchPickupTotalsView{Capacity: 1, PowerCells: 2, SpeedMilliCellsPerSecond: 125, HealedHealth: 4, Gold: 7}
+	want := app.MatchPickupTotalsView{Capacity: 1, PowerCells: 2, SpeedMilliCellsPerSecond: 125, HealedHealth: 4, Gold: 7, Collected: app.MatchPickupCollectionsView{Capacity: 1, Range: 2, Speed: 1, Health: 1, Gold: 1}}
 	if !own.Spiral.Active || own.Spiral.StartsAtUS != 90_000_000 || own.PickupTotals != want {
 		t.Fatalf("own live HUD=%#v", own)
 	}

@@ -5,8 +5,10 @@ import './playable.css'
 import './playable-touch.css'
 import './playable-results.css'
 import './ui/original/battle.css'
-import './ui/gentle/gentle.css'
-import './ui/gentle/menu.css'
+import './ui/arena/arena.css'
+import './ui/arena/battle.css'
+
+document.body.classList.add('arena-ui')
 
 const rootElement = document.getElementById('root')
 

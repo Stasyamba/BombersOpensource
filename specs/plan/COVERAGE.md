@@ -6,193 +6,193 @@
 
 | Случай | Первичный владелец тестов | Проверка после сборки | Статус сейчас |
 | --- | --- | --- | --- |
-| ACC-01 | D05 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/D05-profiles.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| ACC-02 | D05 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/D05-profiles.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| ACC-03 | S01 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/S01-sessions.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| ACC-04 | S01 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/S01-sessions.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| ACC-05 | D04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/D04-nicknames.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| ACC-06 | D04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/D04-nicknames.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| ACC-07 | D05 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/D05-profiles.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| ACC-08 | D05 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/D05-profiles.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| ACC-09 | W04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/W04-session-state.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| ACC-10 | S10 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/S10-recovery.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| LOB-01 | S05 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/S05-readiness.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| LOB-02 | S05 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/S05-readiness.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| LOB-03 | S05 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/S05-readiness.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| LOB-04 | S05 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/S05-readiness.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| LOB-05 | S05 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/S05-readiness.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| LOB-06 | S05 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/S05-readiness.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| LOB-07 | S05 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/S05-readiness.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| LOB-08 | S04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/S04-rooms.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| LOB-09 | S04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/S04-rooms.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| LOB-10 | S05 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/S05-readiness.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| MOV-01 | G02 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/G02-movement.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| MOV-02 | G02 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/G02-movement.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| MOV-03 | G02 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/G02-movement.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| MOV-04 | G02 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/G02-movement.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| MOV-05 | G02 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/G02-movement.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| MOV-06 | G02 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/G02-movement.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| MOV-07 | G02 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/G02-movement.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| MOV-08 | G02 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/G02-movement.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| MOV-09 | G02 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/G02-movement.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| MOV-10 | G01 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/G01-geometry.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| MAP-01 | G03 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/G03-world-map.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| MAP-02 | G03 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/G03-world-map.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| MAP-03 | G05 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/G05-blasts.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| MAP-04 | G05 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/G05-blasts.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| MAP-05 | G05 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/G05-blasts.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| MAP-06 | G03 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/G03-world-map.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| MAP-07 | G09 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/G09-smoke.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| MAP-08 | G10 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/G10-pickups.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| BMB-01 | G04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/G04-bomb-schedule.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| BMB-02 | G04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/G04-bomb-schedule.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| BMB-03 | G04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/G04-bomb-schedule.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| BMB-04 | G04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/G04-bomb-schedule.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| BMB-05 | G05 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/G05-blasts.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| BMB-06 | G04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/G04-bomb-schedule.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| BMB-07 | G05 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/G05-blasts.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| BMB-08 | G05 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/G05-blasts.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| BMB-09 | G04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/G04-bomb-schedule.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| BMB-10 | G05 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/G05-blasts.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| BMB-11 | G05 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/G05-blasts.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| BMB-12 | G04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/G04-bomb-schedule.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| DMG-01 | G06 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/G06-damage.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| DMG-02 | G06 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/G06-damage.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| DMG-03 | G06 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/G06-damage.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| DMG-04 | G06 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/G06-damage.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| DMG-05 | G06 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/G06-damage.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| DMG-06 | G06 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/G06-damage.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| DMG-07 | G06 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/G06-damage.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| DMG-08 | G11 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/G11-spiral.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| DMG-09 | G06 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/G06-damage.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| DMG-10 | G06 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/G06-damage.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| END-01 | G12 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/G12-round-result.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| END-02 | G12 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/G12-round-result.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| END-03 | G12 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/G12-round-result.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| END-04 | G12 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/G12-round-result.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| END-05 | G12 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/G12-round-result.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| END-06 | G12 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/G12-round-result.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| END-07 | G12 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/G12-round-result.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| END-08 | G12 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/G12-round-result.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| ITM-01 | G07 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/G07-personal-items.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| ITM-02 | G07 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/G07-personal-items.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| ITM-03 | G07 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/G07-personal-items.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| ITM-04 | G08 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/G08-mines.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| ITM-05 | G08 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/G08-mines.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| ITM-06 | G08 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/G08-mines.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| ITM-07 | G08 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/G08-mines.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| ITM-08 | G09 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/G09-smoke.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| ITM-09 | G07 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/G07-personal-items.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| ITM-10 | G07 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/G07-personal-items.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| ITM-11 | G07 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/G07-personal-items.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| ITM-12 | G07 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/G07-personal-items.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| BON-01 | G10 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/G10-pickups.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| BON-02 | G10 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/G10-pickups.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| BON-03 | G10 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/G10-pickups.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| BON-04 | G10 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/G10-pickups.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| BON-05 | G10 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/G10-pickups.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| BON-06 | G10 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/G10-pickups.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| BON-07 | D10 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/D10-loot-storage.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| BON-08 | O01 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/O01-arena-item-bonus.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | DEFERRED: Q-06, не первый каталог |
-| EQU-01 | G07 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/G07-personal-items.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| EQU-02 | G07 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/G07-personal-items.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| EQU-03 | S05 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/S05-readiness.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| EQU-04 | S05 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/S05-readiness.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| EQU-05 | G07 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/G07-personal-items.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| EQU-06 | D05 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/D05-profiles.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| CUR-01 | D07 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/D07-purchases.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| CUR-02 | D07 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/D07-purchases.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| CUR-03 | D07 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/D07-purchases.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| CUR-04 | D07 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/D07-purchases.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| CUR-05 | D07 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/D07-purchases.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| CUR-06 | D07 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/D07-purchases.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| CUR-07 | D07 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/D07-purchases.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| CUR-08 | D07 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/D07-purchases.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| ENE-01 | D06 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/D06-energy.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| ENE-02 | D06 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/D06-energy.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| ENE-03 | D06 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/D06-energy.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| ENE-04 | D06 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/D06-energy.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| ENE-05 | D06 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/D06-energy.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| ENE-06 | D06 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/D06-energy.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| ENE-07 | D06 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/D06-energy.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| ENE-08 | S10 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/S10-recovery.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| XP-01 | D08 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/D08-progression.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| XP-02 | D08 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/D08-progression.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| XP-03 | D08 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/D08-progression.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| XP-04 | D08 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/D08-progression.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| XP-05 | D08 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/D08-progression.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| XP-06 | D08 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/D08-progression.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| UI-01 | W02 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/W02-input-controls.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| UI-02 | W02 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/W02-input-controls.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| UI-03 | W02 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/W02-input-controls.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| UI-04 | W02 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/W02-input-controls.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| UI-05 | W02 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/W02-input-controls.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| UI-06 | W02 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/W02-input-controls.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| UI-07 | W02 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/W02-input-controls.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| UI-08 | W15 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/W15-match-ui.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| UI-09 | W14 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/W14-shop-ui.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| UI-10 | W02 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/W02-input-controls.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| SES-01 | S01 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/S01-sessions.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| SES-02 | S01 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/S01-sessions.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| SES-03 | S01 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/S01-sessions.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| SES-04 | S01 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/S01-sessions.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| SES-05 | W04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/W04-session-state.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| SES-06 | W04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/W04-session-state.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| SES-07 | S01 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/S01-sessions.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| SES-08 | S01 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/S01-sessions.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| SES-09 | S01 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/S01-sessions.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| SES-10 | S01 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/S01-sessions.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| SES-11 | S01 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/S01-sessions.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| SES-12 | S01 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/S01-sessions.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| SMO-01 | G02 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/G02-movement.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| SMO-02 | G02 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/G02-movement.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| SMO-03 | G02 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/G02-movement.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| SMO-04 | G02 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/G02-movement.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| SMO-05 | G02 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/G02-movement.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| SMO-06 | G02 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/G02-movement.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| SMO-07 | G02 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/G02-movement.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| SMO-08 | G02 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/G02-movement.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| SMO-09 | G02 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/G02-movement.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| SMO-10 | G02 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/G02-movement.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| SMO-11 | G02 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/G02-movement.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| SMO-12 | G02 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/G02-movement.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| SMO-13 | G02 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/G02-movement.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| SMO-14 | G02 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/G02-movement.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| SMO-15 | G02 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/G02-movement.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| SMO-16 | G02 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/G02-movement.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| SMO-17 | G02 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/G02-movement.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| SMO-18 | G02 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/G02-movement.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| SMO-19 | G01 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/G01-geometry.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| SMO-20 | G01 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/G01-geometry.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| SMO-21 | G01 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/G01-geometry.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| SMO-22 | W05 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/W05-prediction.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| SMO-23 | W02 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/W02-input-controls.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| SMO-24 | W06 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/W06-interpolation.tests.md`) | I04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I04-pvp-end-to-end.tests.md`) | PLANNED |
-| NB-01 | S06 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/S06-match-runtime.tests.md`) | I05 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I05-fault-nonblocking.tests.md`) | PLANNED |
-| NB-02 | S02 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/S02-websocket-transport.tests.md`) | I05 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I05-fault-nonblocking.tests.md`) | PLANNED |
-| NB-03 | S06 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/S06-match-runtime.tests.md`) | I05 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I05-fault-nonblocking.tests.md`) | PLANNED |
-| NB-04 | S11 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/S11-server-observability.tests.md`) | I05 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I05-fault-nonblocking.tests.md`) | PLANNED |
-| NB-05 | S06 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/S06-match-runtime.tests.md`) | I05 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I05-fault-nonblocking.tests.md`) | PLANNED |
-| NB-06 | S06 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/S06-match-runtime.tests.md`) | I05 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I05-fault-nonblocking.tests.md`) | PLANNED |
-| SMT-01 | W01 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/W01-movement-model.tests.md`) | I06 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I06-load-smoothness.tests.md`) | PLANNED |
-| SMT-02 | L01 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/L01-movement-lab.tests.md`) | I06 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I06-load-smoothness.tests.md`) | PLANNED |
-| SMT-03 | W05 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/W05-prediction.tests.md`) | I06 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I06-load-smoothness.tests.md`) | PLANNED |
-| SMT-04 | W06 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/W06-interpolation.tests.md`) | I06 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I06-load-smoothness.tests.md`) | PLANNED |
-| SMT-05 | W06 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/W06-interpolation.tests.md`) | I06 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I06-load-smoothness.tests.md`) | PLANNED |
-| SMT-06 | W06 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/W06-interpolation.tests.md`) | I06 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I06-load-smoothness.tests.md`) | PLANNED |
-| SMT-07 | W05 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/W05-prediction.tests.md`) | I06 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I06-load-smoothness.tests.md`) | PLANNED |
-| SMT-08 | W05 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/W05-prediction.tests.md`) | I06 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I06-load-smoothness.tests.md`) | PLANNED |
-| SMT-09 | W05 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/W05-prediction.tests.md`) | I06 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I06-load-smoothness.tests.md`) | PLANNED |
-| SMT-10 | W04 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/W04-session-state.tests.md`) | I06 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I06-load-smoothness.tests.md`) | PLANNED |
-| SMT-11 | W02 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/W02-input-controls.tests.md`) | I06 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I06-load-smoothness.tests.md`) | PLANNED |
-| SMT-12 | I06 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I06-load-smoothness.tests.md`) | I06 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I06-load-smoothness.tests.md`) | PLANNED |
-| MET-01 | W09 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/W09-movement-metrics.tests.md`) | I06 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I06-load-smoothness.tests.md`) | PLANNED |
-| MET-02 | W09 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/W09-movement-metrics.tests.md`) | I06 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I06-load-smoothness.tests.md`) | PLANNED |
-| MET-03 | W09 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/W09-movement-metrics.tests.md`) | I06 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I06-load-smoothness.tests.md`) | PLANNED |
-| MET-04 | W09 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/W09-movement-metrics.tests.md`) | I06 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I06-load-smoothness.tests.md`) | PLANNED |
-| MET-05 | W09 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/W09-movement-metrics.tests.md`) | I06 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I06-load-smoothness.tests.md`) | PLANNED |
-| MET-06 | W09 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/W09-movement-metrics.tests.md`) | I06 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I06-load-smoothness.tests.md`) | PLANNED |
-| MET-07 | S12 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/S12-telemetry-ingestion.tests.md`) | I06 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I06-load-smoothness.tests.md`) | PLANNED |
-| MET-08 | W09 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/W09-movement-metrics.tests.md`) | I06 (локальный источник: `../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/specs/plan/tasks/I06-load-smoothness.tests.md`) | PLANNED |
+| ACC-01 | D05 | I04 | PLANNED |
+| ACC-02 | D05 | I04 | PLANNED |
+| ACC-03 | S01 | I04 | PLANNED |
+| ACC-04 | S01 | I04 | PLANNED |
+| ACC-05 | D04 | I04 | PLANNED |
+| ACC-06 | D04 | I04 | PLANNED |
+| ACC-07 | D05 | I04 | PLANNED |
+| ACC-08 | D05 | I04 | PLANNED |
+| ACC-09 | W04 | I04 | PLANNED |
+| ACC-10 | S10 | I04 | PLANNED |
+| LOB-01 | S05 | I04 | PLANNED |
+| LOB-02 | S05 | I04 | PLANNED |
+| LOB-03 | S05 | I04 | PLANNED |
+| LOB-04 | S05 | I04 | PLANNED |
+| LOB-05 | S05 | I04 | PLANNED |
+| LOB-06 | S05 | I04 | PLANNED |
+| LOB-07 | S05 | I04 | PLANNED |
+| LOB-08 | S04 | I04 | PLANNED |
+| LOB-09 | S04 | I04 | PLANNED |
+| LOB-10 | S05 | I04 | PLANNED |
+| MOV-01 | G02 | I04 | PLANNED |
+| MOV-02 | G02 | I04 | PLANNED |
+| MOV-03 | G02 | I04 | PLANNED |
+| MOV-04 | G02 | I04 | PLANNED |
+| MOV-05 | G02 | I04 | PLANNED |
+| MOV-06 | G02 | I04 | PLANNED |
+| MOV-07 | G02 | I04 | PLANNED |
+| MOV-08 | G02 | I04 | PLANNED |
+| MOV-09 | G02 | I04 | PLANNED |
+| MOV-10 | G01 | I04 | PLANNED |
+| MAP-01 | G03 | I04 | PLANNED |
+| MAP-02 | G03 | I04 | PLANNED |
+| MAP-03 | G05 | I04 | PLANNED |
+| MAP-04 | G05 | I04 | PLANNED |
+| MAP-05 | G05 | I04 | PLANNED |
+| MAP-06 | G03 | I04 | PLANNED |
+| MAP-07 | G09 | I04 | PLANNED |
+| MAP-08 | G10 | I04 | PLANNED |
+| BMB-01 | G04 | I04 | PLANNED |
+| BMB-02 | G04 | I04 | PLANNED |
+| BMB-03 | G04 | I04 | PLANNED |
+| BMB-04 | G04 | I04 | PLANNED |
+| BMB-05 | G05 | I04 | PLANNED |
+| BMB-06 | G04 | I04 | PLANNED |
+| BMB-07 | G05 | I04 | PLANNED |
+| BMB-08 | G05 | I04 | PLANNED |
+| BMB-09 | G04 | I04 | PLANNED |
+| BMB-10 | G05 | I04 | PLANNED |
+| BMB-11 | G05 | I04 | PLANNED |
+| BMB-12 | G04 | I04 | PLANNED |
+| DMG-01 | G06 | I04 | PLANNED |
+| DMG-02 | G06 | I04 | PLANNED |
+| DMG-03 | G06 | I04 | PLANNED |
+| DMG-04 | G06 | I04 | PLANNED |
+| DMG-05 | G06 | I04 | PLANNED |
+| DMG-06 | G06 | I04 | PLANNED |
+| DMG-07 | G06 | I04 | PLANNED |
+| DMG-08 | G11 | I04 | PLANNED |
+| DMG-09 | G06 | I04 | PLANNED |
+| DMG-10 | G06 | I04 | PLANNED |
+| END-01 | G12 | I04 | PLANNED |
+| END-02 | G12 | I04 | PLANNED |
+| END-03 | G12 | I04 | PLANNED |
+| END-04 | G12 | I04 | PLANNED |
+| END-05 | G12 | I04 | PLANNED |
+| END-06 | G12 | I04 | PLANNED |
+| END-07 | G12 | I04 | PLANNED |
+| END-08 | G12 | I04 | PLANNED |
+| ITM-01 | G07 | I04 | PLANNED |
+| ITM-02 | G07 | I04 | PLANNED |
+| ITM-03 | G07 | I04 | PLANNED |
+| ITM-04 | G08 | I04 | PLANNED |
+| ITM-05 | G08 | I04 | PLANNED |
+| ITM-06 | G08 | I04 | PLANNED |
+| ITM-07 | G08 | I04 | PLANNED |
+| ITM-08 | G09 | I04 | PLANNED |
+| ITM-09 | G07 | I04 | PLANNED |
+| ITM-10 | G07 | I04 | PLANNED |
+| ITM-11 | G07 | I04 | PLANNED |
+| ITM-12 | G07 | I04 | PLANNED |
+| BON-01 | G10 | I04 | PLANNED |
+| BON-02 | G10 | I04 | PLANNED |
+| BON-03 | G10 | I04 | PLANNED |
+| BON-04 | G10 | I04 | PLANNED |
+| BON-05 | G10 | I04 | PLANNED |
+| BON-06 | G10 | I04 | PLANNED |
+| BON-07 | D10 | I04 | PLANNED |
+| BON-08 | O01 | I04 | DEFERRED: Q-06, не первый каталог |
+| EQU-01 | G07 | I04 | PLANNED |
+| EQU-02 | G07 | I04 | PLANNED |
+| EQU-03 | S05 | I04 | PLANNED |
+| EQU-04 | S05 | I04 | PLANNED |
+| EQU-05 | G07 | I04 | PLANNED |
+| EQU-06 | D05 | I04 | PLANNED |
+| CUR-01 | D07 | I04 | PLANNED |
+| CUR-02 | D07 | I04 | PLANNED |
+| CUR-03 | D07 | I04 | PLANNED |
+| CUR-04 | D07 | I04 | PLANNED |
+| CUR-05 | D07 | I04 | PLANNED |
+| CUR-06 | D07 | I04 | PLANNED |
+| CUR-07 | D07 | I04 | PLANNED |
+| CUR-08 | D07 | I04 | PLANNED |
+| ENE-01 | D06 | I04 | PLANNED |
+| ENE-02 | D06 | I04 | PLANNED |
+| ENE-03 | D06 | I04 | PLANNED |
+| ENE-04 | D06 | I04 | PLANNED |
+| ENE-05 | D06 | I04 | PLANNED |
+| ENE-06 | D06 | I04 | PLANNED |
+| ENE-07 | D06 | I04 | PLANNED |
+| ENE-08 | S10 | I04 | PLANNED |
+| XP-01 | D08 | I04 | PLANNED |
+| XP-02 | D08 | I04 | PLANNED |
+| XP-03 | D08 | I04 | PLANNED |
+| XP-04 | D08 | I04 | PLANNED |
+| XP-05 | D08 | I04 | PLANNED |
+| XP-06 | D08 | I04 | PLANNED |
+| UI-01 | W02 | I04 | PLANNED |
+| UI-02 | W02 | I04 | PLANNED |
+| UI-03 | W02 | I04 | PLANNED |
+| UI-04 | W02 | I04 | PLANNED |
+| UI-05 | W02 | I04 | PLANNED |
+| UI-06 | W02 | I04 | PLANNED |
+| UI-07 | W02 | I04 | PLANNED |
+| UI-08 | W15 | I04 | PLANNED |
+| UI-09 | W14 | I04 | PLANNED |
+| UI-10 | W02 | I04 | PLANNED |
+| SES-01 | S01 | I04 | PLANNED |
+| SES-02 | S01 | I04 | PLANNED |
+| SES-03 | S01 | I04 | PLANNED |
+| SES-04 | S01 | I04 | PLANNED |
+| SES-05 | W04 | I04 | PLANNED |
+| SES-06 | W04 | I04 | PLANNED |
+| SES-07 | S01 | I04 | PLANNED |
+| SES-08 | S01 | I04 | PLANNED |
+| SES-09 | S01 | I04 | PLANNED |
+| SES-10 | S01 | I04 | PLANNED |
+| SES-11 | S01 | I04 | PLANNED |
+| SES-12 | S01 | I04 | PLANNED |
+| SMO-01 | G02 | I04 | PLANNED |
+| SMO-02 | G02 | I04 | PLANNED |
+| SMO-03 | G02 | I04 | PLANNED |
+| SMO-04 | G02 | I04 | PLANNED |
+| SMO-05 | G02 | I04 | PLANNED |
+| SMO-06 | G02 | I04 | PLANNED |
+| SMO-07 | G02 | I04 | PLANNED |
+| SMO-08 | G02 | I04 | PLANNED |
+| SMO-09 | G02 | I04 | PLANNED |
+| SMO-10 | G02 | I04 | PLANNED |
+| SMO-11 | G02 | I04 | PLANNED |
+| SMO-12 | G02 | I04 | PLANNED |
+| SMO-13 | G02 | I04 | PLANNED |
+| SMO-14 | G02 | I04 | PLANNED |
+| SMO-15 | G02 | I04 | PLANNED |
+| SMO-16 | G02 | I04 | PLANNED |
+| SMO-17 | G02 | I04 | PLANNED |
+| SMO-18 | G02 | I04 | PLANNED |
+| SMO-19 | G01 | I04 | PLANNED |
+| SMO-20 | G01 | I04 | PLANNED |
+| SMO-21 | G01 | I04 | PLANNED |
+| SMO-22 | W05 | I04 | PLANNED |
+| SMO-23 | W02 | I04 | PLANNED |
+| SMO-24 | W06 | I04 | PLANNED |
+| NB-01 | S06 | I05 | PLANNED |
+| NB-02 | S02 | I05 | PLANNED |
+| NB-03 | S06 | I05 | PLANNED |
+| NB-04 | S11 | I05 | PLANNED |
+| NB-05 | S06 | I05 | PLANNED |
+| NB-06 | S06 | I05 | PLANNED |
+| SMT-01 | W01 | I06 | PLANNED |
+| SMT-02 | L01 | I06 | PLANNED |
+| SMT-03 | W05 | I06 | PLANNED |
+| SMT-04 | W06 | I06 | PLANNED |
+| SMT-05 | W06 | I06 | PLANNED |
+| SMT-06 | W06 | I06 | PLANNED |
+| SMT-07 | W05 | I06 | PLANNED |
+| SMT-08 | W05 | I06 | PLANNED |
+| SMT-09 | W05 | I06 | PLANNED |
+| SMT-10 | W04 | I06 | PLANNED |
+| SMT-11 | W02 | I06 | PLANNED |
+| SMT-12 | I06 | I06 | PLANNED |
+| MET-01 | W09 | I06 | PLANNED |
+| MET-02 | W09 | I06 | PLANNED |
+| MET-03 | W09 | I06 | PLANNED |
+| MET-04 | W09 | I06 | PLANNED |
+| MET-05 | W09 | I06 | PLANNED |
+| MET-06 | W09 | I06 | PLANNED |
+| MET-07 | S12 | I06 | PLANNED |
+| MET-08 | W09 | I06 | PLANNED |
 
 I04 не должен дублировать всю физику кликами браузера: точную арифметику доказывают примеры модели, а связность управления/мира/сохранения — настоящие сквозные сценарии. Приёмка I06 включает реальные заявленные устройства; эмуляция размера экрана отмечается отдельно. Все обязательные слои и непроверенные случаи видны в итоговом отчёте.

@@ -121,6 +121,9 @@ func newGeneration(ctx context.Context, databaseURL, contentRoot string, options
 	if err != nil {
 		return nil, err
 	}
+	if err := botpool.ValidateAppearanceCatalog(release.Manifest()); err != nil {
+		return nil, err
+	}
 	if err := requireEarlyProgressCutover(ctx, pool); err != nil {
 		return nil, err
 	}

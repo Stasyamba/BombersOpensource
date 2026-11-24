@@ -148,6 +148,13 @@ func TestStep_G13K01DerivesCentreTieMineAndDamageBeforeHealing(t *testing.T) {
 	if got.State.Players[1].ID != f.Mine.Winner || got.State.Players[1].Equipment.Hero.Health != f.Mine.WinnerHealthAfter || got.State.Players[1].Equipment.Hero.Alive != f.Mine.WinnerAliveAfter || got.State.Players[1].Equipment.Hero.InvulnerableUntilUS != f.Mine.ImmunityUntilUS {
 		t.Fatalf("mine and same-moment healing = %#v, want winner boris dead at HP 0: healing cannot revive", got.State.Players)
 	}
+	if got.State.Players[0].MineTriggers != 0 || got.State.Players[1].MineTriggers != 1 || state.Players[1].MineTriggers != 0 {
+		t.Fatal("mine contact must produce one victim-only receipt without mutating prior state")
+	}
+	resumed, err := game.Step(game.Request{State: got.State, UntilUS: f.Mine.ContactAtUS})
+	if err != nil || resumed.State.Players[1].MineTriggers != 1 {
+		t.Fatal("a later snapshot must not repeat the mine contact")
+	}
 }
 
 func TestStep_G13K01ComposesPlacementOccupancyStatsAndFirstGoldIntent(t *testing.T) {

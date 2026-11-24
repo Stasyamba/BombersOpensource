@@ -105,6 +105,13 @@ func resolveMinesAt(state *World, now int64, byMine map[string][]mine.Entry, tie
 			return nil, err
 		}
 		state.Mines = resolved.State
+		for _, outcome := range resolved.Outcomes {
+			if outcome.Kind == mine.OutcomeTriggered {
+				if index := playerIndex(state.Players, outcome.HeroID); index >= 0 {
+					state.Players[index].MineTriggers++
+				}
+			}
+		}
 		contacts = append(contacts, resolved.DamageContacts...)
 	}
 	return contacts, nil
@@ -164,14 +171,19 @@ func observePickupDelta(state *World, bonus pickup.Bonus, resolved pickup.Result
 	// same-moment damage or any other world mutation can affect the recipient.
 	switch bonus.Kind {
 	case mapstate.BonusCapacity:
+		delta.Collected.Capacity = 1
 		delta.Capacity = after.Equipment.OrdinaryBombCapacity - before.Equipment.OrdinaryBombCapacity
 	case mapstate.BonusPower:
+		delta.Collected.Range = 1
 		delta.PowerCells = after.PowerBonusCells - before.PowerBonusCells
 	case mapstate.BonusSpeed:
+		delta.Collected.Speed = 1
 		delta.SpeedMilliCellsPerSecond = after.Equipment.SpeedMilliCellsPerSecond - before.Equipment.SpeedMilliCellsPerSecond
 	case mapstate.BonusHeal:
+		delta.Collected.Health = 1
 		delta.HealedHealth = after.Equipment.Hero.Health - before.Equipment.Hero.Health
 	case mapstate.BonusGold:
+		delta.Collected.Gold = 1
 		for _, intent := range resolved.GoldIntents {
 			if intent.RecipientID == resolved.Outcome.RecipientID {
 				delta.Gold = intent.Amount
@@ -195,6 +207,7 @@ func appendPickupDelta(state *World, delta PickupDelta) {
 		state.pendingPickupDeltas[index].SpeedMilliCellsPerSecond += delta.SpeedMilliCellsPerSecond
 		state.pendingPickupDeltas[index].HealedHealth += delta.HealedHealth
 		state.pendingPickupDeltas[index].Gold += delta.Gold
+		state.pendingPickupDeltas[index].Collected.Add(delta.Collected)
 		return
 	}
 	if len(state.pendingPickupDeltas) < MaxPickupDeltas {

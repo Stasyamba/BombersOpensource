@@ -41,11 +41,20 @@ type matchSpiral struct {
 }
 
 type matchPickupTotals struct {
-	Capacity                 int `json:"capacity"`
-	PowerCells               int `json:"power_cells"`
-	SpeedMilliCellsPerSecond int `json:"speed_milli_cells_per_second"`
-	HealedHealth             int `json:"healed_health"`
-	Gold                     int `json:"gold"`
+	Capacity                 int                    `json:"capacity"`
+	PowerCells               int                    `json:"power_cells"`
+	SpeedMilliCellsPerSecond int                    `json:"speed_milli_cells_per_second"`
+	HealedHealth             int                    `json:"healed_health"`
+	Gold                     int                    `json:"gold"`
+	Collected                matchPickupCollections `json:"collected"`
+}
+
+type matchPickupCollections struct {
+	Capacity int `json:"capacity"`
+	Range    int `json:"range"`
+	Speed    int `json:"speed"`
+	Health   int `json:"health"`
+	Gold     int `json:"gold"`
 }
 
 type matchPlayer struct {
@@ -103,9 +112,10 @@ type matchActionResult struct {
 }
 
 type matchEquipment struct {
-	Selected string            `json:"selected"`
-	Items    []matchItemUses   `json:"items"`
-	Action   matchActionResult `json:"action"`
+	MineTriggers uint64            `json:"mine_triggers,omitempty"`
+	Selected     string            `json:"selected"`
+	Items        []matchItemUses   `json:"items"`
+	Action       matchActionResult `json:"action"`
 }
 
 type matchMine struct {
@@ -136,7 +146,7 @@ type matchTile struct {
 }
 
 func matchResponseFromApp(value app.MatchView) matchResponse {
-	result := matchResponse{ProtocolVersion: 1, Type: "snapshot", Phase: value.Phase, Players: matchPlayers(value.Players), Bombs: matchBombs(value.Bombs), Fires: matchFires(value.Fires), Tiles: matchTiles(value.Tiles), Winner: value.Winner, MatchID: value.MatchID, AtUS: value.AtUS, Sequence: value.Sequence, ArenaCode: value.ArenaCode, ServerEpochID: value.ServerEpochID, ProducedAtMS: value.ProducedAtMS, Equipment: matchEquipmentFromApp(value.Equipment), Mines: matchMines(value.Mines), Smoke: matchSmokeViews(value.Smoke), Spiral: matchSpiral{StartsAtUS: value.Spiral.StartsAtUS, Active: value.Spiral.Active}, PickupTotals: matchPickupTotals{Capacity: value.PickupTotals.Capacity, PowerCells: value.PickupTotals.PowerCells, SpeedMilliCellsPerSecond: value.PickupTotals.SpeedMilliCellsPerSecond, HealedHealth: value.PickupTotals.HealedHealth, Gold: value.PickupTotals.Gold}}
+	result := matchResponse{ProtocolVersion: 1, Type: "snapshot", Phase: value.Phase, Players: matchPlayers(value.Players), Bombs: matchBombs(value.Bombs), Fires: matchFires(value.Fires), Tiles: matchTiles(value.Tiles), Winner: value.Winner, MatchID: value.MatchID, AtUS: value.AtUS, Sequence: value.Sequence, ArenaCode: value.ArenaCode, ServerEpochID: value.ServerEpochID, ProducedAtMS: value.ProducedAtMS, Equipment: matchEquipmentFromApp(value.Equipment), Mines: matchMines(value.Mines), Smoke: matchSmokeViews(value.Smoke), Spiral: matchSpiral{StartsAtUS: value.Spiral.StartsAtUS, Active: value.Spiral.Active}, PickupTotals: matchPickupTotals{Capacity: value.PickupTotals.Capacity, PowerCells: value.PickupTotals.PowerCells, SpeedMilliCellsPerSecond: value.PickupTotals.SpeedMilliCellsPerSecond, HealedHealth: value.PickupTotals.HealedHealth, Gold: value.PickupTotals.Gold, Collected: matchPickupCollections{Capacity: value.PickupTotals.Collected.Capacity, Range: value.PickupTotals.Collected.Range, Speed: value.PickupTotals.Collected.Speed, Health: value.PickupTotals.Collected.Health, Gold: value.PickupTotals.Collected.Gold}}}
 	return result
 }
 
@@ -228,7 +238,7 @@ func matchEquipmentFromApp(value app.MatchEquipmentView) matchEquipment {
 			items[index] = matchItemUses{Total: item.Total, Code: item.Code, Uses: item.Uses}
 		}
 	}
-	return matchEquipment{Selected: value.Selected, Items: items, Action: matchActionResult{Cursor: value.Action.Cursor, Error: value.Action.Error}}
+	return matchEquipment{MineTriggers: value.MineTriggers, Selected: value.Selected, Items: items, Action: matchActionResult{Cursor: value.Action.Cursor, Error: value.Action.Error}}
 }
 
 func playerColor(index int) string {

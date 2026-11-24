@@ -88,7 +88,7 @@ func TestPickupPhaseKeepsMedkitStockAndHealDelta(t *testing.T) {
 		t.Fatal(err)
 	}
 	anna := got.State.Players[0].Equipment
-	if anna.Hero.Health != 15 || remainingItemUses(anna, equipment.SmallMedkit) != 1 || len(anna.Actions) != 1 || len(got.Rejections) != 0 || len(got.PickupDeltas) != 1 || got.PickupDeltas[0] != (game.PickupDelta{PlayerID: "anna", HealedHealth: 5}) {
+	if anna.Hero.Health != 15 || remainingItemUses(anna, equipment.SmallMedkit) != 1 || len(anna.Actions) != 1 || len(got.Rejections) != 0 || len(got.PickupDeltas) != 1 || got.PickupDeltas[0] != (game.PickupDelta{PlayerID: "anna", HealedHealth: 5, Collected: game.PickupCollections{Health: 1}}) {
 		t.Fatalf("same-player medkit/pickup=%#v deltas=%#v rejections=%#v", anna, got.PickupDeltas, got.Rejections)
 	}
 }
@@ -107,7 +107,7 @@ func TestPickupPhaseKeepsAcceptedCommandWhenLaterCommandIsRejected(t *testing.T)
 	if remainingItemUses(anna, equipment.SmallMedkit) != 2 || remainingItemUses(anna, equipment.Smoke) != 1 || remainingItemUses(anna, equipment.Chameleon) != 2 || len(anna.Actions) != 1 || len(anna.Effects) != 0 || len(got.State.Smoke.Areas) != 1 || len(got.Rejections) != 1 {
 		t.Fatalf("accepted/rejected pickup phase=%#v smoke=%#v rejections=%#v", anna, got.State.Smoke, got.Rejections)
 	}
-	if len(got.Intents) != 1 || got.Intents[0].PlayerID != "boris" || len(got.PickupDeltas) != 1 || got.PickupDeltas[0] != (game.PickupDelta{PlayerID: "boris", Gold: 1}) || len(got.State.Pickups.Receipts) != 1 {
+	if len(got.Intents) != 1 || got.Intents[0].PlayerID != "boris" || len(got.PickupDeltas) != 1 || got.PickupDeltas[0] != (game.PickupDelta{PlayerID: "boris", Gold: 1, Collected: game.PickupCollections{Gold: 1}}) || len(got.State.Pickups.Receipts) != 1 {
 		t.Fatalf("accepted/rejected pickup intents=%#v deltas=%#v receipts=%#v", got.Intents, got.PickupDeltas, got.State.Pickups.Receipts)
 	}
 }
@@ -157,7 +157,7 @@ func phaseUse(actionID string, item equipment.ItemCode) game.Command {
 
 func assertOtherPlayerGold(t *testing.T, got game.Result) {
 	t.Helper()
-	if len(got.Intents) != 1 || got.Intents[0].Kind != game.IntentGoldCredit || got.Intents[0].PlayerID != "boris" || len(got.PickupDeltas) != 1 || got.PickupDeltas[0] != (game.PickupDelta{PlayerID: "boris", Gold: 1}) || len(got.State.Pickups.Receipts) != 1 || len(got.Rejections) != 0 {
+	if len(got.Intents) != 1 || got.Intents[0].Kind != game.IntentGoldCredit || got.Intents[0].PlayerID != "boris" || len(got.PickupDeltas) != 1 || got.PickupDeltas[0] != (game.PickupDelta{PlayerID: "boris", Gold: 1, Collected: game.PickupCollections{Gold: 1}}) || len(got.State.Pickups.Receipts) != 1 || len(got.Rejections) != 0 {
 		t.Fatalf("other-player gold intents=%#v deltas=%#v receipts=%#v rejections=%#v", got.Intents, got.PickupDeltas, got.State.Pickups.Receipts, got.Rejections)
 	}
 }

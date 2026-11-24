@@ -1,0 +1,385 @@
+{
+  "recipe": "Browser-nativeapprovedmasterexport;noengine/ruleschanges",
+  "assets": [
+    {
+      "id": "world.fields.ground",
+      "source": "v1/fields-ground.png",
+      "sourceSHA256": "f464118600cbc548be272aca876235b365163a00bde52373c76b051d9a0ebd40",
+      "fit": "cover",
+      "logicalCell": 40,
+      "width": 1530,
+      "height": 990,
+      "sha256": "ea48867eb37d327a07411b05472e974b47d21cc74d1eea4f1c26403a95b8d610"
+    },
+    {
+      "id": "world.fields.wall",
+      "source": "v2/fields-wall.png",
+      "sourceSHA256": "ebe7f1300e5033187a750a5998bac37f9ba766397a22ae7702f12b723893f9ac",
+      "fit": "contain",
+      "logicalCell": 40,
+      "width": 320,
+      "height": 320,
+      "sha256": "a05fce458dad1d3d3fdc625398a31a48144452689643e1b470c98bee7be7862c"
+    },
+    {
+      "id": "world.fields.crate",
+      "source": "v1/fields-crate.png",
+      "sourceSHA256": "2d96743ec9547b66e03d04565eab4bf48871135eaccecc15208f5712997e930e",
+      "fit": "contain",
+      "logicalCell": 40,
+      "width": 320,
+      "height": 320,
+      "sha256": "167ae0db97aacc5c6d5768bda1eb5200ac76c82fe8b32738be73b8ef419b4378"
+    },
+    {
+      "id": "world.castle.ground",
+      "source": "v1/castle-ground.png",
+      "sourceSHA256": "77b19a4a48bcf13cb053d35605fd22f883e51fdb285a63fdf63ff8a554c6c775",
+      "fit": "cover",
+      "logicalCell": 40,
+      "width": 1530,
+      "height": 990,
+      "sha256": "6b06a1474343fc35efbdb7ade15c1ce4fa8fc2308d969d0a9bbe007a3434f981"
+    },
+    {
+      "id": "world.castle.wall",
+      "source": "v2/castle-wall.png",
+      "sourceSHA256": "427b736d525567c49750fb3162484bf6e4f3a62037dc26242a8a96c6850263cc",
+      "fit": "contain",
+      "logicalCell": 40,
+      "width": 320,
+      "height": 320,
+      "sha256": "9a4c24653b2fbdc8df1dda7dbe8ce57ee2f682a42cce1b39c3e6a5ba3930248f"
+    },
+    {
+      "id": "world.castle.crate",
+      "source": "v1/castle-crate.png",
+      "sourceSHA256": "13500666c80142b97e620a4168fa782346d9f1fd8820f96edf8264fbbb6cd929",
+      "fit": "contain",
+      "logicalCell": 40,
+      "width": 320,
+      "height": 320,
+      "sha256": "4d4674a3bcf390bb7d26de269d9f7eae8ac3ebe60b6efaa6a30eb84f173b5933"
+    },
+    {
+      "id": "world.bomb",
+      "source": "v1/ordinary-bomb.png",
+      "sourceSHA256": "d0b9f6b017ad0904eb60d10447b1cfac9817a27535f7814b11a971fec1bdef10",
+      "fit": "contain",
+      "logicalCell": 40,
+      "width": 320,
+      "height": 320,
+      "sha256": "b626dac3a82bfaff879e6d9c85b7ae81188dd5f9402e286c2fa62daa1e601921"
+    },
+    {
+      "id": "world.dynamite",
+      "source": "v1/dynamite.png",
+      "sourceSHA256": "0603d13cca68c843ae457e3307e36b39635716580ccfe700ef8e5a91ab66a9c0",
+      "fit": "contain",
+      "logicalCell": 40,
+      "width": 320,
+      "height": 320,
+      "sha256": "945a1f36508400ef01637785e9a0f5330240419e01e24c60336db93f383308be"
+    },
+    {
+      "id": "world.mine",
+      "source": "v1/mine.png",
+      "sourceSHA256": "c421fc77be5da0d0a4861d28d107903c883db59b7df75d242bff03a159860d13",
+      "fit": "contain",
+      "logicalCell": 40,
+      "width": 320,
+      "height": 320,
+      "sha256": "58b932abf751881fa516227e390517dff89541bcf6fcdfd596dd1b16c0504c73"
+    },
+    {
+      "id": "world.bonus.capacity",
+      "source": "v1/bonus-bombs.png",
+      "sourceSHA256": "13e287898ae618575a7975961e92d1fef17018741301a873122a99337d125da6",
+      "fit": "contain",
+      "logicalCell": 40,
+      "width": 320,
+      "height": 320,
+      "sha256": "1c0fe8962d1117c19d07d0f7ed7428dbd1ddf1df81010a5319fdfc7eac2fea80"
+    },
+    {
+      "id": "world.bonus.power",
+      "source": "v1/bonus-range.png",
+      "sourceSHA256": "999407fe0dbe0164565e2e2e64b388bb1f8d78e4f4afa78b273925c0fb260fcc",
+      "fit": "contain",
+      "logicalCell": 40,
+      "width": 320,
+      "height": 320,
+      "sha256": "30c12fdfd85242e9e1023a04a27b73ba622ba4215ea4ce36522e93e032e304da"
+    },
+    {
+      "id": "world.bonus.speed",
+      "source": "v1/bonus-speed.png",
+      "sourceSHA256": "57b6fd20571e795f44a9aec45d8338cef78fddf101d2d45bb6a2d5e6a8d5159e",
+      "fit": "contain",
+      "logicalCell": 40,
+      "width": 320,
+      "height": 320,
+      "sha256": "f481298cdeffb00e0aaa8061e4aa9b1b1da581819168dfa3c2a270ecaee71391"
+    },
+    {
+      "id": "world.bonus.heal",
+      "source": "v1/bonus-health.png",
+      "sourceSHA256": "06983428bff38d40af25817908f61ece7984be1b150ff819b16d9ae8026063ec",
+      "fit": "contain",
+      "logicalCell": 40,
+      "width": 320,
+      "height": 320,
+      "sha256": "0ed2619f05e1abfa4341e5b8294498c05c11d959095a3437da85fa3bf8bc6196"
+    },
+    {
+      "id": "world.bonus.gold",
+      "source": "v2/bonus-gold-1.png",
+      "sourceSHA256": "98db3925e0b76d8ced7f604d27fa3f04d46cce6fbf81c848ef6b98962fbd8c85",
+      "fit": "contain",
+      "logicalCell": 40,
+      "width": 320,
+      "height": 320,
+      "sha256": "1ae949f2153ea650a4f02aa5bb3f326751521615148b8f1ebad3e5740d780ccc"
+    },
+    {
+      "id": "world.smoke",
+      "source": "v1/smoke-style.png",
+      "sourceSHA256": "89665e905384d6301921a1a2b46b2f2d032e7a3958987d16634d6d3f42b9fe1b",
+      "fit": "contain",
+      "logicalCell": 40,
+      "width": 950,
+      "height": 930,
+      "sha256": "2ea3498b9fbe7fe76cfecbac2f1bdd1495a7c79c6d0acda2a3d597f242effa3f"
+    },
+    {
+      "id": "world.fire.cross",
+      "source": "v2/fire-style.png",
+      "sourceSHA256": "6b34ada137a2a593ee66df96f368ba72f15fda736da6f449c38b06bdaed819e2",
+      "cropCell": [
+        2,
+        2
+      ],
+      "masterGrid": [
+        5,
+        5
+      ],
+      "normalizedMaster": [
+        1250,
+        1250
+      ],
+      "pixelSize": [
+        250,
+        250
+      ],
+      "connectedEdgeBandPixels": 6,
+      "edgeRecipe": "PremultipliedRGBAblendto sharedprofiles derivedonlyfromsame master; commoncorner endpoints;outercapsunchanged;nooutsidecellpixels",
+      "sha256": "4ca6fbb344a0553b1b17044947d122bb15bc2aeaea758174b783db7870e4d970"
+    },
+    {
+      "id": "world.fire.horizontal",
+      "source": "v2/fire-style.png",
+      "sourceSHA256": "6b34ada137a2a593ee66df96f368ba72f15fda736da6f449c38b06bdaed819e2",
+      "cropCell": [
+        1,
+        2
+      ],
+      "masterGrid": [
+        5,
+        5
+      ],
+      "normalizedMaster": [
+        1250,
+        1250
+      ],
+      "pixelSize": [
+        250,
+        250
+      ],
+      "connectedEdgeBandPixels": 6,
+      "edgeRecipe": "PremultipliedRGBAblendto sharedprofiles derivedonlyfromsame master; commoncorner endpoints;outercapsunchanged;nooutsidecellpixels",
+      "sha256": "02b49b2f77a9e9eff07634bca3e2881be9432ca72ce2b59db8ac50fb6f2c622f"
+    },
+    {
+      "id": "world.fire.vertical",
+      "source": "v2/fire-style.png",
+      "sourceSHA256": "6b34ada137a2a593ee66df96f368ba72f15fda736da6f449c38b06bdaed819e2",
+      "cropCell": [
+        2,
+        1
+      ],
+      "masterGrid": [
+        5,
+        5
+      ],
+      "normalizedMaster": [
+        1250,
+        1250
+      ],
+      "pixelSize": [
+        250,
+        250
+      ],
+      "connectedEdgeBandPixels": 6,
+      "edgeRecipe": "PremultipliedRGBAblendto sharedprofiles derivedonlyfromsame master; commoncorner endpoints;outercapsunchanged;nooutsidecellpixels",
+      "sha256": "74885aabf5acee5b3efd56d7a9f340bcd8ff6687ba82aa2300986233655c04e9"
+    },
+    {
+      "id": "world.fire.left",
+      "source": "v2/fire-style.png",
+      "sourceSHA256": "6b34ada137a2a593ee66df96f368ba72f15fda736da6f449c38b06bdaed819e2",
+      "cropCell": [
+        0,
+        2
+      ],
+      "masterGrid": [
+        5,
+        5
+      ],
+      "normalizedMaster": [
+        1250,
+        1250
+      ],
+      "pixelSize": [
+        250,
+        250
+      ],
+      "connectedEdgeBandPixels": 6,
+      "edgeRecipe": "PremultipliedRGBAblendto sharedprofiles derivedonlyfromsame master; commoncorner endpoints;outercapsunchanged;nooutsidecellpixels",
+      "sha256": "7234f312dbb3bb886fe75583392e17fa93f8de42d343d9703d1b691e9c779b12"
+    },
+    {
+      "id": "world.fire.right",
+      "source": "v2/fire-style.png",
+      "sourceSHA256": "6b34ada137a2a593ee66df96f368ba72f15fda736da6f449c38b06bdaed819e2",
+      "cropCell": [
+        4,
+        2
+      ],
+      "masterGrid": [
+        5,
+        5
+      ],
+      "normalizedMaster": [
+        1250,
+        1250
+      ],
+      "pixelSize": [
+        250,
+        250
+      ],
+      "connectedEdgeBandPixels": 6,
+      "edgeRecipe": "PremultipliedRGBAblendto sharedprofiles derivedonlyfromsame master; commoncorner endpoints;outercapsunchanged;nooutsidecellpixels",
+      "sha256": "aea03c8b2c3ad638605616b7a3e7cd71ceb01b8b944af347925b8aebfc13ded1"
+    },
+    {
+      "id": "world.fire.up",
+      "source": "v2/fire-style.png",
+      "sourceSHA256": "6b34ada137a2a593ee66df96f368ba72f15fda736da6f449c38b06bdaed819e2",
+      "cropCell": [
+        2,
+        0
+      ],
+      "masterGrid": [
+        5,
+        5
+      ],
+      "normalizedMaster": [
+        1250,
+        1250
+      ],
+      "pixelSize": [
+        250,
+        250
+      ],
+      "connectedEdgeBandPixels": 6,
+      "edgeRecipe": "PremultipliedRGBAblendto sharedprofiles derivedonlyfromsame master; commoncorner endpoints;outercapsunchanged;nooutsidecellpixels",
+      "sha256": "6c213c7b1760c77f087ca6a94a3a2e5b4d27c2ae1a34febccfc054ec3565b6a8"
+    },
+    {
+      "id": "world.fire.down",
+      "source": "v2/fire-style.png",
+      "sourceSHA256": "6b34ada137a2a593ee66df96f368ba72f15fda736da6f449c38b06bdaed819e2",
+      "cropCell": [
+        2,
+        4
+      ],
+      "masterGrid": [
+        5,
+        5
+      ],
+      "normalizedMaster": [
+        1250,
+        1250
+      ],
+      "pixelSize": [
+        250,
+        250
+      ],
+      "connectedEdgeBandPixels": 6,
+      "edgeRecipe": "PremultipliedRGBAblendto sharedprofiles derivedonlyfromsame master; commoncorner endpoints;outercapsunchanged;nooutsidecellpixels",
+      "sha256": "f272417a2fca59bb4078a155e826da531ab0f6b4b31738e3f4d7bb4163241315"
+    }
+  ],
+  "fire": {
+    "bandPixels": 6,
+    "bandLogical": 0.96,
+    "joins": [
+      {
+        "a": "left",
+        "s": "right",
+        "b": "horizontal",
+        "t": "left",
+        "maxRGBA": 0
+      },
+      {
+        "a": "horizontal",
+        "s": "right",
+        "b": "cross",
+        "t": "left",
+        "maxRGBA": 0
+      },
+      {
+        "a": "cross",
+        "s": "right",
+        "b": "horizontal",
+        "t": "left",
+        "maxRGBA": 0
+      },
+      {
+        "a": "horizontal",
+        "s": "right",
+        "b": "right",
+        "t": "left",
+        "maxRGBA": 0
+      },
+      {
+        "a": "up",
+        "s": "bottom",
+        "b": "vertical",
+        "t": "top",
+        "maxRGBA": 0
+      },
+      {
+        "a": "vertical",
+        "s": "bottom",
+        "b": "cross",
+        "t": "top",
+        "maxRGBA": 0
+      },
+      {
+        "a": "cross",
+        "s": "bottom",
+        "b": "vertical",
+        "t": "top",
+        "maxRGBA": 0
+      },
+      {
+        "a": "vertical",
+        "s": "bottom",
+        "b": "down",
+        "t": "top",
+        "maxRGBA": 0
+      }
+    ]
+  }
+}

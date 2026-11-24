@@ -1,5 +1,4 @@
-NPM_CACHE ?= /private/tmp/bombers-web-npm-cache
-NPM := npm --cache $(NPM_CACHE)
+NPM ?= npm
 
 .PHONY: install build typecheck test-unit test-browser
 

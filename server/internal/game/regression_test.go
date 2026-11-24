@@ -419,14 +419,19 @@ func TestStep_G13T7PickupUpdatesCanonicalOwnersAndNextStep(t *testing.T) {
 			switch kind {
 			case mapstate.BonusCapacity:
 				wantDelta.Capacity = 1
+				wantDelta.Collected.Capacity = 1
 			case mapstate.BonusPower:
 				wantDelta.PowerCells = 1
+				wantDelta.Collected.Range = 1
 			case mapstate.BonusSpeed:
 				wantDelta.SpeedMilliCellsPerSecond = fixture.Prepared.SpeedDeltaMilliCellsPerSecond
+				wantDelta.Collected.Speed = 1
 			case mapstate.BonusHeal:
 				wantDelta.HealedHealth = fixture.Prepared.HealDelta
+				wantDelta.Collected.Health = 1
 			case mapstate.BonusGold:
 				wantDelta.Gold = 7
+				wantDelta.Collected.Gold = 1
 			}
 			if len(collected.PickupDeltas) != 1 || collected.PickupDeltas[0] != wantDelta {
 				t.Fatalf("%s pickup evidence=%#v want %#v", kind, collected.PickupDeltas, wantDelta)
@@ -932,7 +937,7 @@ func TestStep_G13T7AggregatesSameMomentPickupEvidencePerPlayer(t *testing.T) {
 	if err != nil {
 		t.Fatalf("same-moment pickups: %v", err)
 	}
-	want := game.PickupDelta{PlayerID: "anna", Capacity: 1, PowerCells: 1}
+	want := game.PickupDelta{PlayerID: "anna", Capacity: 1, PowerCells: 1, Collected: game.PickupCollections{Capacity: 1, Range: 1}}
 	if len(got.PickupDeltas) != 1 || got.PickupDeltas[0] != want {
 		t.Fatalf("same-moment pickup evidence=%#v want %#v", got.PickupDeltas, want)
 	}

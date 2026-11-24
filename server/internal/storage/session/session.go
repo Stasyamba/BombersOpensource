@@ -48,6 +48,7 @@ type FirstLoginInput struct {
 	Starter            catalog.StarterProfile
 	IsBot              bool
 	BotSlot            int
+	BotStarterColor    string
 }
 
 type KnownLoginInput struct {
@@ -127,7 +128,10 @@ type firstLoginEffect struct {
 }
 
 func (effect *firstLoginEffect) Apply(ctx context.Context, tx pgx.Tx, op operation.EffectContext) (operation.EffectResult, error) {
-	profile, created, err := effect.store.CreateOrLoad(ctx, tx, domain.CreateInput{ProfileID: effect.input.ProfileID, Nickname: effect.input.Nickname, Starter: effect.input.Starter, Now: op.Now, IsBot: effect.input.IsBot, BotSlot: effect.input.BotSlot}, op.OperationID)
+	profile, created, err := effect.store.CreateOrLoad(ctx, tx, domain.CreateInput{
+		ProfileID: effect.input.ProfileID, Nickname: effect.input.Nickname, Starter: effect.input.Starter,
+		Now: op.Now, IsBot: effect.input.IsBot, BotSlot: effect.input.BotSlot, BotStarterColor: effect.input.BotStarterColor,
+	}, op.OperationID)
 	if err != nil {
 		return operation.EffectResult{}, fmt.Errorf("create login profile: %w", err)
 	}

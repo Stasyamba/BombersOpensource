@@ -109,6 +109,13 @@
     "power_cells": 2,
     "speed_milli_cells_per_second": 3,
     "healed_health": 4,
-    "gold": 5
+    "gold": 5,
+    "collected": {
+      "capacity": 1,
+      "range": 2,
+      "speed": 3,
+      "health": 4,
+      "gold": 5
+    }
   }
 }

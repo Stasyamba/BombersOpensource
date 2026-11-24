@@ -1,112 +1,73 @@
 {
-  "kind": "controlled visual wire fixture rendered by actual DOM/CSS playable renderer; not a naturally observed match or server mechanics test",
-  "source": "13ba68f7b39edc11242664f6021b2b8c4a71ff0b",
-  "seed": 1,
-  "arena": "fields-1",
-  "utc": "2026-10-16T20:01:59.719Z",
-  "heroes": [
-    {
-      "code": "joe",
-      "x": 12,
-      "y": 5
-    },
-    {
-      "code": "r2-d3",
-      "x": 11,
-      "y": 6
-    },
-    {
-      "code": "zombie",
-      "x": 15,
-      "y": 5
-    }
-  ],
-  "bomb": {
-    "x": 13,
-    "y": 5
+  "kind": "controlledHDcandidateDOMcapture;notnaturalgameplay/servermechanicstest",
+  "source": "38e97478ccd0ba6e78c1559697714f084d6d54f1",
+  "content_release": "content-05",
+  "file": "login-battle-scene.png",
+  "png_sha256": "30b82f3e48eafc5644b54e941d8c638cf2c2bd9374db1b80fbc919a828e05f85",
+  "pixel_dimensions": {
+    "width": 1280,
+    "height": 1064
   },
-  "fire": [
-    {
-      "x": 14,
-      "y": 5
-    },
-    {
-      "x": 14,
-      "y": 6
-    },
-    {
-      "x": 14,
-      "y": 7
-    }
-  ],
-  "clearedCrates": [
-    "11,5",
-    "14,6",
-    "14,7"
-  ],
   "capture": {
-    "arena": {
-      "x": 278.359375,
-      "y": 84,
-      "width": 680,
-      "height": 440
-    },
+    "logicalArena": [
+      680,
+      440
+    ],
     "clip": {
-      "x": 638.359375,
-      "y": 224,
+      "x": 360,
+      "y": 140,
       "width": 320,
       "height": 266.6666666666667
     },
-    "hiddenOnlyForCapture": "nickname and numeric health labels"
+    "dpr": 4
   },
-  "constraints": "original hard walls, tiles, hero layers, bomb/fire PNG retained; no actor in fire or on a hard wall; no production hooks/history/economy edits",
-  "file": "login-battle-scene.png",
-  "png_sha256": "359e516a99bcd9dfad44962ef8b4035bd6610079e99df77dc606f589f99c0899",
-  "pixel_dimensions": {
-    "width": 320,
-    "height": 266
-  },
-  "capture_source": "web/test-results/playable-71622_5632/artifacts/scene-capture-a-staged-bat-70538-rough-the-existing-renderer/login-battle-scene.png",
-  "capture_report": "web/test-results/playable-71622_5632/results.json",
-  "fixture_recipe": "web/tests/playable/gentle-login-scene.spec.ts",
-  "original_renderer": "web/src/PlayableApp.tsx + web/src/ui/original/OriginalBattle.tsx",
-  "asset_origin": "Original fields, Joe/R2-D3/Zombie layer PNG, ordinary bomb and original explosion PNG; no generated art",
-  "crop_guarantee": "All3hero cells,bomb and full3-cell fire lie inside the common desktop1.2/touch2.0 crop",
   "features": [
     {
       "kind": "joe",
-      "x": 120,
-      "y": 60,
-      "width": 40,
-      "height": 40
+      "x": 480,
+      "y": 240,
+      "width": 160,
+      "height": 160
     },
     {
       "kind": "r2-d3",
-      "x": 80,
-      "y": 100,
-      "width": 40,
-      "height": 40
+      "x": 320,
+      "y": 400,
+      "width": 160,
+      "height": 160
     },
     {
       "kind": "zombie",
-      "x": 240,
-      "y": 60,
-      "width": 40,
-      "height": 40
+      "x": 960,
+      "y": 240,
+      "width": 160,
+      "height": 160
     },
     {
       "kind": "bomb",
-      "x": 160,
-      "y": 60,
-      "width": 40,
-      "height": 40
+      "x": 640,
+      "y": 240,
+      "width": 160,
+      "height": 160
     },
     {
       "kind": "fire",
-      "x": 200,
-      "y": 60,
-      "width": 40,
-      "height": 120
+      "x": 800,
+      "y": 240,
+      "width": 160,
+      "height": 480
     }
-  ]
+  ],
+  "hiddenOnlyForCapture": "nickname/health labels",
+  "assetSet": "public/generated/art/hd-v1/manifest.json",
+  "rendererFilesSHA256": {
+    "web/src/PlayableApp.tsx": "f79f366c4cdffa931d1313e248208772dfeffae988db1b64f9eea58eae447ab0",
+    "web/src/playable.css": "df4e5a58c6f1f8cea9048b4df218e6121cd24f1a98fcf34f4bd5713d39552cf8",
+    "web/src/ui/original/HeroLayers.tsx": "5eff8a253dbfaad0fc937dc2c72b0e91085f3e1226bee703958ea057d3bd6f97",
+    "web/src/ui/original/artAssets.ts": "9a6223cbe865734f9326f74ea3ba25330c596577c961c339f28f55f703ca4a83",
+    "web/src/ui/original/hero-colors.css": "c2647397c4a2913c5673311f8903273d36cf4617d91f53ad64d7d8bccc07e650",
+    "web/src/ui/original/battle.css": "c72fe4be9e440e732a171aebfd074294527a624480e318be2a243de124b1a22e",
+    "web/public/generated/art/hd-v1/manifest.json": "e14f266fc49c8e04705039e6e84839f7e9daffdc0dfaab442e87a8867b7f474b"
+  },
+  "sourceNote": "Controlled actual candidate DOM capture from the recorded base plus current renderer files; final candidate acceptance binds these hashes. No live profiles or matches were created."
 }

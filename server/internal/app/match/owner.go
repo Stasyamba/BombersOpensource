@@ -805,12 +805,15 @@ func (a *Owner) applyPickupDeltas(deltas []game.PickupDelta) {
 		total.SpeedMilliCellsPerSecond += delta.SpeedMilliCellsPerSecond
 		total.HealedHealth += delta.HealedHealth
 		total.Gold += delta.Gold
+		total.Collected.Add(delta.Collected)
 		a.pickupTotals[delta.PlayerID] = total
 	}
 }
 
 func wirePickupTotalsFromDelta(delta game.PickupDelta) app.MatchPickupTotalsView {
-	return app.MatchPickupTotalsView{Capacity: delta.Capacity, PowerCells: delta.PowerCells, SpeedMilliCellsPerSecond: delta.SpeedMilliCellsPerSecond, HealedHealth: delta.HealedHealth, Gold: delta.Gold}
+	c := delta.Collected
+	return app.MatchPickupTotalsView{Capacity: delta.Capacity, PowerCells: delta.PowerCells, SpeedMilliCellsPerSecond: delta.SpeedMilliCellsPerSecond, HealedHealth: delta.HealedHealth, Gold: delta.Gold,
+		Collected: app.MatchPickupCollectionsView{Capacity: c.Capacity, Range: c.Range, Speed: c.Speed, Health: c.Health, Gold: c.Gold}}
 }
 
 func fireFacts(fires []game.ActiveFire) []app.MatchFireView {
@@ -881,6 +884,7 @@ func (a *Owner) equipmentFor(profileID string) app.MatchEquipmentView {
 			continue
 		}
 		out.Selected = string(eq.SelectedItem)
+		out.MineTriggers = player.MineTriggers
 		for _, item := range eq.RemainingUses {
 			out.Items = append(out.Items, app.MatchItemUsesView{Code: string(item.Item), Uses: item.Uses, Total: a.startingUses[profileID][string(item.Item)]})
 		}

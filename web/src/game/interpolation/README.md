@@ -9,5 +9,5 @@
 Все параметры передаются вызывающим кодом для опытов L01. Компонентная
 приёмка не выбирает производственный буфер и не доказывает плавность браузера.
 Контракт: [фикстуры](../../../../tests/fixtures/W06/README.md).
-Проверенные версии: приёмка (локальный источник: `../../../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/docs/implementation-reports/W06/acceptance-2/report.md`),
-интеграция (локальный источник: `../../../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/docs/implementation-reports/W06/integration-1/receipt.json`).
+Проверенные версии: приёмка,
+интеграция.

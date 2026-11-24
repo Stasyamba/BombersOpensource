@@ -168,7 +168,7 @@ test('touch controls and explicit new-match button work in a real touch emulatio
     await page.locator('.quick-spectator').scrollIntoViewIfNeeded();await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))))
     await page.screenshot({path:info.outputPath('quick-spectator-touch.png')})
     await info.attach('spectator-touch-media',{contentType:'application/json',body:JSON.stringify(before)})
-    await page.getByRole('button',{name:'Новый быстрый матч · 3 энергии',exact:true}).tap()
+    await page.getByRole('button',{name:'Новый матч · 3 энергии',exact:true}).tap()
     await expect(search(page)).toBeVisible({timeout:12_000});await expect.poll(()=>quickRequests).toBe(2)
     await page.getByRole('button',{name:'Отменить поиск',exact:true}).tap();await expect(search(page)).toHaveCount(0)
     expect(failed).toEqual([])

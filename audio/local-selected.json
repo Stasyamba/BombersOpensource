@@ -1,0 +1,119 @@
+{
+  "set_id": "extended",
+  "source": "Wiro elevenlabs/sound-effects-v3",
+  "distribution": "Optional licensed recordings supplied separately. The repository includes procedural WAV effects by default.",
+  "assets": [
+    {
+      "kind": "ordinary",
+      "output": "bomb-v01.mp3",
+      "bytes": 33061,
+      "sha256": "d4d6fc880f5b934bdee65b3ed9af7427eb428152364c82750a45fd4d45acead2",
+      "provenance": "User-approved Wiro ElevenLabs Sound Effects v3 original MP3; no processing"
+    },
+    {
+      "kind": "dynamite",
+      "output": "dynamite-v02.mp3",
+      "bytes": 65244,
+      "sha256": "7935c00d7b117786082cc79973ec5583b1f7fa90c9a30a1c44ee312ce4b72ad4",
+      "provenance": "User-approved Wiro ElevenLabs Sound Effects v3 original MP3; no processing"
+    },
+    {
+      "kind": "bomb-place",
+      "output": "bomb-place-v01.mp3",
+      "bytes": 17179,
+      "sha256": "f7684b5fe1021b27d6d18911dde49538fdd58c6c150fb45b3ce2fd55a3972c55",
+      "provenance": "User-approved Wiro ElevenLabs Sound Effects v3 original MP3; no processing"
+    },
+    {
+      "kind": "hurt",
+      "output": "hurt-v01.mp3",
+      "bytes": 17179,
+      "sha256": "c639604b743b6039d27d1b7c42e46b771ac99e14ea02fdd24bc998e414e4817e",
+      "provenance": "User-approved Wiro ElevenLabs Sound Effects v3 original MP3; no processing"
+    },
+    {
+      "kind": "ready-tick",
+      "output": "battle-start-v01.mp3",
+      "bytes": 17179,
+      "sha256": "90aaf0bbba2e4effd95a96ba10aa863a6d4f47de82a067a78a948b2d6d180186",
+      "provenance": "User-approved Wiro ElevenLabs Sound Effects v3 original MP3; no processing"
+    },
+    {
+      "kind": "ui-click",
+      "output": "room-action-v01.mp3",
+      "bytes": 17179,
+      "sha256": "a4aa20810ac29f0379754b31cfa6856163156c447b50d6e3724e4a675d84113a",
+      "provenance": "User-approved Wiro ElevenLabs Sound Effects v3 original MP3; no processing"
+    },
+    {
+      "kind": "victory",
+      "output": "victory-v04.mp3",
+      "bytes": 43929,
+      "sha256": "1a433382a2daed8a11a5c75129a7ffc96fb243529350ef81708f0426d1065eb2",
+      "provenance": "Wiro ElevenLabs Sound Effects v3 with local editing and mix calibration"
+    },
+    {
+      "kind": "defeat",
+      "output": "defeat-v04.mp3",
+      "bytes": 44556,
+      "sha256": "5bb957f287adb61145ff8c7d01e167c075c731def45977b23560125b214ac60c",
+      "provenance": "Wiro ElevenLabs Sound Effects v3 with local editing and mix calibration"
+    },
+    {
+      "kind": "mine-trigger",
+      "output": "mine-trigger-v01.mp3",
+      "bytes": 17179,
+      "sha256": "7a84147101324795e90afc9139da5f66afbed3cd3b26e476275aa91302f8bb90",
+      "provenance": "User-approved Wiro ElevenLabs Sound Effects v3 original MP3; no processing"
+    },
+    {
+      "kind": "smoke",
+      "output": "smoke-v02.mp3",
+      "bytes": 48944,
+      "sha256": "79c66a8857fa416a091813422943edeb2d23c4dc49b910e74b43a415900ef360",
+      "provenance": "User-approved Wiro ElevenLabs Sound Effects v3 original MP3; no processing"
+    },
+    {
+      "kind": "chameleon",
+      "output": "chameleon-v01.mp3",
+      "bytes": 17179,
+      "sha256": "4fe7ddc4ba6ccf3824ca1d836e0661d288cfe380c34df02bfbe112b0ccfa0227",
+      "provenance": "User-approved Wiro ElevenLabs Sound Effects v3 original MP3; no processing"
+    },
+    {
+      "kind": "small-medkit",
+      "output": "small-medkit-v01.mp3",
+      "bytes": 17179,
+      "sha256": "1963c3c38a7a7e3bab51482433dd847c5222c63b3fa6c86d176fe8ad7c3ee748",
+      "provenance": "User-approved Wiro ElevenLabs Sound Effects v3 original MP3; no processing"
+    },
+    {
+      "kind": "medium-medkit",
+      "output": "medium-medkit-v01.mp3",
+      "bytes": 17179,
+      "sha256": "ce9a2dcc977924df93bc4a1c6b27bf4aa39ec280e8dfb9b3832ee1032ed93e89",
+      "provenance": "User-approved Wiro ElevenLabs Sound Effects v3 original MP3; no processing"
+    },
+    {
+      "kind": "pickup-upgrade",
+      "output": "pickup-upgrade-v03.mp3",
+      "bytes": 20106,
+      "sha256": "de2b15bd323e722a1965ca824c35bebc169709e6338cede12000a5cdd5be724b",
+      "provenance": "Wiro ElevenLabs Sound Effects v3 with local editing and mix calibration"
+    },
+    {
+      "kind": "pickup-heal",
+      "output": "pickup-heal-v03.mp3",
+      "bytes": 22613,
+      "sha256": "bf7876a865329a4a1b303c0b3bcf005c39360b28333276226fa1d291eff64948",
+      "provenance": "Wiro ElevenLabs Sound Effects v3 with local editing and mix calibration"
+    },
+    {
+      "kind": "pickup-gold",
+      "output": "pickup-gold-v03.mp3",
+      "bytes": 10702,
+      "sha256": "6e1ad028f46e5da05eae7e7d0094af53659f7a4ed8297656201c9831ba8ffa97",
+      "provenance": "Wiro ElevenLabs Sound Effects v3 with local editing and mix calibration"
+    }
+  ]
+}

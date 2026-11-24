@@ -57,6 +57,14 @@ func TestActorInputIDsSortNumericallyAcrossDigitBoundary(t *testing.T) {
 	}
 }
 
+func TestEquipmentMineReceiptIsPrivateToVictim(t *testing.T) {
+	actor := contentActor(t)
+	actor.state.Players[0].MineTriggers = 3
+	if actor.equipmentFor("a").MineTriggers != 3 || actor.equipmentFor("b").MineTriggers != 0 {
+		t.Fatal("mine trigger receipt must only reach the affected player")
+	}
+}
+
 func TestFireSpritesUseRetainedOriginAndRayCaps(t *testing.T) {
 	items := fireFacts([]game.ActiveFire{{Origin: geometry.Cell{Col: 1, Row: 1}, Cells: []geometry.Cell{{Col: 1, Row: 1}, {Col: 1, Row: 0}, {Col: 1, Row: 2}, {Col: 1, Row: 3}, {Col: 0, Row: 1}, {Col: 2, Row: 1}, {Col: 3, Row: 1}}}})
 	wantContinues := map[[2]int]bool{{1, 1}: false, {1, 0}: false, {1, 2}: true, {1, 3}: false, {0, 1}: false, {2, 1}: true, {3, 1}: false}

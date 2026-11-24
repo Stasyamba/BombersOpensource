@@ -45,6 +45,9 @@ func (s *Store) CreateOrLoad(ctx context.Context, tx pgx.Tx, input domain.Create
 	if !slices.Contains(input.Starter.OwnedCharacterCodes, input.Starter.SelectedCharacter) {
 		return domain.Snapshot{}, false, fmt.Errorf("starter selected character %q is not owned", input.Starter.SelectedCharacter)
 	}
+	if input.BotStarterColor != "" && (!input.IsBot || input.BotSlot < 1) {
+		return domain.Snapshot{}, false, fmt.Errorf("starter color requires a named bot slot")
+	}
 
 	// ON CONFLICT keeps a concurrent canonical-nickname collision from
 	// aborting the caller's transaction. PostgreSQL waits for the competing
@@ -89,9 +92,13 @@ func (s *Store) Read(ctx context.Context, tx pgx.Tx, profileID string) (domain.S
 
 func insertStarter(ctx context.Context, tx pgx.Tx, input domain.CreateInput, operationID string) error {
 	for _, code := range input.Starter.OwnedCharacterCodes {
+		color := "default"
+		if code == input.Starter.SelectedCharacter && input.BotStarterColor != "" {
+			color = input.BotStarterColor
+		}
 		if _, err := tx.Exec(ctx, `INSERT INTO profile_characters
-			(profile_id, character_code, acquired_operation_id, acquired_at)
-			VALUES ($1,$2,$3,$4)`, input.ProfileID, code, operationID, input.Now); err != nil {
+			(profile_id, character_code, acquired_operation_id, acquired_at, color_code)
+			VALUES ($1,$2,$3,$4,$5)`, input.ProfileID, code, operationID, input.Now, color); err != nil {
 			return fmt.Errorf("insert starter character %q: %w", code, err)
 		}
 	}

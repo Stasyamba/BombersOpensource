@@ -1,8 +1,8 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
 import { itemNames, pendingContent, type Catalog } from '../../PlayableContent'
 import { ProfileProgressPanel, type ResultProfile } from '../../PlayableResults'
 import { energyDuration, remainingEnergyMS, type EnergyRecovery } from './energy'
-import { currentSoundEnabled, setSoundEnabled, soundChange } from './sound'
+import { getAudioPreferences, subscribeAudioPreferences, toggleAudioChannel } from './audioPreferences'
 import './original.css'
 import { HeroLayers, currentHeroColor } from './HeroLayers'
 
@@ -15,10 +15,9 @@ const locations = [
 ] as const
 
 export function SoundControl({ compact = false }: { compact?: boolean }) {
-  const [enabled, update] = useState(currentSoundEnabled)
-  useEffect(() => { const read = () => update(currentSoundEnabled()); window.addEventListener(soundChange, read); return () => window.removeEventListener(soundChange, read) }, [])
+  const enabled = useSyncExternalStore(subscribeAudioPreferences, getAudioPreferences).effects.level > 0
   return <button type="button" className={`original-sound ${compact ? 'original-sound-compact' : ''}`} aria-label="Звуковые эффекты" aria-pressed={enabled}
-    title={enabled ? 'Выключить звук' : 'Включить звук'} onClick={() => setSoundEnabled(!enabled)}>
+    title={enabled ? 'Выключить звук' : 'Включить звук'} onClick={() => toggleAudioChannel('effects')}>
     <svg viewBox="0 0 24 24" aria-hidden="true" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M11 4 6 8H3v8h3l5 4Z"/>{enabled?<><path d="M15 8a6 6 0 0 1 0 8"/><path d="M18 4a11 11 0 0 1 0 16"/></>:<path d="m16 9 5 6m0-6-5 6"/>}</svg>
     {!compact && <span>Звук {enabled ? 'включён' : 'выключен'}</span>}
   </button>

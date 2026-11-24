@@ -8,5 +8,5 @@
 
 Размещение и занятость клеток, генерация контактов/лучей и общий порядок урона
 собираются в [World](../world_model.go). Реализация находится в [mine.go](mine.go).
-Контракт и проверенные версии: приёмка (локальный источник: `../../../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/docs/implementation-reports/G08/acceptance-1/report.md`),
-интеграция (локальный источник: `../../../../../archive/workspace-cleanup-20261023/INDEX.md#BombersOpensource/docs/implementation-reports/G08/integration-1/receipt.json`).
+Контракт и проверенные версии: приёмка,
+интеграция.

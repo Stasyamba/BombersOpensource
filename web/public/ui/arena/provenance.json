@@ -1,0 +1,19 @@
+{
+  "source": "approved UI atlas 2026-11-19",
+  "assets": [
+    {
+      "file": "fields.webp",
+      "sha256": "d35c329f2f4d7d880b9cbbe54eee9c6934db2e739f0c897a036fbb16f8d90d0c",
+      "master": "fields-chase.png",
+      "master_sha256": "d3ecf27d0650f23185ac1ee8578b85a624abebea301a2f050c4edcf31b0f18d2",
+      "derivative": "ImageMagick, width<=1600, WebP quality91; approved illustration only, never the live arena"
+    },
+    {
+      "file": "castle.webp",
+      "sha256": "5ec882b8b20bddd432f57c5046e0c6730c5140adb61a3e69d7c590874c3325ca",
+      "master": "castle-courtyard.png",
+      "master_sha256": "b835aad410a822dc3c790ede1c78006daf4efac5f7e684b00fb30bbac91f6a0f",
+      "derivative": "ImageMagick, width<=1600, WebP quality91; approved illustration only, never the live arena"
+    }
+  ]
+}

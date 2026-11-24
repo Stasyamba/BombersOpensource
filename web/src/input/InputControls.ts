@@ -32,6 +32,10 @@ const keyboardActions: Readonly<Record<string, InputAction>> = {
   Space: 'bomb',
 }
 
+function usesNativeSpace(event: KeyboardEvent): boolean {
+  return event.code === 'Space' && event.target instanceof Element && event.target.closest('[data-native-space]') !== null
+}
+
 const directions = new Set<Direction>(['up', 'down', 'left', 'right'])
 const actions = new Set<InputAction>(['bomb', 'item', 'next-item'])
 
@@ -43,6 +47,8 @@ type DirectionHold = {
 type PointerControl = {
   element: HTMLElement
   source: string
+  control: HTMLElement
+  pair?: HTMLElement
 }
 
 /** Turns browser events into player intentions without owning the game world. */
@@ -53,6 +59,7 @@ export class InputControls {
   private readonly actionPointers = new Map<number, PointerControl>()
   private readonly directionPointers = new Map<number, PointerControl>()
   private readonly pressedActions = new Set<string>()
+  private readonly ownershipObserver: MutationObserver
   private directionHolds: DirectionHold[] = []
   private disposed = false
 
@@ -65,13 +72,29 @@ export class InputControls {
     this.targets.keyboard.addEventListener('keyup', this.handleKeyUp)
     this.targets.controls.addEventListener('pointerdown', this.handlePointerDown)
     this.targets.controls.addEventListener('pointermove', this.handlePointerMove)
-    this.targets.controls.addEventListener('pointerup', this.handlePointerEnd)
-    this.targets.controls.addEventListener('pointercancel', this.handlePointerEnd)
+    // A captured element can be removed by React when control eligibility
+    // changes. Capture-loss then targets Document rather than this subtree.
+    this.targets.visibility.addEventListener('pointerup', this.handlePointerEnd)
+    this.targets.visibility.addEventListener('pointercancel', this.handlePointerEnd)
+    this.targets.visibility.addEventListener('lostpointercapture', this.handlePointerEnd)
+    this.targets.controls.addEventListener('click', this.handleControlClick)
     this.targets.lifecycle.addEventListener('blur', this.handleBlur)
     this.targets.lifecycle.addEventListener('resize', this.handleResize)
     this.targets.lifecycle.addEventListener('orientationchange', this.handleResize)
     this.targets.visibility.addEventListener('focusin', this.handleFocusIn)
     this.targets.visibility.addEventListener('visibilitychange', this.handleVisibilityChange)
+    this.ownershipObserver = new MutationObserver(() => {
+      for (const [id, pointer] of this.directionPointers) {
+        if (!this.targets.controls.contains(pointer.control) || this.isDisabled(pointer.control)) this.endDirectionPointer(id)
+      }
+      for (const [id, pointer] of this.actionPointers) {
+        if (!this.targets.controls.contains(pointer.control) || this.isDisabled(pointer.control)) {
+          this.actionPointers.delete(id)
+          this.releasePointer(pointer.element, id)
+        }
+      }
+    })
+    this.ownershipObserver.observe(this.targets.controls, { subtree:true, childList:true, attributes:true, attributeFilter:['disabled','inert'] })
   }
 
   dispose() {
@@ -80,6 +103,7 @@ export class InputControls {
     }
 
     this.disposed = true
+    this.ownershipObserver.disconnect()
     this.removeListeners()
     const wasMoving = this.effectiveDirection()
     this.releaseAllPointers()
@@ -91,7 +115,7 @@ export class InputControls {
   }
 
   private readonly handleKeyDown = (event: KeyboardEvent) => {
-    if (this.disposed || this.hasEditableFocus()) {
+    if (this.disposed || this.hasEditableFocus() || usesNativeSpace(event)) {
       return
     }
 
@@ -127,8 +151,8 @@ export class InputControls {
     }
 
     if (keyboardActions[event.code] !== undefined) {
-      event.preventDefault()
       this.pressedActions.delete(event.code)
+      if (!usesNativeSpace(event)) event.preventDefault()
     }
   }
 
@@ -138,20 +162,24 @@ export class InputControls {
     }
 
     const control = this.controlFromEventTarget(event.target)
-    if (control === null) {
+    if (control === null || this.isDisabled(control) || event.button !== 0) {
       return
     }
 
     const direction = this.directionOf(control)
     if (direction !== null) {
-      if (this.directionPointers.has(event.pointerId)) {
+      if (this.directionPointers.has(event.pointerId) || this.actionPointers.has(event.pointerId)
+        || this.directionHolds.length >= 2) {
         return
       }
       event.preventDefault()
       const source = `pointer:${event.pointerId}`
-      this.directionPointers.set(event.pointerId, { element: control, source })
-      control.setPointerCapture(event.pointerId)
+      const pair = control.closest<HTMLElement>('[data-input-direction-pair]') ?? undefined
+      const element = pair ?? control
+      this.directionPointers.set(event.pointerId, { element, source, control, pair })
+      element.setPointerCapture(event.pointerId)
       this.addDirectionHold(source, direction)
+      this.updatePressedDirections()
       return
     }
 
@@ -160,7 +188,7 @@ export class InputControls {
       return
     }
     event.preventDefault()
-    this.actionPointers.set(event.pointerId, { element: control, source: `pointer:${event.pointerId}` })
+    this.actionPointers.set(event.pointerId, { element: control, control, source: `pointer:${event.pointerId}` })
     control.setPointerCapture(event.pointerId)
     this.onAction(action)
   }
@@ -175,10 +203,20 @@ export class InputControls {
       return
     }
 
-    const direction = this.directionAt(event.clientX, event.clientY)
-    if (direction !== null) {
-      this.changeDirectionHold(activePointer.source, direction)
+    event.preventDefault()
+    if (!activePointer.element.hasPointerCapture(event.pointerId) || this.isDisabled(activePointer.control)
+      || event.pointerType === 'mouse' && event.buttons === 0) {
+      this.endDirectionPointer(event.pointerId)
+      return
     }
+    const control = activePointer.pair
+      ? this.controlInPair(activePointer.pair, event.clientX, event.clientY)
+      : this.controlAt(event.clientX, event.clientY)
+    const direction = control && !this.isDisabled(control) ? this.directionOf(control) : null
+    if (direction === null) { this.endDirectionPointer(event.pointerId); return }
+    activePointer.control = control!
+    this.changeDirectionHold(activePointer.source, direction)
+    this.updatePressedDirections()
   }
 
   private readonly handlePointerEnd = (event: PointerEvent) => {
@@ -188,9 +226,7 @@ export class InputControls {
 
     const directionPointer = this.directionPointers.get(event.pointerId)
     if (directionPointer !== undefined) {
-      this.directionPointers.delete(event.pointerId)
-      this.releasePointer(directionPointer.element, event.pointerId)
-      this.removeDirectionHold(directionPointer.source)
+      this.endDirectionPointer(event.pointerId)
       return
     }
 
@@ -199,6 +235,48 @@ export class InputControls {
       this.actionPointers.delete(event.pointerId)
       this.releasePointer(actionPointer.element, event.pointerId)
     }
+  }
+
+  // Pointer actions fire on the down edge only; synthesized clicks must not
+  // also activate a React/DOM action or scroll the document.
+  private readonly handleControlClick = (event: MouseEvent) => {
+    if (this.controlFromEventTarget(event.target)) event.preventDefault()
+  }
+
+  private endDirectionPointer(pointerId: number) {
+    const pointer = this.directionPointers.get(pointerId)
+    if (!pointer) return
+    this.directionPointers.delete(pointerId)
+    this.removeDirectionHold(pointer.source)
+    this.releasePointer(pointer.element, pointerId)
+    this.updatePressedDirections()
+  }
+
+  private updatePressedDirections() {
+    for (const button of this.targets.controls.querySelectorAll<HTMLElement>('[data-input-direction]')) {
+      const pressed = [...this.directionPointers.values()].some(pointer => pointer.control === button)
+      button.classList.toggle('is-held', pressed)
+      button.setAttribute('aria-pressed', String(pressed))
+    }
+  }
+
+  private isDisabled(control: HTMLElement) {
+    return control.matches(':disabled, [aria-disabled="true"]') || !!control.closest('[inert]')
+  }
+
+  private controlInPair(pair: HTMLElement, x: number, y: number): HTMLElement | null {
+    const rect = pair.getBoundingClientRect()
+    if (x < rect.left || x > rect.right || y < rect.top || y > rect.bottom) return null
+    const vertical = pair.dataset.inputDirectionPair === 'vertical'
+    let nearest: HTMLElement | null = null, distance = Infinity
+    for (const button of pair.querySelectorAll<HTMLElement>('[data-input-direction]')) {
+      if (this.isDisabled(button)) continue
+      const box = button.getBoundingClientRect()
+      if (box.width === 0 || box.height === 0) continue
+      const delta = Math.abs((vertical ? y : x) - (vertical ? box.y + box.height / 2 : box.x + box.width / 2))
+      if (delta < distance) { nearest = button; distance = delta }
+    }
+    return nearest
   }
 
   private readonly handleBlur = () => {
@@ -266,14 +344,13 @@ export class InputControls {
   }
 
   private releaseAllPointers() {
-    for (const [pointerId, pointer] of this.directionPointers) {
-      this.releasePointer(pointer.element, pointerId)
-    }
-    for (const [pointerId, pointer] of this.actionPointers) {
-      this.releasePointer(pointer.element, pointerId)
-    }
+    const pointers = [...this.directionPointers, ...this.actionPointers]
+    // Clear ownership before releasing capture: lostpointercapture may be
+    // dispatched synchronously and must not publish another direction edge.
     this.directionPointers.clear()
     this.actionPointers.clear()
+    for (const [pointerId, pointer] of pointers) this.releasePointer(pointer.element, pointerId)
+    this.updatePressedDirections()
   }
 
   private releasePointer(element: HTMLElement, pointerId: number) {
@@ -312,10 +389,9 @@ export class InputControls {
     return control !== null && this.targets.controls.contains(control) ? control : null
   }
 
-  private directionAt(clientX: number, clientY: number) {
+  private controlAt(clientX: number, clientY: number) {
     const target = this.targets.visibility.elementFromPoint(clientX, clientY)
-    const control = this.controlFromEventTarget(target)
-    return control === null ? null : this.directionOf(control)
+    return this.controlFromEventTarget(target)
   }
 
   private directionOf(element: HTMLElement): Direction | null {
@@ -333,8 +409,10 @@ export class InputControls {
     this.targets.keyboard.removeEventListener('keyup', this.handleKeyUp)
     this.targets.controls.removeEventListener('pointerdown', this.handlePointerDown)
     this.targets.controls.removeEventListener('pointermove', this.handlePointerMove)
-    this.targets.controls.removeEventListener('pointerup', this.handlePointerEnd)
-    this.targets.controls.removeEventListener('pointercancel', this.handlePointerEnd)
+    this.targets.visibility.removeEventListener('pointerup', this.handlePointerEnd)
+    this.targets.visibility.removeEventListener('pointercancel', this.handlePointerEnd)
+    this.targets.visibility.removeEventListener('lostpointercapture', this.handlePointerEnd)
+    this.targets.controls.removeEventListener('click', this.handleControlClick)
     this.targets.lifecycle.removeEventListener('blur', this.handleBlur)
     this.targets.lifecycle.removeEventListener('resize', this.handleResize)
     this.targets.lifecycle.removeEventListener('orientationchange', this.handleResize)

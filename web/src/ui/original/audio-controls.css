@@ -1,0 +1,137 @@
+.audio-settings, .battle-audio {
+  --audio-muted-stroke: #ffb1a6;
+  --audio-panel: #183b42;
+  --audio-hover: #2d5358;
+  --audio-track: #597779;
+}
+.audio-settings {
+  width: min(100%, 624px);
+  margin-block-start: 16px;
+  display: grid;
+  border: 1px solid var(--quick-border);
+  border-radius: var(--gentle-radius);
+  background: var(--audio-panel);
+}
+.audio-channel {
+  display: grid;
+  grid-template-columns: 110px minmax(44px, 1fr) 44px;
+  gap: 6px;
+  align-items: center;
+  padding: 0 10px 0 6px;
+}
+.audio-channel + .audio-channel { border-top: 1px solid var(--quick-border); }
+.quick-home.menu-polish .audio-toggle, body.arena-ui .battle-audio .audio-toggle, .battle-audio .audio-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  color: var(--quick-fg);
+  border-radius: var(--gentle-radius);
+  touch-action: manipulation;
+}
+.quick-home.menu-polish .audio-toggle {
+  justify-content: flex-start;
+  gap: 9px;
+  padding-inline: 6px;
+  border-color: transparent;
+  background: transparent;
+  font: 600 14px var(--gentle-text);
+}
+.battle-audio { display: flex; gap: 6px; }
+body.arena-ui .battle-audio .audio-toggle, .battle-audio .audio-toggle {
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--quick-border);
+  background: var(--audio-panel);
+}
+:is(.quick-home.menu-polish .audio-toggle, body.arena-ui .battle-audio .audio-toggle):hover { background: var(--audio-hover); }
+:is(.quick-home.menu-polish .audio-toggle, .battle-audio .audio-toggle)[aria-pressed="true"] { color: var(--quick-muted); }
+:is(.audio-toggle, .audio-level):focus-visible { outline: 2px solid var(--quick-accent); outline-offset: -2px; }
+body.arena-ui .audio-settings .audio-level, .audio-level {
+  appearance: none;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  height: 44px;
+  margin: 0;
+  padding: 0 4px;
+  border: 0;
+  background: transparent;
+  border-radius: var(--gentle-radius);
+  cursor: pointer;
+}
+.audio-level::-webkit-slider-runnable-track {
+  height: 5px;
+  border-radius: 4px;
+  background: linear-gradient(to right, var(--quick-accent) var(--audio-level), var(--audio-track) var(--audio-level));
+}
+.audio-level::-moz-range-track {
+  height: 5px;
+  border-radius: 4px;
+  background: linear-gradient(to right, var(--quick-accent) var(--audio-level), var(--audio-track) var(--audio-level));
+}
+.audio-level::-webkit-slider-thumb {
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  margin-top: -5.5px;
+  border: 1px solid var(--quick-bg);
+  border-radius: 50%;
+  background: var(--quick-accent);
+}
+.audio-level::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border: 1px solid var(--quick-bg);
+  border-radius: 50%;
+  background: var(--quick-accent);
+}
+.audio-level[data-muted="true"]::-webkit-slider-thumb { background: var(--quick-muted); }
+.audio-level[data-muted="true"]::-moz-range-thumb { background: var(--quick-muted); }
+.audio-readout { justify-self: end; color: var(--quick-muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.audio-icon { position: relative; width: 20px; height: 20px; flex: none; }
+.audio-icon::before, .audio-icon::after, .audio-icon > span, .audio-icon > span::after { position: absolute; content: ""; }
+.audio-icon--music::before { width: 8px; height: 6px; left: 3px; bottom: 3px; border-radius: 60%; background: currentColor; transform: rotate(-17deg); }
+.audio-icon--music::after { width: 8px; height: 11px; left: 9px; top: 3px; border: solid currentColor; border-width: 3px 0 0 2px; transform: skewY(14deg); }
+.audio-icon--effects::before { inset: 3px 8px 3px 1px; background: currentColor; clip-path: polygon(0 29%, 40% 29%, 100% 0, 100% 100%, 40% 71%, 0 71%); }
+.audio-icon--effects::after { width: 7px; height: 13px; top: 3.5px; right: 1px; border-right: 2px solid currentColor; border-radius: 50%; }
+.audio-icon--effects > span { width: 5px; height: 8px; top: 6px; right: 4px; border-right: 1.5px solid currentColor; border-radius: 50%; }
+.audio-toggle[aria-pressed="true"] .audio-icon > span { inset: 0; width: auto; height: auto; border: 0; z-index: 1; }
+.audio-toggle[aria-pressed="true"] .audio-icon > span::after {
+  width: 24px;
+  height: 2px;
+  top: 9px;
+  left: -2px;
+  transform: rotate(-45deg);
+  background: var(--audio-muted-stroke);
+  box-shadow: 0 1.5px var(--audio-panel);
+}
+@media (max-width: 760px) {
+  .audio-settings { margin-block-start: 10px; }
+  body.arena-ui .quick-home:has(.audio-settings) .quick-launch { gap: 8px; padding-block-end: 9px; }
+  body.arena-ui .quick-home:has(.audio-settings) .quick-launch-context h1 { margin-block-end: 4px; }
+  body.arena-ui .quick-home:has(.audio-settings) .quick-home-layout { gap: 11px; }
+  body.arena-ui .quick-home .audio-settings + .quick-secondary { margin-block-start: 8px; padding-block: 0; min-height: 44px; }
+  body.arena-ui .quick-home .audio-settings + .quick-secondary button { min-height: 44px; }
+}
+@media (min-width: 761px) {
+  .audio-settings { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .audio-channel + .audio-channel { border-top: 0; border-inline-start: 1px solid var(--quick-border); }
+}
+@media (max-width: 719px) and (orientation: portrait) {
+  .battle-audio { margin-inline-start: auto; }
+}
+@media (max-width: 900px) and (orientation: landscape) {
+  body.arena-ui .battle-audio {
+    position: absolute;
+    right: 0;
+    bottom: 48px;
+  }
+}
+@media (forced-colors: active) {
+  body.arena-ui .audio-settings .audio-level, .audio-level { appearance: auto; }
+  .audio-icon { forced-color-adjust: none; color: ButtonText; }
+  .audio-toggle[aria-pressed="true"] .audio-icon > span::after { background: ButtonText; box-shadow: 0 1.5px ButtonFace; }
+}

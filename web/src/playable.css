@@ -16,18 +16,22 @@ form { display:grid; gap:10px; margin-top:24px; } input { min-height:48px; backg
 .tiles { position:absolute; inset:0; display:grid; grid-template-columns:repeat(17,1fr); grid-template-rows:repeat(11,1fr); }
 .tile { border:1px solid #35532c; }
 .tile-floor { background:transparent; }
-.tile-crate { background:#a76e37 url('/fields/box1.png') center/cover; border-color:#4b2e1d; }
-.tile-wall { background:#35475a url('/fields/wall1.png') center/cover; box-shadow:inset 0 0 0 1px #263545; }
-.tile-hard_wall { background:#35475a url('/fields/wall1.png') center/cover; box-shadow:inset 0 0 0 1px #263545; }
-.tile-deadly_wall { background:#7a3b29 url('/fields/wall1.png') center/cover; box-shadow:inset 0 0 0 2px #e66a38; }
-.tile-visible_bonus { background:transparent; display:grid; place-items:center; }
+.tile-crate { background:#a76e37 var(--art-crate,url('/fields/box1.png')) center/cover; border-color:#4b2e1d; }
+.tile-wall { background:#35475a var(--art-wall,url('/fields/wall1.png')) center/cover; box-shadow:inset 0 0 0 1px #263545; }
+.tile-hard_wall { background:#35475a var(--art-wall,url('/fields/wall1.png')) center/cover; box-shadow:inset 0 0 0 1px #263545; }
+.tile-deadly_wall { background:#7a3b29 var(--art-wall,url('/fields/wall1.png')) center/cover; box-shadow:inset 0 0 0 2px #e66a38; }
+.tile-visible_bonus { position:relative; background:transparent; display:grid; place-items:center; }
 .tile-visible_bonus img { width:100%; height:100%; object-fit:contain; }
+.bonus-quantity { position:absolute; right:1px; bottom:1px; color:#fff; font:700 clamp(10px,1.1vw,16px)/1 var(--gentle-text); font-style:normal; text-shadow:-1px -1px #24180b,1px -1px #24180b,-1px 1px #24180b,1px 1px #24180b; }
 .arena-castle { background-image:url('/castle/background.jpg'); background-color:#333; }
-.arena-castle .tile-crate { background-image:url('/castle/box1.png'); background-color:transparent; }
-.arena-castle .tile-wall,.arena-castle .tile-hard_wall,.arena-castle .tile-deadly_wall { background-image:url('/castle/wall1.png'); background-color:transparent; }
+.arena-castle .tile-crate { background-image:var(--art-crate,url('/castle/box1.png')); background-color:transparent; }
+.arena-castle .tile-wall,.arena-castle .tile-hard_wall,.arena-castle .tile-deadly_wall { background-image:var(--art-wall,url('/castle/wall1.png')); background-color:transparent; }
 .bomb, .fire { position:absolute; display:block; z-index:1; width:calc(100% / 17); height:calc(100% / 11); transform:translate(-50%,-50%); border:0; border-radius:0; box-shadow:none; }
 .bomb { z-index:3; background:url('/common/do/ordinary-bomb.png') center/contain no-repeat; }
-.fire { background:url('/common/explosions/cross.png') center/contain no-repeat; }
+/* Tile edges share the same percentage origin. Centered fractional transforms
+   can leave a dark raster seam between otherwise adjacent blast images.
+   Fill both cell axes: contain can letterbox independently rounded dimensions. */
+.fire { transform:none; background:url('/common/explosions/cross.png') center/100% 100% no-repeat; }
 .hero img { position:absolute; width:42px; height:42px; object-fit:contain; pointer-events:none; }
 .hero { width:calc(100% / 17); height:calc(100% / 11); }
 .hero img { width:100%; height:100%; }

@@ -1,0 +1,498 @@
+{
+  "schemaVersion": 1,
+  "setId": "hd-v1-e3320261ac8e441e",
+  "logicalCellSize": 40,
+  "heroSize": 320,
+  "assets": [
+    {
+      "id": "hero.fury-joe.down.default",
+      "url": "/generated/art/hd-v1/hero/fury-joe-down-default-770d0dc11108.png",
+      "sha256": "770d0dc11108f1487e6055a27b22e00c51aaf0cbaf8a1b2bc70a10136465cfe8",
+      "width": 320,
+      "height": 320
+    },
+    {
+      "id": "hero.fury-joe.down.scarlet",
+      "url": "/generated/art/hd-v1/hero/fury-joe-down-scarlet-e2a73f0af6ab.png",
+      "sha256": "e2a73f0af6ab4928240d27ab28a78144b594ab0aacd7a82b0a80f7a8999fd4f8",
+      "width": 320,
+      "height": 320
+    },
+    {
+      "id": "hero.fury-joe.down.azure",
+      "url": "/generated/art/hd-v1/hero/fury-joe-down-azure-f3078b9fed92.png",
+      "sha256": "f3078b9fed922aae50798152ed3d2887ba4b2d75e682f62c420822f63ed5ca11",
+      "width": 320,
+      "height": 320
+    },
+    {
+      "id": "hero.fury-joe.down.violet",
+      "url": "/generated/art/hd-v1/hero/fury-joe-down-violet-798609378c51.png",
+      "sha256": "798609378c51a6b730a4d38ebbca4750214cecac1dacdad8987abec8b5411a7d",
+      "width": 320,
+      "height": 320
+    },
+    {
+      "id": "hero.fury-joe.left.default",
+      "url": "/generated/art/hd-v1/hero/fury-joe-left-default-8c31aa703743.png",
+      "sha256": "8c31aa703743d20e59be9efd172b5ec7a63459cca69848ffb48917c07af96a16",
+      "width": 320,
+      "height": 320
+    },
+    {
+      "id": "hero.fury-joe.left.scarlet",
+      "url": "/generated/art/hd-v1/hero/fury-joe-left-scarlet-0826f480a1a4.png",
+      "sha256": "0826f480a1a43c5af5f3cddb18ad1ea81466f0ea3be2858fe786df5221db9d19",
+      "width": 320,
+      "height": 320
+    },
+    {
+      "id": "hero.fury-joe.left.azure",
+      "url": "/generated/art/hd-v1/hero/fury-joe-left-azure-47a4e5865015.png",
+      "sha256": "47a4e58650157c344ad47a0f75f948816f08416b6920fcccebb89a10aa73b537",
+      "width": 320,
+      "height": 320
+    },
+    {
+      "id": "hero.fury-joe.left.violet",
+      "url": "/generated/art/hd-v1/hero/fury-joe-left-violet-ce3e2f73d602.png",
+      "sha256": "ce3e2f73d60257303c3db2d94353f9ca33c2e233538188643e3028811926c070",
+      "width": 320,
+      "height": 320
+    },
+    {
+      "id": "hero.fury-joe.up.default",
+      "url": "/generated/art/hd-v1/hero/fury-joe-up-default-aa437a33f9e4.png",
+      "sha256": "aa437a33f9e442cce2218f22f797b47575b5aadf2e63fc0c3726455da3bf7db3",
+      "width": 320,
+      "height": 320
+    },
+    {
+      "id": "hero.fury-joe.up.scarlet",
+      "url": "/generated/art/hd-v1/hero/fury-joe-up-scarlet-18567744cb52.png",
+      "sha256": "18567744cb52ddcbb548085022d243803f79679cf10626cd2a73be15961176ee",
+      "width": 320,
+      "height": 320
+    },
+    {
+      "id": "hero.fury-joe.up.azure",
+      "url": "/generated/art/hd-v1/hero/fury-joe-up-azure-912125ef5feb.png",
+      "sha256": "912125ef5feb9ca32012c7ba15755d9822d3fe47c655de22c01a887ee24a6286",
+      "width": 320,
+      "height": 320
+    },
+    {
+      "id": "hero.fury-joe.up.violet",
+      "url": "/generated/art/hd-v1/hero/fury-joe-up-violet-bf2e622ce090.png",
+      "sha256": "bf2e622ce09007bed4e82904804e0f8355fee15895891668ea49d7c94ce0e7a0",
+      "width": 320,
+      "height": 320
+    },
+    {
+      "id": "hero.fury-joe.right.default",
+      "url": "/generated/art/hd-v1/hero/fury-joe-right-default-dbfa1d08f926.png",
+      "sha256": "dbfa1d08f926395834217d03153f3bef08b32698457179930be829366052f4f9",
+      "width": 320,
+      "height": 320
+    },
+    {
+      "id": "hero.fury-joe.right.scarlet",
+      "url": "/generated/art/hd-v1/hero/fury-joe-right-scarlet-d87292832d15.png",
+      "sha256": "d87292832d15ace76aea0023f98719cccb2b386ab4a7d9a3d96197ebb0da6091",
+      "width": 320,
+      "height": 320
+    },
+    {
+      "id": "hero.fury-joe.right.azure",
+      "url": "/generated/art/hd-v1/hero/fury-joe-right-azure-3ecd9010fbb2.png",
+      "sha256": "3ecd9010fbb26b4aa5eed32ef05fcc02d94f4014092b6e541f6034b4275466ba",
+      "width": 320,
+      "height": 320
+    },
+    {
+      "id": "hero.fury-joe.right.violet",
+      "url": "/generated/art/hd-v1/hero/fury-joe-right-violet-c4b828946e2e.png",
+      "sha256": "c4b828946e2eb3feec62caaf4ee042b9794a70e85e42e22020cc1392f0f9c69b",
+      "width": 320,
+      "height": 320
+    },
+    {
+      "id": "hero.r2-d3.down.default",
+      "url": "/generated/art/hd-v1/hero/r2-d3-down-default-d1a0a5d50e31.png",
+      "sha256": "d1a0a5d50e31558b818e252b69d3fc45e360b6ee13f68255e90920afab74a2f4",
+      "width": 320,
+      "height": 320
+    },
+    {
+      "id": "hero.r2-d3.down.scarlet",
+      "url": "/generated/art/hd-v1/hero/r2-d3-down-scarlet-d476efdee2e4.png",
+      "sha256": "d476efdee2e4922bd18b3b32a9e1c8853690a73ed4af06b8862d404dd39b8102",
+      "width": 320,
+      "height": 320
+    },
+    {
+      "id": "hero.r2-d3.down.azure",
+      "url": "/generated/art/hd-v1/hero/r2-d3-down-azure-4992e5a26af5.png",
+      "sha256": "4992e5a26af5cba8af92d2707b68a2d663218c9f4146ca90bd6e2f264c7ccd30",
+      "width": 320,
+      "height": 320
+    },
+    {
+      "id": "hero.r2-d3.down.violet",
+      "url": "/generated/art/hd-v1/hero/r2-d3-down-violet-f9e333201752.png",
+      "sha256": "f9e33320175265b44b6e0e2f1f4085db22347dac240aeea4fa0e208d3af84263",
+      "width": 320,
+      "height": 320
+    },
+    {
+      "id": "hero.r2-d3.left.default",
+      "url": "/generated/art/hd-v1/hero/r2-d3-left-default-0f0891a39da0.png",
+      "sha256": "0f0891a39da00ac78734ed65d108be9686f3c457f6a275c6efbe9cb07adf5145",
+      "width": 320,
+      "height": 320
+    },
+    {
+      "id": "hero.r2-d3.left.scarlet",
+      "url": "/generated/art/hd-v1/hero/r2-d3-left-scarlet-f4058f6f7ddb.png",
+      "sha256": "f4058f6f7ddb02f8beb12464974db7cd64b58c15521ca127032a7e7e19c83e5f",
+      "width": 320,
+      "height": 320
+    },
+    {
+      "id": "hero.r2-d3.left.azure",
+      "url": "/generated/art/hd-v1/hero/r2-d3-left-azure-dbadcaaacf20.png",
+      "sha256": "dbadcaaacf20bcd728985d8ba76634fc216eb94b676b3da0775873ef1c875d33",
+      "width": 320,
+      "height": 320
+    },
+    {
+      "id": "hero.r2-d3.left.violet",
+      "url": "/generated/art/hd-v1/hero/r2-d3-left-violet-2abe92575fc9.png",
+      "sha256": "2abe92575fc99de168ef51569e6849c3ed50b62b9a41c20b1cd4729df76802c3",
+      "width": 320,
+      "height": 320
+    },
+    {
+      "id": "hero.r2-d3.up.default",
+      "url": "/generated/art/hd-v1/hero/r2-d3-up-default-613b2e7e53d4.png",
+      "sha256": "613b2e7e53d47546d9241d464fdf20dae005fbda77d5913eecc15e7ad1643380",
+      "width": 320,
+      "height": 320
+    },
+    {
+      "id": "hero.r2-d3.up.scarlet",
+      "url": "/generated/art/hd-v1/hero/r2-d3-up-scarlet-79e9622d5e20.png",
+      "sha256": "79e9622d5e200a28115561af6e5ac52c9d5a87d8db24da3a91d00095ef5dabb0",
+      "width": 320,
+      "height": 320
+    },
+    {
+      "id": "hero.r2-d3.up.azure",
+      "url": "/generated/art/hd-v1/hero/r2-d3-up-azure-90d2a8ca1b06.png",
+      "sha256": "90d2a8ca1b06649e721a354b2881641ddea10f630cab06b03de47beb318837eb",
+      "width": 320,
+      "height": 320
+    },
+    {
+      "id": "hero.r2-d3.up.violet",
+      "url": "/generated/art/hd-v1/hero/r2-d3-up-violet-a24fee16ac8f.png",
+      "sha256": "a24fee16ac8fdfe65de9cf1f35b6102e491c96f54f5be80bc88217c512fc5931",
+      "width": 320,
+      "height": 320
+    },
+    {
+      "id": "hero.r2-d3.right.default",
+      "url": "/generated/art/hd-v1/hero/r2-d3-right-default-8d08136f4196.png",
+      "sha256": "8d08136f419679331a79191127c9210691d7b947416ddb2f079cd17b00a0dca0",
+      "width": 320,
+      "height": 320
+    },
+    {
+      "id": "hero.r2-d3.right.scarlet",
+      "url": "/generated/art/hd-v1/hero/r2-d3-right-scarlet-8e63f9f18ffa.png",
+      "sha256": "8e63f9f18ffaf01fee0649882a768bc6e8ec49253efc5fc96ae011c740633243",
+      "width": 320,
+      "height": 320
+    },
+    {
+      "id": "hero.r2-d3.right.azure",
+      "url": "/generated/art/hd-v1/hero/r2-d3-right-azure-02121ffe910d.png",
+      "sha256": "02121ffe910d14f68df86daa253c2e41459883f787cce77366669b550ef184a9",
+      "width": 320,
+      "height": 320
+    },
+    {
+      "id": "hero.r2-d3.right.violet",
+      "url": "/generated/art/hd-v1/hero/r2-d3-right-violet-c9c59898a9c3.png",
+      "sha256": "c9c59898a9c355134f75e3ba2e5e45abc72ff9e1a9dd7cee8cf33684facce0ad",
+      "width": 320,
+      "height": 320
+    },
+    {
+      "id": "hero.zombie.down.default",
+      "url": "/generated/art/hd-v1/hero/zombie-down-default-f096c2c13091.png",
+      "sha256": "f096c2c13091ec1ac03d17b16462a6be8a359c250367adabbb617c736d707988",
+      "width": 320,
+      "height": 320
+    },
+    {
+      "id": "hero.zombie.down.scarlet",
+      "url": "/generated/art/hd-v1/hero/zombie-down-scarlet-3ca469ee3393.png",
+      "sha256": "3ca469ee339325afbdfabbce5fc8bd035bf9fcee3d03b2d8a14b6d33eaf8ca7d",
+      "width": 320,
+      "height": 320
+    },
+    {
+      "id": "hero.zombie.down.azure",
+      "url": "/generated/art/hd-v1/hero/zombie-down-azure-db125af34946.png",
+      "sha256": "db125af3494613ce6f4ef6f0a393d862e4f69b73cb7f03ac6c9eadb553fa09a0",
+      "width": 320,
+      "height": 320
+    },
+    {
+      "id": "hero.zombie.down.violet",
+      "url": "/generated/art/hd-v1/hero/zombie-down-violet-d6a049453f5b.png",
+      "sha256": "d6a049453f5ba42c096b19ad81fcff434b88588bbf30e4eb67d0f1bbd9ad02f8",
+      "width": 320,
+      "height": 320
+    },
+    {
+      "id": "hero.zombie.left.default",
+      "url": "/generated/art/hd-v1/hero/zombie-left-default-74e6881755bf.png",
+      "sha256": "74e6881755bfd5f1df387a40ab74555f3ce988daf4f5813b7f8c252fc497a1e8",
+      "width": 320,
+      "height": 320
+    },
+    {
+      "id": "hero.zombie.left.scarlet",
+      "url": "/generated/art/hd-v1/hero/zombie-left-scarlet-d64a3adbd2ae.png",
+      "sha256": "d64a3adbd2ae747144e2f61d038aa58429974ff427c44fc79689d95f6af1dc97",
+      "width": 320,
+      "height": 320
+    },
+    {
+      "id": "hero.zombie.left.azure",
+      "url": "/generated/art/hd-v1/hero/zombie-left-azure-b4259db30964.png",
+      "sha256": "b4259db30964ebf13d4e462a72dbbdc58b0249f28aa4b98791917869256e9d6a",
+      "width": 320,
+      "height": 320
+    },
+    {
+      "id": "hero.zombie.left.violet",
+      "url": "/generated/art/hd-v1/hero/zombie-left-violet-413fc5452a13.png",
+      "sha256": "413fc5452a138a9ebea3f516210fbd12242e5e788b3ae8cabb11cc1787c78fd5",
+      "width": 320,
+      "height": 320
+    },
+    {
+      "id": "hero.zombie.up.default",
+      "url": "/generated/art/hd-v1/hero/zombie-up-default-5aa85709aa9b.png",
+      "sha256": "5aa85709aa9be4084561816d7a934db10732b060b2bc7b0d469e66259aa4f621",
+      "width": 320,
+      "height": 320
+    },
+    {
+      "id": "hero.zombie.up.scarlet",
+      "url": "/generated/art/hd-v1/hero/zombie-up-scarlet-3c5e1c163128.png",
+      "sha256": "3c5e1c1631286523b1b48d846a31a8a1fe60cbccebd0d8aa118036173a47de6a",
+      "width": 320,
+      "height": 320
+    },
+    {
+      "id": "hero.zombie.up.azure",
+      "url": "/generated/art/hd-v1/hero/zombie-up-azure-755c04492562.png",
+      "sha256": "755c04492562a5f5f39ea16ed102feb4bbd1375870fb221c173d76279f6c0bf8",
+      "width": 320,
+      "height": 320
+    },
+    {
+      "id": "hero.zombie.up.violet",
+      "url": "/generated/art/hd-v1/hero/zombie-up-violet-6d4a92bfabf9.png",
+      "sha256": "6d4a92bfabf95931e07a1eb397b86e5512956c19a96f53fdc02c01c6bae6e6bb",
+      "width": 320,
+      "height": 320
+    },
+    {
+      "id": "hero.zombie.right.default",
+      "url": "/generated/art/hd-v1/hero/zombie-right-default-737de4495a09.png",
+      "sha256": "737de4495a099ab7ed5bf8ead189fdfca35a8e6d5afaf7ac99cf42e3a7b88fe6",
+      "width": 320,
+      "height": 320
+    },
+    {
+      "id": "hero.zombie.right.scarlet",
+      "url": "/generated/art/hd-v1/hero/zombie-right-scarlet-049d58f60623.png",
+      "sha256": "049d58f60623a063998e676aa9822bb9fbdfc55dd6b2f6dbfcb1c41e025f1b99",
+      "width": 320,
+      "height": 320
+    },
+    {
+      "id": "hero.zombie.right.azure",
+      "url": "/generated/art/hd-v1/hero/zombie-right-azure-45f74b72f644.png",
+      "sha256": "45f74b72f644ee4cb197d63dbe9c77a40de5e5447773b92ec2d1eca7f6a86b43",
+      "width": 320,
+      "height": 320
+    },
+    {
+      "id": "hero.zombie.right.violet",
+      "url": "/generated/art/hd-v1/hero/zombie-right-violet-637fe5d518db.png",
+      "sha256": "637fe5d518db62f3578b798a3087c0ffc5bcb11344a75ffb3b086ea1246e6c97",
+      "width": 320,
+      "height": 320
+    },
+    {
+      "id": "world.fields.ground",
+      "url": "/generated/art/hd-v1/world/world-fields-ground-ea48867eb37d.png",
+      "sha256": "ea48867eb37d327a07411b05472e974b47d21cc74d1eea4f1c26403a95b8d610",
+      "width": 1530,
+      "height": 990
+    },
+    {
+      "id": "world.fields.wall",
+      "url": "/generated/art/hd-v1/world/world-fields-wall-a05fce458dad.png",
+      "sha256": "a05fce458dad1d3d3fdc625398a31a48144452689643e1b470c98bee7be7862c",
+      "width": 320,
+      "height": 320
+    },
+    {
+      "id": "world.fields.crate",
+      "url": "/generated/art/hd-v1/world/world-fields-crate-167ae0db97aa.png",
+      "sha256": "167ae0db97aacc5c6d5768bda1eb5200ac76c82fe8b32738be73b8ef419b4378",
+      "width": 320,
+      "height": 320
+    },
+    {
+      "id": "world.castle.ground",
+      "url": "/generated/art/hd-v1/world/world-castle-ground-6b06a1474343.png",
+      "sha256": "6b06a1474343fc35efbdb7ade15c1ce4fa8fc2308d969d0a9bbe007a3434f981",
+      "width": 1530,
+      "height": 990
+    },
+    {
+      "id": "world.castle.wall",
+      "url": "/generated/art/hd-v1/world/world-castle-wall-9a4c24653b2f.png",
+      "sha256": "9a4c24653b2fbdc8df1dda7dbe8ce57ee2f682a42cce1b39c3e6a5ba3930248f",
+      "width": 320,
+      "height": 320
+    },
+    {
+      "id": "world.castle.crate",
+      "url": "/generated/art/hd-v1/world/world-castle-crate-4d4674a3bcf3.png",
+      "sha256": "4d4674a3bcf390bb7d26de269d9f7eae8ac3ebe60b6efaa6a30eb84f173b5933",
+      "width": 320,
+      "height": 320
+    },
+    {
+      "id": "world.bomb",
+      "url": "/generated/art/hd-v1/world/world-bomb-b626dac3a82b.png",
+      "sha256": "b626dac3a82bfaff879e6d9c85b7ae81188dd5f9402e286c2fa62daa1e601921",
+      "width": 320,
+      "height": 320
+    },
+    {
+      "id": "world.dynamite",
+      "url": "/generated/art/hd-v1/world/world-dynamite-945a1f365084.png",
+      "sha256": "945a1f36508400ef01637785e9a0f5330240419e01e24c60336db93f383308be",
+      "width": 320,
+      "height": 320
+    },
+    {
+      "id": "world.mine",
+      "url": "/generated/art/hd-v1/world/world-mine-58b932abf751.png",
+      "sha256": "58b932abf751881fa516227e390517dff89541bcf6fcdfd596dd1b16c0504c73",
+      "width": 320,
+      "height": 320
+    },
+    {
+      "id": "world.bonus.capacity",
+      "url": "/generated/art/hd-v1/world/world-bonus-capacity-1c0fe8962d11.png",
+      "sha256": "1c0fe8962d1117c19d07d0f7ed7428dbd1ddf1df81010a5319fdfc7eac2fea80",
+      "width": 320,
+      "height": 320
+    },
+    {
+      "id": "world.bonus.power",
+      "url": "/generated/art/hd-v1/world/world-bonus-power-30c12fdfd852.png",
+      "sha256": "30c12fdfd85242e9e1023a04a27b73ba622ba4215ea4ce36522e93e032e304da",
+      "width": 320,
+      "height": 320
+    },
+    {
+      "id": "world.bonus.speed",
+      "url": "/generated/art/hd-v1/world/world-bonus-speed-f481298cdeff.png",
+      "sha256": "f481298cdeffb00e0aaa8061e4aa9b1b1da581819168dfa3c2a270ecaee71391",
+      "width": 320,
+      "height": 320
+    },
+    {
+      "id": "world.bonus.heal",
+      "url": "/generated/art/hd-v1/world/world-bonus-heal-0ed2619f05e1.png",
+      "sha256": "0ed2619f05e1abfa4341e5b8294498c05c11d959095a3437da85fa3bf8bc6196",
+      "width": 320,
+      "height": 320
+    },
+    {
+      "id": "world.bonus.gold",
+      "url": "/generated/art/hd-v1/world/world-bonus-gold-1ae949f2153e.png",
+      "sha256": "1ae949f2153ea650a4f02aa5bb3f326751521615148b8f1ebad3e5740d780ccc",
+      "width": 320,
+      "height": 320
+    },
+    {
+      "id": "world.smoke",
+      "url": "/generated/art/hd-v1/world/world-smoke-2ea3498b9fbe.png",
+      "sha256": "2ea3498b9fbe7fe76cfecbac2f1bdd1495a7c79c6d0acda2a3d597f242effa3f",
+      "width": 950,
+      "height": 930
+    },
+    {
+      "id": "world.fire.cross",
+      "url": "/generated/art/hd-v1/world/world-fire-cross-4ca6fbb344a0.png",
+      "sha256": "4ca6fbb344a0553b1b17044947d122bb15bc2aeaea758174b783db7870e4d970",
+      "width": 250,
+      "height": 250
+    },
+    {
+      "id": "world.fire.horizontal",
+      "url": "/generated/art/hd-v1/world/world-fire-horizontal-02b49b2f77a9.png",
+      "sha256": "02b49b2f77a9e9eff07634bca3e2881be9432ca72ce2b59db8ac50fb6f2c622f",
+      "width": 250,
+      "height": 250
+    },
+    {
+      "id": "world.fire.vertical",
+      "url": "/generated/art/hd-v1/world/world-fire-vertical-74885aabf5ac.png",
+      "sha256": "74885aabf5acee5b3efd56d7a9f340bcd8ff6687ba82aa2300986233655c04e9",
+      "width": 250,
+      "height": 250
+    },
+    {
+      "id": "world.fire.left",
+      "url": "/generated/art/hd-v1/world/world-fire-left-7234f312dbb3.png",
+      "sha256": "7234f312dbb3bb886fe75583392e17fa93f8de42d343d9703d1b691e9c779b12",
+      "width": 250,
+      "height": 250
+    },
+    {
+      "id": "world.fire.right",
+      "url": "/generated/art/hd-v1/world/world-fire-right-aea03c8b2c3a.png",
+      "sha256": "aea03c8b2c3ad638605616b7a3e7cd71ceb01b8b944af347925b8aebfc13ded1",
+      "width": 250,
+      "height": 250
+    },
+    {
+      "id": "world.fire.up",
+      "url": "/generated/art/hd-v1/world/world-fire-up-6c213c7b1760.png",
+      "sha256": "6c213c7b1760c77f087ca6a94a3a2e5b4d27c2ae1a34febccfc054ec3565b6a8",
+      "width": 250,
+      "height": 250
+    },
+    {
+      "id": "world.fire.down",
+      "url": "/generated/art/hd-v1/world/world-fire-down-f272417a2fca.png",
+      "sha256": "f272417a2fca59bb4078a155e826da531ab0f6b4b31738e3f4d7bb4163241315",
+      "width": 250,
+      "height": 250
+    }
+  ]
+}

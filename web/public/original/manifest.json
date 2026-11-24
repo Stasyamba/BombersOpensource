@@ -140,24 +140,6 @@
       "height": 40
     },
     {
-      "path": "/original/fonts/MPRegular.otf",
-      "source_path": "src/assets/fonts/MPRegular.otf",
-      "sha256": "87224cb7af1a3150172ae8190185fad761a50bd21648f8befd3a7751fc33167d",
-      "bytes": 93920
-    },
-    {
-      "path": "/original/fonts/MPBoldCond.otf",
-      "source_path": "src/assets/fonts/MPBoldCond.otf",
-      "sha256": "a5403aa26bf42ab03010a68e8ed2fa0d3a6242c3c27900a81d2a5deb07d4f24a",
-      "bytes": 95628
-    },
-    {
-      "path": "/original/fonts/MPSemibold.ttf",
-      "source_path": "src/assets/fonts/MPSemibold.ttf",
-      "sha256": "783f040fde7933ff72b00750e9e33bf009fe2db9f40ac39330d68d6922c9005d",
-      "bytes": 80696
-    },
-    {
       "path": "/original/commonbuttons/closeButton.png",
       "source_path": "src/assets/commonbuttons/closeButton.png",
       "sha256": "d6fec6a299c4d023e85093560fece88b12c408ebd7f3dca3c7fc7fe80d9ddc45",

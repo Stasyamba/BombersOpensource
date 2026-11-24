@@ -6,7 +6,7 @@ export type Player = { bot_type?: string; color_code?: string; ordinary_power_ce
 export type Bomb = { kind: string; x: number; y: number; owner: string }
 export type Fire = { x: number; y: number; sprite: 'cross' | 'horizontal' | 'vertical' | 'left' | 'right' | 'up' | 'down' }
 export type Tile = { x: number; y: number; kind: 'floor' | 'crate' | 'hard_wall' | 'deadly_wall' | 'visible_bonus'; bonus?: string }
-export type Snapshot = { protocol_version?: number; spiral?: SpiralState; pickup_totals?: PickupTotals; server_epoch_id?: string; produced_at_ms?: number; arena_code: string; equipment: { selected: string; items: (ItemUses & { total: number })[] | null; action: { cursor: number; error?: string } }; mines: { x: number; y: number; opacity: number }[]; smoke: { id: string; x: number; y: number; starts_at_us: number; expires_at_us: number }[]; type: string; phase: string; match_id: string; at_us: number; sequence: number; players: Player[]; bombs: Bomb[]; fires: Fire[]; tiles: Tile[]; winner?: string }
+export type Snapshot = { protocol_version?: number; spiral?: SpiralState; pickup_totals?: PickupTotals; server_epoch_id?: string; produced_at_ms?: number; arena_code: string; equipment: { mine_triggers?: number; selected: string; items: (ItemUses & { total: number })[] | null; action: { cursor: number; error?: string } }; mines: { x: number; y: number; opacity: number }[]; smoke: { id: string; x: number; y: number; starts_at_us: number; expires_at_us: number }[]; type: string; phase: string; match_id: string; at_us: number; sequence: number; players: Player[]; bombs: Bomb[]; fires: Fire[]; tiles: Tile[]; winner?: string }
 
 export const WIRE_VERSION = 1
 export const MAX_SNAPSHOT_BYTES = 256 * 1024
@@ -56,6 +56,7 @@ export function decodeSnapshot(raw: unknown): Snapshot {
     || !list(value.smoke,512,item => position(item) && text(item.id,128) && uint(item.starts_at_us) && uint(item.expires_at_us))
     || !record(value.equipment) || !text(value.equipment.selected,64) || !record(value.equipment.action) || !uint(value.equipment.action.cursor)
     || !optional(value.equipment.action.error,v=>text(v,4096))
+    || !optional(value.equipment.mine_triggers,uint)
     || !(value.equipment.items === null || list(value.equipment.items,64,item=>record(item) && text(item.code,64) && uint(item.uses) && uint(item.total)))
     || !optional(value.server_epoch_id,v=>text(v,128)) || !optional(value.produced_at_ms,uint) || !optional(value.winner,v=>text(v,96))) throw new WireError('invalid')
   // Optional HUD extensions already have their own validation/fallback paths.

@@ -54,15 +54,15 @@ export function RoomBrowser({ rooms, mutate, refresh, onQuick, createRequest = 0
     else void execute('/api/rooms/join', { room_id: room.id, password: '' })
   }
   return <section className="room-browser" aria-label="Список комнат">
-    <div className="room-actions"><button disabled={busy} onClick={() => void onQuick(location.code)}>Быстрая игра</button><button className="secondary" aria-expanded={creating} disabled={busy} onClick={() => { setCreating(!creating); setJoining(null); setError('') }}>Создать комнату</button></div>
+    <aside className="arena-room-sidebar"><div className="room-actions"><button className="arena-room-quick" disabled={busy} onClick={() => void onQuick(location.code)}>Быстрая игра</button><button className="secondary quick-primary" aria-expanded={creating} disabled={busy} onClick={() => { setCreating(!creating); setJoining(null); setError('') }}>Создать комнату</button></div>
     {locations.length > 1 && <label className="room-location">Локация <select aria-label="Локация" value={location.code} disabled={busy} onChange={event => { onLocationChange?.(event.target.value); setJoining(null); setJoinPassword(''); setError('') }}>{locations.map(value => <option key={value.code} value={value.code} disabled={playerLevel < value.required_level}>{value.name}{playerLevel < value.required_level ? ` · с ${value.required_level}-го уровня` : ''}</option>)}</select></label>}
-    <p className="content-note">Локация: {location.name} · 2–4 игрока · 3 энергии за матч</p>
-    {creating && <form className="room-create" aria-label="Создание комнаты" onSubmit={create}>
+    <img className="arena-room-preview" src={`/ui/location-previews/${location.code}.png`} alt={`Арена: ${location.name}`}/><p className="content-note">Локация: {location.name} · 2–4 игрока · 3 энергии за матч</p></aside><div className="arena-room-content">
+    {creating && <form className="room-create" aria-label="Создание комнаты" onSubmit={create}><h2>Создать комнату</h2>
       <label htmlFor="room-title">Название комнаты</label><input id="room-title" value={title} onChange={event => setTitle(event.target.value)} placeholder="Комната с коротким кодом" disabled={busy} autoFocus />
       <small>До 40 символов. Можно оставить пустым.</small>
       <label className="room-checkbox"><input type="checkbox" checked={privateRoom} onChange={event => setPrivateRoom(event.target.checked)} disabled={busy} />Вход по паролю</label>
       {privateRoom && <><label htmlFor="room-password">Пароль комнаты</label><input id="room-password" type="password" autoComplete="new-password" value={password} onChange={event => setPassword(event.target.value)} required disabled={busy} /><small>От 4 до 64 символов. Регистр и пробелы имеют значение.</small></>}
-      <button disabled={busy}>{busy ? 'Создаём…' : 'Создать и войти'}</button>
+      <div className="room-actions"><button className="quick-primary" disabled={busy}>{busy ? 'Создаём…' : 'Создать и войти'}</button><button type="button" disabled={busy} onClick={()=>{setCreating(false);setError('')}}>Отмена</button></div>
     </form>}
     {joining && <form className="room-join" aria-label="Вход по паролю" onSubmit={event => { event.preventDefault(); void execute('/api/rooms/join', { room_id: joining.id, password: joinPassword }) }}>
       <strong>{joining.title} <small>#{joining.short_code}</small></strong><label htmlFor="join-password">Пароль для входа</label><input id="join-password" type="password" autoComplete="current-password" value={joinPassword} onChange={event => setJoinPassword(event.target.value)} disabled={busy} required autoFocus />
@@ -75,7 +75,7 @@ export function RoomBrowser({ rooms, mutate, refresh, onQuick, createRequest = 0
       <div className="room-occupancy"><b>{room.member_count}/{room.capacity}</b><small>{room.started ? 'Идёт матч' : room.member_count >= room.capacity ? 'Мест нет' : 'Ожидает игроков'}</small></div>
       <button className="secondary" disabled={busy || room.started || room.member_count >= room.capacity} onClick={() => join(room)} aria-label={`Войти: ${room.title}, ${room.short_code}`}>Войти</button>
     </li>)}</ul>}
-  </section>
+  </div></section>
 }
 
 export function RoomPreparation({ room, players, ownName, ready, price, message, autoReadyMS, busy, energy, recovery, onReady, onLeave }: { room: Room; players: Member[]; ownName: string; ready: boolean; price: number; message: string; autoReadyMS?: number | null; busy: boolean; energy?:number; recovery?:EnergyRecovery; onReady: () => void; onLeave: () => void }) {
