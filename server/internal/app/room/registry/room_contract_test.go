@@ -242,10 +242,11 @@ func TestAdmission_RejectsInsufficientAvailableEnergyWithoutChangingRoom(t *test
 	// Units include the already-reserved amount. The profile has no available
 	// three-energy entry amount, and S04 must only reject: D09/S05 own any
 	// reservation or durable economic change.
+	anchor := time.Now()
 	profiles["token-bob"] = profile.Snapshot{
 		ID:       "profile-2",
 		Nickname: profiles["token-bob"].Nickname,
-		Energy:   profile.Energy{Units: 3, ReservedUses: 3},
+		Energy:   profile.Energy{Units: 3, ReservedUses: 3, RegenAnchorAt: &anchor},
 	}
 	registry, tokens := newRegistryWithSessions(t, &exactPasswords{}, allowFields{}, fakeSessions{profiles: profiles})
 	room := mustCreate(t, registry, tokens["alice"], CreateRequest{Title: "energy", LocationCode: "fields", Capacity: 2})
@@ -257,6 +258,57 @@ func TestAdmission_RejectsInsufficientAvailableEnergyWithoutChangingRoom(t *test
 	}
 	if got := profiles["token-bob"].Energy; got.Units != 3 || got.ReservedUses != 3 {
 		t.Fatalf("admission altered profile energy = %+v, want unchanged snapshot", got)
+	}
+}
+
+func TestAdmission_ProjectsRecoveryAtEntryBoundary(t *testing.T) {
+	ctx := context.Background()
+	anchor := time.Date(2026, 12, 11, 12, 0, 0, 0, time.UTC)
+	for _, kind := range []string{"friend", "quick"} {
+		t.Run(kind, func(t *testing.T) {
+			profiles := fixtureProfiles()
+			for _, name := range []string{"alice", "bob"} {
+				snapshot := profiles["token-"+name]
+				snapshot.Energy = profile.Energy{RegenAnchorAt: &anchor}
+				profiles["token-"+name] = snapshot
+			}
+			registry, tokens := newRegistryWithSessions(t, &exactPasswords{}, allowFields{}, fakeSessions{profiles: profiles})
+			now := anchor.Add(8*time.Minute + 59*time.Second)
+			registry.now = func() time.Time { return now }
+			request := CreateRequest{LocationCode: "fields", Capacity: 4, Kind: kind}
+			if _, err := registry.Create(ctx, tokens["alice"], request); !errors.Is(err, ErrInsufficientEnergy) {
+				t.Fatalf("create at 8:59 = %v, want insufficient energy", err)
+			}
+
+			now = now.Add(time.Second)
+			room := mustCreate(t, registry, tokens["alice"], request)
+			join := func() (RoomView, error) {
+				if kind == "quick" {
+					return registry.JoinQuick(ctx, tokens["bob"], room.ID)
+				}
+				return registry.Join(ctx, tokens["bob"], room.ID, "")
+			}
+			now = now.Add(-time.Second)
+			if _, err := join(); !errors.Is(err, ErrInsufficientEnergy) {
+				t.Fatalf("join at 8:59 = %v, want insufficient energy", err)
+			}
+			now = now.Add(time.Second)
+			joined, err := join()
+			if err != nil || len(joined.Members) != 2 {
+				t.Fatalf("join at 9:00 = %+v, %v", joined, err)
+			}
+
+			bob := profiles["token-bob"]
+			bob.Energy = profile.Energy{Units: 3, ReservedUses: 3, RegenAnchorAt: &now}
+			profiles["token-bob"] = bob
+			rejoined, err := join()
+			if err != nil || rejoined.Revision != joined.Revision || len(rejoined.Members) != 2 {
+				t.Fatalf("resume existing membership with a reserve = %+v, %v", rejoined, err)
+			}
+			if profiles["token-alice"].Energy.Units != 0 {
+				t.Fatal("admission wrote recovered energy into a profile")
+			}
+		})
 	}
 }
 

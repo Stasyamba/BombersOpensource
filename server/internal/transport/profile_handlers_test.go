@@ -38,9 +38,10 @@ func TestCatalogHandlerPublishesActiveImmutableRulesOnBothPathFamilies(t *testin
 				t.Fatalf("catalog status=%d body=%s", response.Code, response.Body.String())
 			}
 			var got struct {
-				ContentVersion string               `json:"content_version"`
-				Economy        catalog.EconomyRules `json:"economy"`
-				MatchRewards   catalog.MatchRewards `json:"match_rewards"`
+				ContentVersion string                `json:"content_version"`
+				Economy        catalog.EconomyRules  `json:"economy"`
+				MatchRewards   catalog.MatchRewards  `json:"match_rewards"`
+				Items          []catalogItemResponse `json:"items"`
 			}
 			if err := json.Unmarshal(response.Body.Bytes(), &got); err != nil {
 				t.Fatal(err)
@@ -48,6 +49,18 @@ func TestCatalogHandlerPublishesActiveImmutableRulesOnBothPathFamilies(t *testin
 			if got.ContentVersion != "content-05" || got.Economy != release.Manifest().Economy || got.MatchRewards != release.Manifest().Rewards ||
 				!got.Economy.SurvivalGoldCarryEnabled || got.MatchRewards.Fourth != 2 || got.MatchRewards.SimultaneousFinalDefeat != 2 {
 				t.Fatalf("wire catalog rules=%+v", got)
+			}
+			for _, item := range got.Items {
+				want := 1
+				if item.Code == "mine" {
+					want = 3
+					if item.MaxUsesPerMatch != 5 || item.PriceGold != 40 || item.SecondUsePriceGold != 600 {
+						t.Fatalf("mine tiers or prices changed: %+v", item)
+					}
+				}
+				if item.UsesPerTier != want {
+					t.Fatalf("catalog stock multiplier for %s = %d", item.Code, item.UsesPerTier)
+				}
 			}
 		})
 	}

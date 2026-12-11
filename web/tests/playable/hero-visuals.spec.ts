@@ -1,11 +1,11 @@
-import { groupRoom, battle } from './rooms-helpers'
+import { groupRoom, battle, expectLoggedIn } from './rooms-helpers'
 import { expect, test, type Page } from '@playwright/test'
 
 async function login(page: Page, nickname: string) {
   await page.goto('/')
   await page.locator('#nick').fill(nickname)
   await page.getByRole('button', { name: 'Войти', exact: true }).click()
-  await expect(page.locator('.profile')).toContainText(nickname)
+  await expectLoggedIn(page, nickname)
 }
 
 test('transparent hero and server-timed invulnerability are visible to both players', async ({ browser, baseURL }, info) => {

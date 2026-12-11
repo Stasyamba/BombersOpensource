@@ -65,6 +65,7 @@ type PreviewDescriptor struct {
 // zero-value fallback; admission and native fixtures must supply a descriptor.
 type PreviewFacts struct {
 	ordinary               bool
+	lateFirePercent        int
 	potential              *potentialPreferences
 	evolution              *evolutionPreferences
 	definition             rules.Definition

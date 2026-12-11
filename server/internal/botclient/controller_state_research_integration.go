@@ -7,6 +7,8 @@ import (
 	"fmt"
 	"reflect"
 	"testing"
+
+	"github.com/Stasyamba/BombersOpensource/server/internal/botbehavior"
 )
 
 // Exact accepted E7 full state/value-copy scope, exposed only for the tagged
@@ -17,6 +19,10 @@ func researchFullStateValue(t *testing.T, v reflect.Value) any {
 	case reflect.Struct:
 		out := map[string]any{}
 		for i := 0; i < v.NumField(); i++ {
+			// Ordinary catalog execution is outside the frozen research state.
+			if v.Type() == reflect.TypeFor[botbehavior.AdaptiveMemory]() && v.Type().Field(i).Name == "ordinary" {
+				continue
+			}
 			if !v.Field(i).CanInterface() {
 				t.Fatalf("unexported memory %s", v.Type().Field(i).Name)
 			}

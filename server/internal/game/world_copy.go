@@ -94,8 +94,8 @@ func cloneState(state World) World {
 	return clone
 }
 
-func cloneDestructions(state []blast.CrateDestruction) []blast.CrateDestruction {
-	clone := make([]blast.CrateDestruction, len(state))
+func cloneDestructions(state []blast.TileDestruction) []blast.TileDestruction {
+	clone := make([]blast.TileDestruction, len(state))
 	for i, destruction := range state {
 		clone[i] = destruction
 		clone[i].SourceIDs = append([]string(nil), destruction.SourceIDs...)

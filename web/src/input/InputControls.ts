@@ -119,6 +119,11 @@ export class InputControls {
       return
     }
 
+    if (event.repeat && event.code === 'Enter' && this.controlFromEventTarget(event.target)?.hasAttribute('data-native-space')) {
+      event.preventDefault()
+      return
+    }
+
     const direction = keyboardDirections[event.code]
     if (direction !== undefined) {
       event.preventDefault()
@@ -237,10 +242,15 @@ export class InputControls {
     }
   }
 
-  // Pointer actions fire on the down edge only; synthesized clicks must not
-  // also activate a React/DOM action or scroll the document.
+  // Pointer presses already acted on pointerdown. Enabled toolbar buttons
+  // also accept a native keyboard or assistive-technology activation.
   private readonly handleControlClick = (event: MouseEvent) => {
-    if (this.controlFromEventTarget(event.target)) event.preventDefault()
+    const control = this.controlFromEventTarget(event.target)
+    if (control === null) return
+    event.preventDefault()
+    if (event.detail !== 0 || !control.hasAttribute('data-native-space') || this.isDisabled(control)) return
+    const action = this.actionOf(control)
+    if (action !== null) this.onAction(action)
   }
 
   private endDirectionPointer(pointerId: number) {

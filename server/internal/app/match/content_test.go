@@ -2,6 +2,7 @@ package match
 
 import (
 	"os"
+	"strconv"
 	"testing"
 	"time"
 
@@ -75,10 +76,10 @@ func TestContentWorldBothAcceptedArenasAndFrozenHeroes(t *testing.T) {
 				if cell.Kind != mapstate.CellCrate {
 					continue
 				}
-				if err := inspection.StartCrateDestruction(cell.Cell, "inspect"); err != nil {
+				if err := inspection.StartDestruction(cell.Cell, "inspect"); err != nil {
 					t.Fatal(err)
 				}
-				if _, err := inspection.CompleteCrateDestruction(cell.Cell, "inspect"); err != nil {
+				if _, err := inspection.CompleteDestruction(cell.Cell, "inspect"); err != nil {
 					t.Fatal(err)
 				}
 			}
@@ -168,30 +169,37 @@ func TestContentItemReplayPlacementAndNextMatchStock(t *testing.T) {
 	for _, code := range []string{"dynamite", "mine", "smoke", "chameleon"} {
 		t.Run(code, func(t *testing.T) {
 			actor := contentActor(t, code)
+			starting := 2
+			if code == "mine" {
+				starting = 6
+			}
 			actor.inputs <- input{profileID: "a", kind: "use_item", item: code, cursor: 1}
 			actor.step()
-			if usesOf(actor, code) != 1 {
+			if usesOf(actor, code) != starting-1 {
 				t.Fatalf("use %s rejected: %+v", code, actor.actions["a"])
 			}
 			actor.inputs <- input{profileID: "a", kind: "use_item", item: code, cursor: 1}
 			actor.inputs <- input{profileID: "a", kind: "use_item", item: "small-medkit", cursor: 1}
 			actor.step()
-			if usesOf(actor, code) != 1 || usesOf(actor, "small-medkit") != 0 {
+			if usesOf(actor, code) != starting-1 || usesOf(actor, "small-medkit") != 0 {
 				t.Fatal("replayed cursor spent stock")
 			}
 			if code == "dynamite" || code == "mine" || code == "chameleon" {
 				actor.inputs <- input{profileID: "a", kind: "use_item", item: code, cursor: 2}
 				actor.step()
-				if usesOf(actor, code) != 1 || actor.actions["a"].Error == "" {
+				if usesOf(actor, code) != starting-1 || actor.actions["a"].Error == "" {
 					t.Fatal("unavailable repeated effect spent stock")
 				}
+			}
+			if code == "mine" && len(actor.state.Mines.Mines) != 1 {
+				t.Fatalf("one use placed %d mines", len(actor.state.Mines.Mines))
 			}
 			if actor.state.Players[0].Equipment.AvailableOrdinaryBombs != 1 {
 				t.Fatal("item changed ordinary bomb charge")
 			}
 			_, _, fresh := contentWorld(t, "fields-1", code)
 			for _, item := range fresh.Players[0].Equipment.RemainingUses {
-				if item.Uses != 2 {
+				if item.Uses != starting {
 					t.Fatal("match stock did not reset")
 				}
 			}
@@ -238,7 +246,13 @@ func TestContentSnapshotKeepsPrivateStockAndOriginalMineVisibility(t *testing.T)
 			if code == "smoke" && (len(own.Smoke) != 1 || own.Smoke[0] != other.Smoke[0] || own.Smoke[0].ExpiresAtUS-own.Smoke[0].StartsAtUS != 130_000_000) {
 				t.Fatal("smoke must be the same130second area for both viewers")
 			}
-			if len(own.Equipment.Items) != 1 || len(other.Equipment.Items) != 1 || own.Equipment.Items[0].Uses != 1 || other.Equipment.Items[0].Uses != 2 {
+			starting := 2
+			if code == "mine" {
+				starting = 6
+			}
+			if len(own.Equipment.Items) != 1 || len(other.Equipment.Items) != 1 ||
+				own.Equipment.Items[0].Uses != starting-1 || other.Equipment.Items[0].Uses != starting ||
+				own.Equipment.Items[0].Total != starting || other.Equipment.Items[0].Total != starting {
 				t.Fatal("personal inventory crossed recipients")
 			}
 			if own.Players[0].Character != "r2-d3" || (code == "chameleon" && !own.Players[0].Camouflage) {
@@ -312,5 +326,27 @@ func TestWorldReceivesOnlyTheEquippedTypeAndNoneIsEmpty(t *testing.T) {
 	}
 	if len(profiles[0].OwnedItems) != 2 || profiles[0].OwnedItems[1].OwnedUses != 3 {
 		t.Fatal("persistent stock was filtered destructively")
+	}
+}
+
+func TestFrozenMineTiersExpandToPermanentMatchStock(t *testing.T) {
+	release, profiles, _ := contentWorld(t, "fields-1", "mine")
+	for index, expected := range []int{3, 6, 9, 12, 15} {
+		tiers := int64(index + 1)
+		t.Run(strconv.Itoa(index+1), func(t *testing.T) {
+			profiles[0].OwnedItems = []domainprofile.OwnedItem{{Code: "mine", OwnedUses: tiers}, {Code: "dynamite", OwnedUses: 5}}
+			state, err := NewWorldOnMap(release, "mine-tiers", "fields-1", 1, profiles)
+			if err != nil {
+				t.Fatal(err)
+			}
+			stock := state.Players[0].Equipment.RemainingUses
+			if len(stock) != 1 || stock[0].Item != "mine" || stock[0].Uses != expected || profiles[0].OwnedItems[0].OwnedUses != tiers {
+				t.Fatalf("tier=%d stock=%+v profile=%+v", tiers, stock, profiles[0].OwnedItems)
+			}
+		})
+	}
+	profiles[0].OwnedItems = []domainprofile.OwnedItem{{Code: "mine", OwnedUses: 6}}
+	if _, err := NewWorldOnMap(release, "invalid-tiers", "fields-1", 1, profiles); err == nil {
+		t.Fatal("accepted six frozen mine purchase tiers")
 	}
 }

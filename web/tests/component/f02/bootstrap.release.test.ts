@@ -12,11 +12,18 @@ const fixtureDirectory = resolve(repositoryDirectory, 'tests/fixtures/F02')
 
 type CommandResult = ReturnType<typeof spawnSync>
 
-function run(command: string, args: string[], cwd: string, env: NodeJS.ProcessEnv = {}): CommandResult {
+function run(
+  command: string,
+  args: string[],
+  cwd: string,
+  env: NodeJS.ProcessEnv = {},
+  timeout?: number,
+): CommandResult {
   return spawnSync(command, args, {
     cwd,
     encoding: 'utf8',
     env: { ...process.env, ...env },
+    timeout,
   })
 }
 
@@ -40,7 +47,7 @@ async function copyWebSource() {
   ]
 
   await Promise.all(files.map((file) => cp(join(webDirectory, file), join(directory, file))))
-  const directories = ['web/src', 'web/public', 'audio', 'tools/audio', 'tests/fixtures']
+  const directories = ['web/build', 'web/src', 'web/public', 'audio', 'tools/audio', 'tests/fixtures']
   await Promise.all(directories.map(path => cp(join(repositoryDirectory, path), join(repositoryCopy, path), { recursive: true })))
   return directory
 }
@@ -87,12 +94,19 @@ describe('F02 release contracts', () => {
       join(webDirectory, 'node_modules/typescript/bin/tsc'),
       '--noEmit',
       '--strict',
+      '--pretty', 'false',
+      '--locale', 'en',
       fixture,
-    ], webDirectory)
+    ], webDirectory, {}, 20_000)
 
-    expect(typecheck.status).not.toBe(0)
-    expect(commandOutput(typecheck)).toContain("Type 'number' is not assignable to type 'string'")
-  })
+    const output = commandOutput(typecheck)
+    const codes = [...new Set(output.match(/\bTS[0-9]{4,5}\b/g))].join(',') || 'none'
+    const evidence = `F02-K02 tsc exit=${typecheck.status} signal=${typecheck.signal ?? 'none'} codes=${codes}`
+    expect(typecheck.error, evidence).toBeUndefined()
+    expect(typecheck.signal, evidence).toBeNull()
+    expect(typecheck.status, evidence).toBeGreaterThan(0)
+    expect(output, evidence).toMatch(/intentional-type-error\.ts\(3,\d+\): error TS2322: Type 'number' is not assignable to type 'string'/)
+  }, 30_000)
 
   it('F02-K03: excludes server and test sentinels from a production bundle', async () => {
     const outputDirectory = await mkdtemp(join(tmpdir(), 'bombers-f02-secret-build-'))

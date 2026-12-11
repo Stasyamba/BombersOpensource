@@ -512,7 +512,7 @@ func TestReset_G13K03DropsComponentTransientStateAndReceipts(t *testing.T) {
 	previous.Mines.Mines = []mine.Mine{{ID: "old-mine", OwnerID: "anna"}}
 	previous.Smoke.Areas = []smoke.Area{{ID: "old-smoke", StartsAtUS: 0, ExpiresAtUS: smoke.LifetimeUS}}
 	previous.Dynamites = []game.Dynamite{{ID: "old-dynamite", OwnerID: "anna", Weapon: equipment.DynamiteResult{Damage: 15, BaseRangeCells: 5, FuseUS: 2_000_000, FireDurationUS: 1_500_000}}}
-	previous.PendingDestructions = []blast.CrateDestruction{{ID: "old-destruction", Cell: geometry.Cell{Col: 1}, SourceIDs: []string{"old-source"}, ExpiresAtUS: 1_500_000}}
+	previous.PendingDestructions = []blast.TileDestruction{{ID: "old-destruction", Cell: geometry.Cell{Col: 1}, SourceIDs: []string{"old-source"}, ExpiresAtUS: 1_500_000}}
 	previous.Pickups.Receipts = []pickup.Receipt{{Event: pickup.Event{ID: "old-pickup"}}}
 	previous.Players[0].Equipment.Actions = []equipment.ActionReceipt{{ActionID: "old-action"}}
 	previous.Damage.HasAppliedMoment, previous.Damage.AppliedThroughUS = true, 9_000_000

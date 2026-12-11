@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/Stasyamba/BombersOpensource/server/internal/catalog"
+	"github.com/Stasyamba/BombersOpensource/server/internal/identity"
 	"github.com/Stasyamba/BombersOpensource/server/internal/identity/nickname"
 	domain "github.com/Stasyamba/BombersOpensource/server/internal/profile"
 	"github.com/Stasyamba/BombersOpensource/server/internal/storage/operation"
@@ -24,6 +25,9 @@ var (
 	ErrActive          = errors.New("session is already active")
 	ErrProfileMismatch = errors.New("timed out session profile does not match manager state")
 	ErrInvalidInput    = errors.New("storage session input is invalid")
+	ErrExternalAccount = errors.New("profile requires its verified external identity")
+	ErrNicknameTaken   = errors.New("external profile nickname is already taken")
+	ErrExternalBound   = errors.New("external identity is already bound")
 )
 
 type Store struct {
@@ -49,6 +53,7 @@ type FirstLoginInput struct {
 	IsBot              bool
 	BotSlot            int
 	BotStarterColor    string
+	External           *identity.External
 }
 
 type KnownLoginInput struct {
@@ -60,6 +65,14 @@ type KnownLoginInput struct {
 	SessionID          string
 	TokenHash          [sha256.Size]byte
 	Generation         int64
+	External           *identity.External
+}
+
+// LoginOutcomeKey identifies one original login operation and its expected row.
+type LoginOutcomeKey struct {
+	OperationKey string
+	ProfileID    string
+	SessionID    string
 }
 
 type TimeoutInput struct {
@@ -77,7 +90,8 @@ type LoginReceipt struct {
 }
 
 func (s *Store) FirstLogin(ctx context.Context, input FirstLoginInput) (LoginReceipt, error) {
-	if s == nil || s.operations == nil || s.profiles == nil || !validFirstLogin(input) {
+	if s == nil || s.operations == nil || s.profiles == nil || !validFirstLogin(input) ||
+		(input.External != nil && (!input.External.Valid() || input.IsBot)) {
 		return LoginReceipt{}, ErrInvalidInput
 	}
 	effect := &firstLoginEffect{store: s.profiles, input: input}
@@ -92,13 +106,35 @@ func (s *Store) FirstLogin(ctx context.Context, input FirstLoginInput) (LoginRec
 }
 
 func (s *Store) KnownLogin(ctx context.Context, input KnownLoginInput) (operation.EffectReceipt, error) {
-	if s == nil || s.operations == nil || !validKnownLogin(input) {
+	if s == nil || s.operations == nil || !validKnownLogin(input) || (input.External != nil && !input.External.Valid()) {
 		return operation.EffectReceipt{}, ErrInvalidInput
 	}
 	return s.operations.ExecuteEffect(ctx, operation.EffectInput{
 		OperationKey: input.OperationKey, RequestHash: input.RequestHash, Kind: input.Kind,
 		ExpectedGeneration: input.ExpectedGeneration,
 	}, knownLoginEffect{input: input})
+}
+
+func (s *Store) ResolveLogin(ctx context.Context, key LoginOutcomeKey) error {
+	if s == nil || s.operations == nil || key.OperationKey == "" || key.ProfileID == "" || key.SessionID == "" {
+		return ErrInvalidInput
+	}
+	receipt, err := s.operations.ResolveEffect(ctx, key.OperationKey)
+	if err != nil {
+		return err
+	}
+	var outcome struct {
+		Status    string `json:"status"`
+		ProfileID string `json:"profile_id"`
+		SessionID string `json:"session_id"`
+	}
+	if err := json.Unmarshal(receipt.Outcome, &outcome); err != nil {
+		return fmt.Errorf("decode login outcome: %w", err)
+	}
+	if outcome.Status != "created" || outcome.ProfileID != key.ProfileID || outcome.SessionID != key.SessionID {
+		return ErrInvalidInput
+	}
+	return nil
 }
 
 func (s *Store) Timeout(ctx context.Context, input TimeoutInput) (operation.EffectReceipt, error) {
@@ -136,12 +172,28 @@ func (effect *firstLoginEffect) Apply(ctx context.Context, tx pgx.Tx, op operati
 		return operation.EffectResult{}, fmt.Errorf("create login profile: %w", err)
 	}
 	if !created {
+		if effect.input.External != nil {
+			return operation.EffectResult{}, ErrNicknameTaken
+		}
 		return operation.EffectResult{}, ErrActive
+	}
+	if key := effect.input.External; key != nil {
+		if _, err := tx.Exec(ctx, `UPDATE profiles SET login_kind='external' WHERE id=$1`, profile.ID); err != nil {
+			return operation.EffectResult{}, fmt.Errorf("mark externally authenticated profile: %w", err)
+		}
+		tag, err := tx.Exec(ctx, `INSERT INTO external_identities (provider,subject,profile_id) VALUES ($1,$2,$3)
+			ON CONFLICT (provider,subject) DO NOTHING`, key.Provider, key.Subject, profile.ID)
+		if err != nil {
+			return operation.EffectResult{}, fmt.Errorf("bind external profile: %w", err)
+		}
+		if tag.RowsAffected() != 1 {
+			return operation.EffectResult{}, ErrExternalBound
+		}
 	}
 	if effect.input.IsBot {
 		_, err = tx.Exec(ctx, `INSERT INTO sessions (id,profile_id,token_hash,owner_generation,created_at,ended_at,end_reason) VALUES ($1,$2,$3,$4,$5,$5,'timeout')`, effect.input.SessionID, profile.ID, effect.input.TokenHash[:], effect.input.Generation, op.Now)
 	} else {
-		err = insertSession(ctx, tx, effect.input.SessionID, profile.ID, effect.input.TokenHash[:], effect.input.Generation, op.Now)
+		err = insertSession(ctx, tx, effect.input.SessionID, profile.ID, effect.input.TokenHash[:], effect.input.Generation, op.Now, effect.input.External != nil)
 	}
 	if err != nil {
 		return operation.EffectResult{}, err
@@ -161,7 +213,22 @@ func (effect *firstLoginEffect) Apply(ctx context.Context, tx pgx.Tx, op operati
 type knownLoginEffect struct{ input KnownLoginInput }
 
 func (effect knownLoginEffect) Apply(ctx context.Context, tx pgx.Tx, op operation.EffectContext) (operation.EffectResult, error) {
-	if err := insertSession(ctx, tx, effect.input.SessionID, effect.input.ProfileID, effect.input.TokenHash[:], effect.input.Generation, op.Now); err != nil {
+	var allowed bool
+	var err error
+	if key := effect.input.External; key != nil {
+		err = tx.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM external_identities
+			WHERE profile_id=$1 AND provider=$2 AND subject=$3)`, effect.input.ProfileID, key.Provider, key.Subject).Scan(&allowed)
+	} else {
+		err = tx.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM profiles WHERE id=$1 AND login_kind='nickname')`,
+			effect.input.ProfileID).Scan(&allowed)
+	}
+	if err != nil {
+		return operation.EffectResult{}, fmt.Errorf("verify login authority: %w", err)
+	}
+	if !allowed {
+		return operation.EffectResult{}, ErrExternalAccount
+	}
+	if err := insertSession(ctx, tx, effect.input.SessionID, effect.input.ProfileID, effect.input.TokenHash[:], effect.input.Generation, op.Now, effect.input.External != nil); err != nil {
 		return operation.EffectResult{}, err
 	}
 	outcome, err := json.Marshal(map[string]string{"status": "created", "profile_id": effect.input.ProfileID, "session_id": effect.input.SessionID})
@@ -189,8 +256,13 @@ func (effect timeoutEffect) Apply(ctx context.Context, tx pgx.Tx, op operation.E
 	return operation.EffectResult{Outcome: outcome}, nil
 }
 
-func insertSession(ctx context.Context, tx pgx.Tx, sessionID, profileID string, tokenHash []byte, generation int64, now time.Time) error {
-	_, err := tx.Exec(ctx, `INSERT INTO sessions (id,profile_id,token_hash,owner_generation,created_at,ended_at,end_reason) VALUES ($1,$2,$3,$4,$5,NULL,NULL)`, sessionID, profileID, tokenHash, generation, now)
+func insertSession(ctx context.Context, tx pgx.Tx, sessionID, profileID string, tokenHash []byte, generation int64, now time.Time, external bool) error {
+	kind := "nickname"
+	if external {
+		kind = "external"
+	}
+	_, err := tx.Exec(ctx, `INSERT INTO sessions (id,profile_id,token_hash,owner_generation,created_at,login_kind)
+		VALUES ($1,$2,$3,$4,$5,$6)`, sessionID, profileID, tokenHash, generation, now, kind)
 	if err == nil {
 		return nil
 	}

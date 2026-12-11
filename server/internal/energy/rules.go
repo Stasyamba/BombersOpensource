@@ -27,6 +27,11 @@ type State struct {
 	RegenAnchorAt *time.Time
 }
 
+// AvailableUnits is the balance excluding energy already reserved for a match.
+func (state State) AvailableUnits() int64 {
+	return state.Units - int64(state.ReservedUnits)
+}
+
 // Materialize applies every completed three-minute interval at at and retains the
 // unused part of the current interval. It never regenerates beyond FreeCap.
 func Materialize(state State, at time.Time) (State, error) {
@@ -66,7 +71,7 @@ func Reserve(state State, at time.Time) (State, error) {
 	if state.ReservedUnits != 0 {
 		return State{}, ErrReservationExists
 	}
-	if state.Units < EntryCost {
+	if state.AvailableUnits() < EntryCost {
 		return State{}, ErrInsufficientAvailable
 	}
 	state.ReservedUnits = EntryCost
@@ -113,14 +118,20 @@ func ReleaseReservation(state State, at time.Time) (State, error) {
 // RefundEntry restores one already-committed entry cost. It is not clipped by
 // the free regeneration cap.
 func RefundEntry(state State, at time.Time) (State, error) {
+	return Credit(state, at, EntryCost)
+}
+
+// Credit preserves completed recovery intervals before adding energy. Paid
+// grants and refunds may increase the balance beyond the free recovery cap.
+func Credit(state State, at time.Time, units int64) (State, error) {
 	state, err := Materialize(state, at)
 	if err != nil {
 		return State{}, err
 	}
-	if state.Units > maxInt64-EntryCost {
+	if units <= 0 || state.Units > maxInt64-units {
 		return State{}, ErrInvalidState
 	}
-	state.Units += EntryCost
+	state.Units += units
 	if state.Units >= FreeCap {
 		state.RegenAnchorAt = nil
 	}

@@ -227,8 +227,8 @@ func TestScheduler_G11K03MapstateWallOutlivesOldCrateExpiry(t *testing.T) {
 	if err != nil {
 		t.Fatalf("mapstate.New(%q): %v", arena.Code, err)
 	}
-	if err := state.StartCrateDestruction(fixture.MapstateOverlap.Cell, fixture.MapstateOverlap.CrateEffectID); err != nil {
-		t.Fatalf("StartCrateDestruction(%+v): %v", fixture.MapstateOverlap.Cell, err)
+	if err := state.StartDestruction(fixture.MapstateOverlap.Cell, fixture.MapstateOverlap.CrateEffectID); err != nil {
+		t.Fatalf("StartDestruction(%+v): %v", fixture.MapstateOverlap.Cell, err)
 	}
 
 	scheduler, err := spiral.New(spiral.Config{WidthCells: int64(arena.Width), HeightCells: int64(arena.Height)})
@@ -251,7 +251,7 @@ func TestScheduler_G11K03MapstateWallOutlivesOldCrateExpiry(t *testing.T) {
 	if !claimed {
 		t.Fatalf("AdvanceTo(%d) did not emit crate-overlap cell %+v", fixture.MapstateOverlap.DueAtUS, fixture.MapstateOverlap.Cell)
 	}
-	if applied, err := state.CompleteCrateDestruction(fixture.MapstateOverlap.Cell, fixture.MapstateOverlap.CrateEffectID); err != nil || applied {
+	if applied, err := state.CompleteDestruction(fixture.MapstateOverlap.Cell, fixture.MapstateOverlap.CrateEffectID); err != nil || applied {
 		t.Fatalf("old crate expiry = applied %t, error %v; want false, nil after deadly wall", applied, err)
 	}
 	if got := publicCell(t, state.PublicSnapshot(), fixture.MapstateOverlap.Cell).Kind; got != mapstate.CellDeadlyWall {

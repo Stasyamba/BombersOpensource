@@ -46,6 +46,7 @@ type HTTPConfig struct {
 	MaxCapabilities      int
 	MaxCapabilityRequest int64
 	ActorMetrics         func() []ActorSnapshot
+	QuickBotShortfalls   func() uint64
 	ServerTimingStats    func() ServerTimingSnapshot
 }
 
@@ -341,6 +342,9 @@ func (r *Receiver) metricsHandler(w http.ResponseWriter, request *http.Request) 
 	writeHistogram(w, "bombers_telemetry_actor_world_step_seconds", actors.CleanBuckets, actors.Steps, actors.StepCleanUS)
 	writeHistogram(w, "bombers_telemetry_actor_writer_seconds", actors.WriterBuckets, actors.WriterCount, actors.WriterTotalUS)
 	writeHistogram(w, "bombers_telemetry_actor_snapshot_callback_seconds", actors.SnapshotCallbackBuckets, actors.SnapshotCallbackCount, actors.SnapshotCallbackTotalUS)
+	if r.config.QuickBotShortfalls != nil {
+		_, _ = fmt.Fprintf(w, "bombers_quick_bot_shortfall_rooms_total %d\n", r.config.QuickBotShortfalls())
+	}
 	if r.config.ServerTimingStats != nil {
 		server := r.config.ServerTimingStats()
 		_, _ = fmt.Fprintf(w, "bombers_telemetry_server_timing_attempts_total %d\n", server.Attempts)

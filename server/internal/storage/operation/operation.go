@@ -14,6 +14,8 @@ import (
 var (
 	// ErrConflict means an existing operation key has a different request hash.
 	ErrConflict = errors.New("operation request conflicts with an existing key")
+	// ErrReplayNotFound means a replay-only request has no committed operation.
+	ErrReplayNotFound = errors.New("operation receipt was not found")
 	// ErrOutcomeUnknown means COMMIT may have succeeded but its response was lost.
 	ErrOutcomeUnknown = errors.New("operation outcome is unknown; resolve by key")
 	// ErrStaleGeneration means a previous runtime owner attempted a write.
@@ -35,10 +37,12 @@ type Request struct {
 	ExpectedGeneration int64
 	Currency           string
 	Delta              int64
+	MaxBalance         int64 // Optional upper bound enforced under the wallet lock.
 	Reason             string
 	Outcome            json.RawMessage
 	OutboxType         string
 	OutboxPayload      json.RawMessage
+	ReplayOnly         bool // Resolve a matching receipt without applying a new effect.
 }
 
 // Result is the durable receipt returned by Execute or Resolve. Replay says
@@ -191,7 +195,8 @@ func (s *Store) Execute(ctx context.Context, request Request) (Result, error) {
 		encode: func(receipt EffectReceipt) (json.RawMessage, error) {
 			return append(json.RawMessage(nil), receipt.Outcome...), nil
 		},
-		legacy: true,
+		legacy:     true,
+		replayOnly: request.ReplayOnly,
 	})
 	if err != nil {
 		return Result{}, err

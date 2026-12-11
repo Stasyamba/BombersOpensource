@@ -28,10 +28,11 @@ import (
 )
 
 const (
-	autoReadyDelay = 19500 * time.Millisecond
-	gatherSmall    = 2450 * time.Millisecond
-	gatherFull     = 625 * time.Millisecond
-	previewDelay   = 3 * time.Second
+	autoReadyDelay  = 19500 * time.Millisecond
+	gatherSmall     = 2450 * time.Millisecond
+	gatherFull      = 625 * time.Millisecond
+	previewDelay    = 3 * time.Second
+	startRetryDelay = time.Second
 )
 
 var errReadyNotCommitted = errors.New("ready operation conclusively did not commit")
@@ -90,11 +91,18 @@ func (a *Coordinator) releaseBeforeLeaveLocked(ctx context.Context, roomID, prof
 	if attempt == nil || attempt.matchID == "" {
 		return nil
 	}
+	if attempt.pendingStart != nil {
+		return app.ErrBusy
+	}
 	view, present := a.rooms.Room(roomID)
 	if !present {
 		return nil
 	}
 	cancelAttempt := attempt.previewStarted && len(view.Members) <= 2
+	return a.releaseReadyLocked(ctx, attempt, profileID, cancelAttempt, view.Members)
+}
+
+func (a *Coordinator) releaseReadyLocked(ctx context.Context, attempt *roomAttempt, profileID string, cancelAttempt bool, members []lobbyroom.MemberView) error {
 	if cancelAttempt {
 		for id := range attempt.pendingReady {
 			if err := a.resolvePendingReadyLocked(ctx, attempt, id); err != nil && !errors.Is(err, errReadyNotCommitted) {
@@ -119,7 +127,7 @@ func (a *Coordinator) releaseBeforeLeaveLocked(ctx context.Context, roomID, prof
 		releases = append(releases, release{profileID, attempt.matchID, attempt.ready[profileID].revision})
 	}
 	for _, item := range releases {
-		version, err := a.profileVersion(item.profileID)
+		version, err := a.profileReader.Version(ctx, item.profileID)
 		if err != nil {
 			return err
 		}
@@ -134,8 +142,9 @@ func (a *Coordinator) releaseBeforeLeaveLocked(ctx context.Context, roomID, prof
 		attempt.autoReadyAt = map[string]time.Time{}
 		attempt.pendingActor = nil
 		attempt.phase, attempt.preview, attempt.previewStarted = "lobby", nil, false
+		attempt.countdownAt, attempt.gatherAt = time.Time{}, time.Time{}
 		attempt.awaitExplicit = map[string]bool{}
-		for _, member := range view.Members {
+		for _, member := range members {
 			attempt.awaitExplicit[member.ProfileID] = true
 		}
 		attempt.revision++
@@ -149,6 +158,9 @@ func (a *Coordinator) releaseBeforeLeaveLocked(ctx context.Context, roomID, prof
 
 func (a *Coordinator) membershipChangedLocked(roomID string) {
 	attempt := a.attemptLocked(roomID)
+	if attempt.pendingStart != nil {
+		return
+	}
 	attempt.revision++
 	view, exists := a.rooms.Room(roomID)
 	if !exists {
@@ -749,7 +761,7 @@ func (a *Coordinator) commitStart(roomID string, revision uint64, state game.Wor
 		return
 	}
 	attempt := a.attempts[roomID]
-	if attempt == nil || attempt.revision != revision || attempt.phase != "countdown" {
+	if attempt == nil || attempt.revision != revision || attempt.phase != "countdown" || attempt.pendingStart != nil {
 		return
 	}
 	view, ok := a.rooms.Room(roomID)
@@ -762,11 +774,19 @@ func (a *Coordinator) commitStart(roomID string, revision uint64, state game.Wor
 		attempt.phase = "lobby"
 		return
 	}
+	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+	defer cancel()
 	expects := make([]operation.ProfileExpectation, 0, len(profiles))
 	for _, p := range profiles {
-		version, err := a.profileVersion(p.ID)
+		version, err := a.profileReader.Version(ctx, p.ID)
 		if err != nil {
-			attempt.phase = "lobby"
+			// Start has made no durable changes. Retry this countdown, while
+			// letting Leave and expiry change its revision and stop the retry.
+			a.startLifecycleLocked(func() {
+				if a.waitAttemptTimer(startRetryDelay) {
+					a.commitStart(roomID, revision, state, profiles)
+				}
+			})
 			return
 		}
 		expects = append(expects, operation.ProfileExpectation{ProfileID: p.ID, ExpectedVersion: version})
@@ -789,16 +809,97 @@ func (a *Coordinator) commitStart(roomID string, revision uint64, state game.Wor
 			}
 		}
 	}
-	if _, err := a.preparation.Start(context.Background(), preparation.StartInput{Operation: operation.EffectInput{OperationKey: "room:start:" + matchID, RequestHash: requestHash("start", matchID), Kind: "match.start", ExpectedGeneration: a.owner.Snapshot().Generation, ExistingMatchID: &matchID, ExistingProfiles: expects}, MatchID: matchID, MapCode: attempt.arenaCode, StartedAt: epoch.UTC(), QuickSearches: quickSearches}); err != nil {
-		attempt.phase = "lobby"
-		return
+	attempt.pendingStart = &pendingRoomStart{
+		input: preparation.StartInput{
+			Operation: operation.EffectInput{
+				OperationKey: "room:start:" + matchID, RequestHash: requestHash("start", matchID), Kind: "match.start",
+				ExpectedGeneration: a.owner.Snapshot().Generation, ExistingMatchID: &matchID, ExistingProfiles: expects,
+			},
+			MatchID: matchID, MapCode: attempt.arenaCode, StartedAt: epoch.UTC(), QuickSearches: quickSearches,
+		},
+		bindings: bindings, epoch: epoch, quick: view.Kind == "quick",
 	}
+	a.rooms.SetStartPending(roomID, true)
+	a.resolveStartLocked(attempt)
+}
+
+func (a *Coordinator) retryStart(roomID string, pending *pendingRoomStart) {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	attempt := a.attempts[roomID]
+	if !a.stopping && attempt != nil && attempt.pendingStart == pending {
+		a.resolveStartLocked(attempt)
+	}
+}
+
+// resolveStartLocked retains the original participant set, deadline handles,
+// map and start time for every retry. An unresolved transaction keeps the
+// countdown and reservation ownership until a receipt or a definitive failure.
+func (a *Coordinator) resolveStartLocked(attempt *roomAttempt) {
+	pending := attempt.pendingStart
+	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+	defer cancel()
+
+	if !pending.rollingBack {
+		err := a.writeStartLocked(ctx, pending)
+		switch {
+		case err == nil:
+			a.publishStartedLocked(attempt, pending)
+			return
+		case errors.Is(err, preparation.ErrStartComposition), errors.Is(err, preparation.ErrSessionInactive),
+			errors.Is(err, preparation.ErrMatchNotPreparing), errors.Is(err, operation.ErrInvalidEffect):
+			pending.rollingBack = true
+		default:
+			pending.uncertain = true
+		}
+	}
+	if pending.rollingBack {
+		view, _ := a.rooms.Room(attempt.roomID)
+		if err := a.releaseReadyLocked(ctx, attempt, "", true, view.Members); err == nil {
+			attempt.pendingStart = nil
+			a.rooms.SetStartPending(attempt.roomID, false)
+			if qr := a.quickRooms[attempt.roomID]; qr != nil {
+				qr.failureMessage = "Не удалось начать матч."
+			}
+			return
+		}
+	}
+	roomID := attempt.roomID
+	a.startLifecycleLocked(func() {
+		if a.waitAttemptTimer(startRetryDelay) {
+			a.retryStart(roomID, pending)
+		}
+	})
+}
+
+func (a *Coordinator) writeStartLocked(ctx context.Context, pending *pendingRoomStart) error {
+	if pending.uncertain {
+		if _, err := a.preparation.ResolveStart(ctx, pending.input); !errors.Is(err, pgx.ErrNoRows) {
+			return err
+		}
+	}
+	_, err := a.preparation.Start(ctx, pending.input)
+	if err != nil && (pending.uncertain || !errors.Is(err, operation.ErrOutcomeUnknown)) {
+		// The repeat can read the operation before the first transaction
+		// commits and then reject stale state after waiting for its locks.
+		_, resolved := a.preparation.ResolveStart(ctx, pending.input)
+		if !errors.Is(resolved, pgx.ErrNoRows) {
+			return resolved
+		}
+	}
+	return err
+}
+
+func (a *Coordinator) publishStartedLocked(attempt *roomAttempt, pending *pendingRoomStart) {
+	roomID, matchID := attempt.roomID, pending.input.MatchID
+	actor := attempt.pendingActor
+	bindings, epoch := pending.bindings, pending.epoch
 	actor.BindSessions(bindings, epoch)
 	a.rememberParticipation(matchID, bindings)
-	attempt.pendingActor, attempt.actor, attempt.phase, attempt.preview = nil, actor, "playing", nil
-	if view.Kind == "quick" {
-		for _, p := range profiles {
-			if q := a.quickByProfile[p.ID]; q != nil {
+	attempt.pendingStart, attempt.pendingActor, attempt.actor, attempt.phase, attempt.preview = nil, nil, actor, "playing", nil
+	if pending.quick {
+		for _, participant := range bindings {
+			if q := a.quickByProfile[participant.ProfileID]; q != nil {
 				q.status = "playing"
 			}
 		}
@@ -811,6 +912,7 @@ func (a *Coordinator) commitStart(roomID string, revision uint64, state game.Wor
 	a.actorRooms[actor] = roomID
 	a.activeActors.publish(roomID, actor)
 	_ = a.rooms.MarkStarted(roomID)
+	a.rooms.SetStartPending(roomID, false)
 	// Copy the composition while a.mu still owns attempt.ready. These workers
 	// must never inspect the mutable membership map after publication.
 	readyForActor := append([]readyParticipant(nil), readyValues(attempt.ready)...)

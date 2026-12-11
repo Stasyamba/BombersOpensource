@@ -20,7 +20,7 @@ HTTP — в [проверке публичного API](../web/tests/playable/ap
 
 ## Сборка и запуск отдельно
 
-Нужен Go **1.26.8**. Из `server/`:
+Нужен Go **1.26.12**. Из `server/`:
 
 ```sh
 GOTOOLCHAIN=local make build VERSION=development

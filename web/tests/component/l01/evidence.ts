@@ -4,6 +4,8 @@ import type {
   AuthoritativeSample,
   BrowserDeliveryObservation,
   BrowserEvidence,
+  BrowserInputObservation,
+  BrowserRenderObservation,
   ExperimentInput,
   RunEvidence,
   ScenarioBudget,
@@ -14,18 +16,15 @@ import type {
 import { projectInputReaction } from './input-reaction'
 
 export type RunProvenance = { runID: string; variantID: string }
-export type RafTimingEvidence = {
-  inputAtMS: number
-  handlerStartedMS: number
-  frameTimestampMS: number
-  handoffMS: number
-}
+type RenderTimingEvidence = Pick<BrowserRenderObservation,
+  'raf_frame_timestamp_ms' | 'animation_timeline_ms' | 'raf_callback_started_ms' | 'rendered_at_ms'>
+type RafTimingEvidence = Pick<BrowserInputObservation,
+  'input_at_ms' | 'handler_started_ms' | 'raf_frame_timestamp_ms' | 'animation_timeline_ms' |
+  'raf_callback_started_ms' | 'first_raf_handoff_ms'>
 export const RAF_FRAME_REPRESENTATION_UNCERTAINTY_MS = 0.1
 
-// Keep raw evidence unchanged. Compare the existing 100us clock bound in
-// integer microseconds: Chromium can expose 389.9ms as 389.8999996185303ms,
-// making an exact 100us boundary look 0.000000381ms too large.
-function frameClockExceedsUncertainty(laterMS: number, earlierMS: number): boolean {
+// Compare native animation-clock values at microsecond precision, preserving their raw values.
+export function frameClockExceedsUncertainty(laterMS: number, earlierMS: number): boolean {
   return Math.round((laterMS - earlierMS) * 1000) > RAF_FRAME_REPRESENTATION_UNCERTAINTY_MS * 1000
 }
 export type ReceiveCoverageAcknowledgement = Pick<Acknowledgement, 'policy' | 'scenario_id' | 'connection_epoch' | 'effect' | 'received_at_us'>
@@ -48,23 +47,28 @@ export type ABComparison = {
 }
 
 export function validateRafTiming(value: RafTimingEvidence): string[] {
-  if (![value.inputAtMS, value.handlerStartedMS, value.frameTimestampMS, value.handoffMS].every((item) => Number.isFinite(item) && item >= 0)) {
-    return ['raf-timing-nonfinite']
-  }
-  const errors: string[] = []
-  if (value.handlerStartedMS < value.inputAtMS) errors.push('raf-handler-before-input')
-  if (value.handoffMS < value.handlerStartedMS) errors.push('raf-handoff-before-handler')
-  if (frameClockExceedsUncertainty(value.frameTimestampMS, value.handoffMS)) errors.push('raf-frame-after-handoff')
+  const { input_at_ms: inputAtMS, handler_started_ms: handlerStartedMS, raf_callback_started_ms: callbackStartedMS } = value
+  if (![inputAtMS, handlerStartedMS].every((clock) => Number.isFinite(clock) && clock >= 0)) return ['raf-timing-nonfinite']
+  const errors = validateRenderTiming({ ...value, rendered_at_ms: value.first_raf_handoff_ms })
+  if (handlerStartedMS < inputAtMS) errors.push('raf-handler-before-input')
+  if (callbackStartedMS < handlerStartedMS) errors.push('raf-callback-before-handler')
   return errors
 }
 
-export function validateRenderTiming(value: Pick<RafTimingEvidence, 'frameTimestampMS' | 'handoffMS'>): string[] {
-  if (![value.frameTimestampMS, value.handoffMS].every((item) => Number.isFinite(item) && item >= 0)) {
+export function validateRenderTiming(value: RenderTimingEvidence): string[] {
+  const {
+    raf_frame_timestamp_ms: frameTimestampMS, animation_timeline_ms: timelineMS,
+    raf_callback_started_ms: callbackStartedMS, rendered_at_ms: renderedAtMS,
+  } = value
+  if (![frameTimestampMS, timelineMS, callbackStartedMS, renderedAtMS].every((clock) => Number.isFinite(clock) && clock >= 0)) {
     return ['render-clock-nonfinite']
   }
-  return frameClockExceedsUncertainty(value.frameTimestampMS, value.handoffMS)
-    ? ['raf-frame-after-handoff']
-    : []
+  const errors = []
+  if (frameClockExceedsUncertainty(Math.max(frameTimestampMS, timelineMS), Math.min(frameTimestampMS, timelineMS))) {
+    errors.push('raf-timeline-mismatch')
+  }
+  if (renderedAtMS < callbackStartedMS) errors.push('raf-render-before-callback')
+  return errors
 }
 
 export function validateRunEvidence(
@@ -696,12 +700,7 @@ function validateBrowserChannels(evidence: RunEvidence, input: ExperimentInput, 
           || item.logical_at_ms !== configuredDelivery.logical_at_ms || !item.input_event_id || eventIDs.has(item.input_event_id)
           || actualDelivery?.input_event_id !== item.input_event_id || actualDelivery.requested_at_ms !== item.input_at_ms
           || Math.abs(item.input_at_ms - scheduledInputMS) > Number(input.constant_rtt.input_event_tolerance_ms)
-          || validateRafTiming({
-            inputAtMS: item.input_at_ms,
-            handlerStartedMS: item.handler_started_ms,
-            frameTimestampMS: item.raf_frame_timestamp_ms,
-            handoffMS: item.first_raf_handoff_ms,
-          }).length > 0
+          || validateRafTiming(item).length > 0
         eventIDs.add(item.input_event_id)
         return invalid
       })) errors.push('input-raf-channel')
@@ -724,13 +723,16 @@ function validateBrowserChannels(evidence: RunEvidence, input: ExperimentInput, 
   if (evidence.server.variant.input_policy === 'receive-time-experiment') {
     for (const mode of ['correction', 'recovery'] as const) if (!modes.has(mode)) errors.push(`render-mode:${mode}`)
   }
-  if (evidence.clients.some(({ browser }) => browser.renders.some((render) =>
-    validateRenderTiming({ frameTimestampMS: render.raf_frame_timestamp_ms, handoffMS: render.rendered_at_ms }).length > 0))) {
+  if (evidence.clients.some(({ browser }) => browser.renders.some((render) => validateRenderTiming(render).length > 0))) {
     errors.push('render-frame-clock')
   }
   if (evidence.clients.some(({ browser }) => browser.renders.some((render, index, renders) => index > 0
     && frameClockExceedsUncertainty(renders[index - 1]!.raf_frame_timestamp_ms, render.raf_frame_timestamp_ms)))) {
     errors.push('render-frame-cadence')
+  }
+  if (evidence.clients.some(({ browser }) => browser.renders.some((render, index, renders) => index > 0
+    && renders[index - 1]!.rendered_at_ms > render.raf_callback_started_ms))) {
+    errors.push('render-callback-order')
   }
   validateTurnSeries(controller.browser, evidence.server.authoritative_samples.constant_rtt, evidence.server.variant.input_policy, input, expected, errors)
   const predictionCount = controller.metrics.histograms.find(({ name }) => name === 'prediction_error_cells')?.count ?? 0
@@ -754,6 +756,11 @@ function validateInputReactions(browser: BrowserEvidence, input: ExperimentInput
     const expectedBefore = expected.baseline.samples[index]
     const expectedAfter = expected.baseline.samples[index + 1]
     if (!current || current.mode !== 'prediction'
+        || reaction.render_update_id !== `local-input-${observation.interval_id}`
+        || current.raf_frame_timestamp_ms !== observation.raf_frame_timestamp_ms
+        || current.animation_timeline_ms !== observation.animation_timeline_ms
+        || current.raf_callback_started_ms !== observation.raf_callback_started_ms
+        || current.rendered_at_ms !== observation.first_raf_handoff_ms
         || (index === 0 ? reaction.source.kind !== 'initial' || previous !== undefined
           : reaction.source.kind !== 'render' || reaction.source.update_id !== previous?.update_id)
         || (reaction.source.kind === 'render' && (!previous || !same(previous.to, reaction.before.position)))
@@ -830,12 +837,7 @@ function validateTurnSeries(
         || !Number.isFinite(turn.correction_cells) || turn.correction_cells < 0
         || turn.requested_at_ms !== delivery.requested_at_ms || turn.sent_at_ms !== delivery.sent_at_ms
         || turn.requested_at_ms !== nativeInput.input_at_ms
-        || validateRafTiming({
-          inputAtMS: nativeInput.input_at_ms,
-          handlerStartedMS: nativeInput.handler_started_ms,
-          frameTimestampMS: nativeInput.raf_frame_timestamp_ms,
-          handoffMS: nativeInput.first_raf_handoff_ms,
-        }).length > 0
+        || validateRafTiming(nativeInput).length > 0
         || nativeInput.input_at_ms > turn.sent_at_ms
         || turn.ack_received_at_ms !== ack.received_at_ms || turn.ack_handled_at_ms !== ack.handled_at_ms
         || turn.rtt_ms !== ack.handled_at_ms - delivery.requested_at_ms

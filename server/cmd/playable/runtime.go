@@ -87,6 +87,38 @@ func (l locations) Available(profile domainprofile.Snapshot, code string) bool {
 }
 
 func newGeneration(ctx context.Context, databaseURL, contentRoot string, options TelemetryOptions) (*runningApp, error) {
+	return newGenerationWithDistribution(ctx, databaseURL, contentRoot, options, playableDistributionProviders())
+}
+
+func playableDistributionProviders() app.DistributionProviders {
+	return app.DistributionProviders{}
+}
+
+func nicknameLoginPolicy(providers app.DistributionProviders) (bool, error) {
+	nicknameLogin := true
+	if setting := os.Getenv("BOMBERS_LEGACY_NICKNAME_LOGIN"); setting != "" {
+		var err error
+		nicknameLogin, err = strconv.ParseBool(setting)
+		if err != nil {
+			return false, fmt.Errorf("BOMBERS_LEGACY_NICKNAME_LOGIN must be a boolean")
+		}
+	}
+	if !nicknameLogin && len(providers.Logins) == 0 {
+		return false, fmt.Errorf("at least one login provider is required when nickname login is disabled")
+	}
+	if err := providers.ValidateLogins(); err != nil {
+		return false, err
+	}
+	return nicknameLogin, nil
+}
+
+// The common server shares one profile owner, session manager and match
+// coordinator for every registered distribution authority and merchant.
+func newGenerationWithDistribution(ctx context.Context, databaseURL, contentRoot string, options TelemetryOptions, providers app.DistributionProviders) (*runningApp, error) {
+	nicknameLogin, err := nicknameLoginPolicy(providers)
+	if err != nil {
+		return nil, err
+	}
 	quickPolicy, botPoolSize, err := quickRuntimeConfig()
 	if err != nil {
 		return nil, err
@@ -202,7 +234,7 @@ func newGeneration(ctx context.Context, databaseURL, contentRoot string, options
 	if err != nil {
 		return nil, err
 	}
-	registry, err := room.New(room.Config{Sessions: sessions, Locations: locations{release: release}, Passwords: passwords})
+	registry, err := room.New(room.Config{Sessions: sessions, Locations: locations{release: release}, Passwords: passwords, Now: clock.Now})
 	if err != nil {
 		return nil, err
 	}
@@ -218,9 +250,13 @@ func newGeneration(ctx context.Context, databaseURL, contentRoot string, options
 		return nil, err
 	}
 	profileService := app.NewProfileService(app.ProfileDependencies{ControlsIntro: reader, Sessions: sessions, Purchase: purchase, Character: character, Release: release, Clock: clock, Gate: coordinator})
+	distribution, err := app.NewDistribution(profileService, operations, ownerGeneration, providers)
+	if err != nil {
+		return nil, err
+	}
 	notifications := app.NewNotificationService(sessions, outboxstore.New(pool))
 	authorization := app.NewTelemetryAccess(sessions, coordinator, history, options.DiagnosticsToken)
-	if err := diagnostics.enable(options, authorization); err != nil {
+	if err := diagnostics.enable(options, authorization, coordinator.QuickBotShortfalls); err != nil {
 		log.Printf("telemetry disabled: %v", err)
 	}
 	coordinator.Start(diagnostics.telemetryClock)
@@ -229,7 +265,7 @@ func newGeneration(ctx context.Context, databaseURL, contentRoot string, options
 	if diagnostics.telemetryReceiver != nil {
 		receiver = diagnostics.telemetryReceiver.Handler()
 	}
-	handler := transport.NewHandler(transport.Services{Health: coordinator, Profiles: profileService, State: coordinator, Lobby: coordinator, Rooms: coordinator, Notifications: notifications, Matches: coordinator, Sockets: sockets, Telemetry: receiver, BotAdmission: coordinator, BotGameToken: gameBotToken})
+	handler := transport.NewHandler(transport.Services{Health: coordinator, Profiles: profileService, Distribution: distribution, DisableNicknameLogin: !nicknameLogin, State: coordinator, Lobby: coordinator, Rooms: coordinator, Notifications: notifications, Matches: coordinator, Sockets: sockets, Telemetry: receiver, BotAdmission: coordinator, BotGameToken: gameBotToken})
 	service := &generation{coordinator: coordinator, sessions: sessions, owner: owner, sockets: sockets, telemetry: diagnostics, pool: pool}
 	success = true
 	return &runningApp{service: service, handler: handler}, nil

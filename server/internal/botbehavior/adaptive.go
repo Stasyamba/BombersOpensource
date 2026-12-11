@@ -4,6 +4,10 @@ import (
 	"crypto/sha256"
 	"encoding/binary"
 	"math"
+
+	"github.com/Stasyamba/BombersOpensource/server/internal/game/blast"
+	"github.com/Stasyamba/BombersOpensource/server/internal/game/geometry"
+	"github.com/Stasyamba/BombersOpensource/server/internal/game/mapstate"
 )
 
 const (
@@ -24,6 +28,7 @@ const (
 // AdaptiveMemory stores observed progress and one current claim, never a
 // tactical sequence, pickup subset or predicted opponent response.
 type AdaptiveMemory struct {
+	ordinary                                            ordinaryMemory
 	Potential                                           PotentialCommitment `json:"-"`
 	RandomState                                         uint64
 	Goal, Waypoint, BombCell, Blocked                   Cell
@@ -91,8 +96,17 @@ func NewAdaptiveMemory(profileID, matchID string) AdaptiveMemory {
 	return AdaptiveMemory{RandomState: max(uint64(1), binary.LittleEndian.Uint64(identity[:8]))}
 }
 
+// NewOrdinaryAdaptiveMemory uses an independent stream for late flame timing.
+func NewOrdinaryAdaptiveMemory(profileID, matchID string) AdaptiveMemory {
+	identity := sha256.Sum256([]byte(profileID + "\x00" + matchID))
+	return AdaptiveMemory{
+		RandomState: max(uint64(1), binary.LittleEndian.Uint64(identity[:8])),
+		ordinary:    ordinaryMemory{fireRandom: max(uint64(1), binary.LittleEndian.Uint64(identity[8:16]))},
+	}
+}
+
 func ResetAdaptiveMemory(memory AdaptiveMemory) AdaptiveMemory {
-	return AdaptiveMemory{RandomState: memory.RandomState}
+	return AdaptiveMemory{RandomState: memory.RandomState, ordinary: ordinaryMemory{fireRandom: memory.ordinary.fireRandom}}
 }
 
 type adaptiveSource struct {
@@ -129,6 +143,8 @@ type adaptiveBoard struct {
 	closing                                           [adaptiveCells]int64
 	sources                                           []adaptiveSource
 	now                                               int64
+	centreBand                                        float64
+	motionFrameGapUS                                  int64
 	self                                              Player
 	start                                             Cell
 	facts                                             PreviewFacts
@@ -261,6 +277,7 @@ func (facts PreviewFacts) PrepareAdaptive(observation Observation) (AdaptiveFram
 			board.mine[adaptiveIndex(cell)], board.blocked[adaptiveIndex(cell)] = true, true
 		}
 	}
+	var dynamiteTerrain map[geometry.Cell]mapstate.CellKind
 	for _, bomb := range observation.Bombs {
 		cell := Cell{X: bomb.X, Y: bomb.Y}
 		if !adaptiveInside(cell) {
@@ -284,7 +301,21 @@ func (facts PreviewFacts) PrepareAdaptive(observation Observation) (AdaptiveFram
 			power = board.self.OrdinaryPowerCells - facts.definition.Ordinary.BaseRangeCells
 		}
 		source := adaptiveSource{owner: bomb.Owner, kind: bomb.Kind, cell: cell, own: own, base: base, power: min(adaptiveWidth+adaptiveHeight, max(0, power))}
-		source.ray = board.makeRay(cell, min(adaptiveWidth+adaptiveHeight, base+source.power))
+		if bomb.Kind == "dynamite" {
+			source.base, source.power = blast.DynamiteRangeCells, 0
+			if dynamiteTerrain == nil {
+				dynamiteTerrain = make(map[geometry.Cell]mapstate.CellKind, len(observation.Tiles))
+				for _, tile := range observation.Tiles {
+					dynamiteTerrain[geometry.Cell{Col: int64(tile.X), Row: int64(tile.Y)}] = mapstate.CellKind(tile.Kind)
+				}
+			}
+			origin := geometry.Cell{Col: int64(cell.X), Row: int64(cell.Y)}
+			for _, hit := range blast.DynamiteCells(origin, source.base, dynamiteTerrain) {
+				source.ray[adaptiveIndex(Cell{int(hit.Col), int(hit.Row)})] = true
+			}
+		} else {
+			source.ray = board.makeRay(cell, min(adaptiveWidth+adaptiveHeight, base+source.power))
+		}
 		source.occupied = board.sourceOverlap(source, board.self.X, board.self.Y)
 		board.sources = append(board.sources, source)
 		board.bomb[adaptiveIndex(cell)] = true
@@ -499,7 +530,7 @@ func (board *adaptiveBoard) validatePathWithAudit(path []Cell, proposed *Cell, d
 	sources := make([]adaptiveSource, len(board.sources))
 	copy(sources, board.sources)
 	for index := range sources {
-		if sources[index].own && gain > 0 {
+		if sources[index].own && sources[index].kind != "dynamite" && gain > 0 {
 			sources[index].ray = board.makeRay(sources[index].cell, min(adaptiveWidth+adaptiveHeight, sources[index].base+sources[index].power+gain))
 		}
 	}

@@ -5,6 +5,7 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { HeroLayers } from './ui/original/HeroLayers'
 import { arenaLabel } from './ui/original/locations'
 import type { Catalog } from './PlayableContent'
+import { RoomInvitation } from './RoomInvitation'
 
 export type Room = { id: string; kind?: 'quick' | 'friend'; short_code: string; title: string; location_code: string; private: boolean; capacity: number; started: boolean; member_count: number; arena_code: string }
 export type Member = { bot_type?: string; nickname: string; ready: boolean; character_code: string; level: number; color: string; color_code?: string }
@@ -78,16 +79,25 @@ export function RoomBrowser({ rooms, mutate, refresh, onQuick, createRequest = 0
   </div></section>
 }
 
-export function RoomPreparation({ room, players, ownName, ready, price, message, autoReadyMS, busy, energy, recovery, onReady, onLeave }: { room: Room; players: Member[]; ownName: string; ready: boolean; price: number; message: string; autoReadyMS?: number | null; busy: boolean; energy?:number; recovery?:EnergyRecovery; onReady: () => void; onLeave: () => void }) {
+export function RoomPreparation({ room, players, ownName, ready, price, message, autoReadyMS, busy, energy, recovery, inviteToken, onReady, onLeave }: { room: Room; players: Member[]; ownName: string; ready: boolean; price: number; message: string; autoReadyMS?: number | null; busy: boolean; energy?:number; recovery?:EnergyRecovery; inviteToken?: string; onReady: () => void; onLeave: () => void }) {
   const remaining = useRemaining(autoReadyMS)
+  const [invite, setInvite] = useState(false)
+  const canInvite = !!inviteToken && !room.started && room.kind !== 'quick'
+  useEffect(() => {
+    if (!canInvite || players.length >= room.capacity) setInvite(false)
+  }, [canInvite, players.length, room.capacity, room.id])
   return <section className="lobby-card room-preparation" aria-label="Подготовка матча">
     <div className="price">Готовность <strong>{price} энергии</strong></div><p role="status">{message}</p>
     <div className="slots">{Array.from({ length: room.capacity }, (_, i) => {
       const player = players[i]
       return <div className={`slot ${player?.ready ? 'slot-ready' : ''}`} key={player?.nickname ?? i} data-member={player?.nickname}>
-        {player ? <><div className="slot-portrait" aria-hidden="true"><HeroLayers character={player.character_code} colorCode={player.color_code} /></div><div><b><i className="member-marker" style={{ backgroundColor: player.color }} aria-hidden="true" />{participantName(player.nickname,player.bot_type)}{player.nickname === ownName ? ' · ты' : ''}</b><span>{player.ready ? 'Готов' : 'Выбирает комплект'}</span><small>Уровень {player.level}</small></div></> : <span>Свободное место</span>}
+        {player ? <><div className="slot-portrait" aria-hidden="true"><HeroLayers character={player.character_code} colorCode={player.color_code} /></div><div><b><i className="member-marker" style={{ backgroundColor: player.color }} aria-hidden="true" />{participantName(player.nickname,player.bot_type)}{player.nickname === ownName ? ' · ты' : ''}</b><span>{player.ready ? 'Готов' : 'Выбирает комплект'}</span><small>Уровень {player.level}</small></div></> : <button type="button" className="room-slot-invite" disabled={!canInvite}
+          onClick={() => setInvite(true)}>
+          <span className="room-slot-plus" aria-hidden="true">+</span><b>Пригласить</b><small>Свободное место</small>
+        </button>}
       </div>
     })}</div>
+    {invite && canInvite && players.length < room.capacity && <RoomInvitation room={room} token={inviteToken} onClose={() => setInvite(false)} />}
     {remaining !== null && !ready && <p className="auto-ready" role="timer">Автоготовность через {Math.ceil(remaining / 1000)} с</p>}
     {ready && <p className="content-note">3 энергии зарезервированы. Выход до старта вернёт резерв.</p>}
     {energy!==undefined&&<EnergyAvailability energy={energy} recovery={recovery} price={price}/>}<div className="room-actions"><button onClick={onReady} disabled={ready || busy || !ready&&(recovery?.available_units??energy??price)<price}>{ready ? 'Готовность принята' : 'Готов'}</button><button className="secondary" onClick={onLeave} disabled={busy}>Выйти из комнаты</button></div>

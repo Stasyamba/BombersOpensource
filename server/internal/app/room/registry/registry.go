@@ -4,11 +4,13 @@ package registry
 import (
 	"context"
 	"crypto/rand"
+	"encoding/base64"
 	"errors"
 	"fmt"
 	"sort"
 	"strings"
 	"sync"
+	"time"
 	"unicode"
 	"unicode/utf8"
 
@@ -55,7 +57,10 @@ type PasswordEngine interface {
 // implementation; deterministic sources are useful only in tests.
 type StringSource interface{ NewID() (string, error) }
 
-const shortCodeLength = 8
+const (
+	shortCodeLength = 8
+	invitationBytes = 32
+)
 
 type PasswordDigest struct {
 	Version     int
@@ -71,6 +76,7 @@ type Config struct {
 	Locations LocationAccess
 	Passwords PasswordEngine
 	IDs       StringSource
+	Now       func() time.Time
 }
 
 type CreateRequest struct {
@@ -104,26 +110,38 @@ type RoomView struct {
 	Kind         string       `json:"kind"`
 }
 
+// Membership identifies a single entry into a room. Changes by other members
+// do not alter this value, and exiting and rejoining creates a new entry.
+type Membership struct {
+	RoomID       string
+	Kind         string
+	JoinRevision uint64
+}
+
 type Registry struct {
 	sessions  SessionResumer
 	locations LocationAccess
 	passwords PasswordEngine
 	ids       StringSource
+	now       func() time.Time
 
-	mu         sync.RWMutex
-	rooms      map[string]*roomState
-	byProfile  map[string]string
-	shortCodes map[string]struct{}
+	mu          sync.RWMutex
+	rooms       map[string]*roomState
+	byProfile   map[string]Membership
+	shortCodes  map[string]struct{}
+	invitations map[string]string
 }
 
 type roomState struct {
 	id, shortCode, title, locationCode string
 	private                            bool
 	password                           PasswordDigest
+	inviteToken                        string
 	capacity                           int
 	members                            []MemberView
 	revision                           uint64
 	started                            bool
+	startPending                       bool
 	kind                               string
 }
 
@@ -134,9 +152,13 @@ func New(config Config) (*Registry, error) {
 	if config.IDs == nil {
 		config.IDs = UUIDSource{}
 	}
+	if config.Now == nil {
+		config.Now = time.Now
+	}
 	return &Registry{
-		sessions: config.Sessions, locations: config.Locations, passwords: config.Passwords, ids: config.IDs,
-		rooms: make(map[string]*roomState), byProfile: make(map[string]string), shortCodes: make(map[string]struct{}),
+		sessions: config.Sessions, locations: config.Locations, passwords: config.Passwords, ids: config.IDs, now: config.Now,
+		rooms: make(map[string]*roomState), byProfile: make(map[string]Membership), shortCodes: make(map[string]struct{}),
+		invitations: make(map[string]string),
 	}, nil
 }
 
@@ -154,7 +176,7 @@ func (r *Registry) Create(ctx context.Context, token []byte, request CreateReque
 	if !r.locations.Available(login.Profile, request.LocationCode) {
 		return RoomView{}, ErrLocationLocked
 	}
-	if !hasEntryEnergy(login.Profile) {
+	if !login.Profile.Energy.HasEntryEnergy(r.now()) {
 		return RoomView{}, ErrInsufficientEnergy
 	}
 
@@ -177,10 +199,14 @@ func (r *Registry) Create(ctx context.Context, token []byte, request CreateReque
 	if !r.locations.Available(login.Profile, request.LocationCode) {
 		return RoomView{}, ErrLocationLocked
 	}
-	if !hasEntryEnergy(login.Profile) {
+	if !login.Profile.Energy.HasEntryEnergy(r.now()) {
 		return RoomView{}, ErrInsufficientEnergy
 	}
 
+	kind := request.Kind
+	if kind == "" {
+		kind = "friend"
+	}
 	for attempts := 0; attempts < 32; attempts++ {
 		id, err := r.ids.NewID()
 		if err != nil {
@@ -199,6 +225,14 @@ func (r *Registry) Create(ctx context.Context, token []byte, request CreateReque
 			title = "Комната " + shortCode
 		}
 
+		var inviteToken string
+		if kind == "friend" {
+			var entropy [invitationBytes]byte
+			if _, err := rand.Read(entropy[:]); err != nil {
+				return RoomView{}, fmt.Errorf("new room invitation: %w", err)
+			}
+			inviteToken = base64.RawURLEncoding.EncodeToString(entropy[:])
+		}
 		r.mu.Lock()
 		if _, occupied := r.byProfile[login.Profile.ID]; occupied {
 			r.mu.Unlock()
@@ -212,16 +246,20 @@ func (r *Registry) Create(ctx context.Context, token []byte, request CreateReque
 			r.mu.Unlock()
 			continue
 		}
-		kind := request.Kind
-		if kind == "" {
-			kind = "friend"
+		if _, exists := r.invitations[inviteToken]; exists {
+			r.mu.Unlock()
+			continue
 		}
 		state := &roomState{id: id, shortCode: shortCode, title: title, locationCode: request.LocationCode, kind: kind,
-			private: request.Private, password: cloneDigest(digest), capacity: request.Capacity,
+			inviteToken: inviteToken,
+			private:     request.Private, password: cloneDigest(digest), capacity: request.Capacity,
 			members: []MemberView{{ProfileID: login.Profile.ID, Nickname: login.Profile.Nickname.Display, CharacterCode: login.Profile.SelectedCharacterCode, Level: login.Profile.Level}}, revision: 1}
 		r.rooms[id] = state
+		if inviteToken != "" {
+			r.invitations[inviteToken] = id
+		}
 		r.shortCodes[shortCode] = struct{}{}
-		r.byProfile[login.Profile.ID] = id
+		r.byProfile[login.Profile.ID] = Membership{RoomID: id, Kind: kind, JoinRevision: state.revision}
 		view := state.view()
 		r.mu.Unlock()
 		return view, nil
@@ -230,36 +268,55 @@ func (r *Registry) Create(ctx context.Context, token []byte, request CreateReque
 }
 
 func (r *Registry) Join(ctx context.Context, token []byte, roomID, password string) (RoomView, error) {
-	return r.join(ctx, token, roomID, password, "friend")
+	return r.join(ctx, token, joinRequest{roomID: roomID, password: password, kind: "friend"})
 }
 
 // JoinQuick is called only after the coordinator accepts an active quick
 // search or validates a bot assignment. It never selects a room itself.
 func (r *Registry) JoinQuick(ctx context.Context, token []byte, roomID string) (RoomView, error) {
-	return r.join(ctx, token, roomID, "", "quick")
+	return r.join(ctx, token, joinRequest{roomID: roomID, kind: "quick"})
 }
 
-func (r *Registry) join(ctx context.Context, token []byte, roomID, password, kind string) (RoomView, error) {
+// JoinInvitation resolves a room capability without exposing it in room lists.
+func (r *Registry) JoinInvitation(ctx context.Context, token []byte, inviteToken string) (RoomView, error) {
+	if len(inviteToken) != base64.RawURLEncoding.EncodedLen(invitationBytes) {
+		return RoomView{}, ErrRoomNotFound
+	}
+	return r.join(ctx, token, joinRequest{inviteToken: inviteToken, kind: "friend"})
+}
+
+type joinRequest struct {
+	roomID      string
+	password    string
+	kind        string
+	inviteToken string
+}
+
+func (r *Registry) join(ctx context.Context, token []byte, request joinRequest) (RoomView, error) {
 	login, err := r.sessions.Resume(ctx, token)
 	if err != nil {
 		return RoomView{}, err
 	}
-	if login.Profile.IsBot && kind != "quick" {
+	if login.Profile.IsBot && request.kind != "quick" {
 		return RoomView{}, ErrRoomKind
 	}
 
 	r.mu.RLock()
+	roomID := request.roomID
+	if request.inviteToken != "" {
+		roomID = r.invitations[request.inviteToken]
+	}
 	state := r.rooms[roomID]
 	if state == nil {
 		r.mu.RUnlock()
 		return RoomView{}, ErrRoomNotFound
 	}
-	if state.kind != kind {
+	if state.kind != request.kind {
 		r.mu.RUnlock()
 		return RoomView{}, ErrRoomKind
 	}
 	if memberRoom, occupied := r.byProfile[login.Profile.ID]; occupied {
-		if memberRoom == roomID {
+		if memberRoom.RoomID == roomID {
 			view := state.view()
 			r.mu.RUnlock()
 			return view, nil
@@ -267,7 +324,7 @@ func (r *Registry) join(ctx context.Context, token []byte, roomID, password, kin
 		r.mu.RUnlock()
 		return RoomView{}, ErrSessionActive
 	}
-	if state.started {
+	if state.started || state.startPending {
 		r.mu.RUnlock()
 		return RoomView{}, ErrMatchStarted
 	}
@@ -281,11 +338,11 @@ func (r *Registry) join(ctx context.Context, token []byte, roomID, password, kin
 	if !r.locations.Available(login.Profile, locationCode) {
 		return RoomView{}, ErrLocationLocked
 	}
-	if !hasEntryEnergy(login.Profile) {
+	if !login.Profile.Energy.HasEntryEnergy(r.now()) {
 		return RoomView{}, ErrInsufficientEnergy
 	}
-	if private {
-		ok, err := r.passwords.Verify(ctx, password, digest)
+	if private && request.inviteToken == "" {
+		ok, err := r.passwords.Verify(ctx, request.password, digest)
 		if err != nil {
 			return RoomView{}, fmt.Errorf("verify room password: %w", err)
 		}
@@ -298,31 +355,31 @@ func (r *Registry) join(ctx context.Context, token []byte, roomID, password, kin
 	if err != nil {
 		return RoomView{}, err
 	}
-	if login.Profile.IsBot && kind != "quick" {
+	if login.Profile.IsBot && request.kind != "quick" {
 		return RoomView{}, ErrRoomKind
 	}
 	if !r.locations.Available(login.Profile, locationCode) {
 		return RoomView{}, ErrLocationLocked
 	}
-	if !hasEntryEnergy(login.Profile) {
+	if !login.Profile.Energy.HasEntryEnergy(r.now()) {
 		return RoomView{}, ErrInsufficientEnergy
 	}
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	state = r.rooms[roomID]
-	if state == nil {
+	if state == nil || request.inviteToken != "" && state.inviteToken != request.inviteToken {
 		return RoomView{}, ErrRoomNotFound
 	}
-	if state.kind != kind {
+	if state.kind != request.kind {
 		return RoomView{}, ErrRoomKind
 	}
 	if memberRoom, occupied := r.byProfile[login.Profile.ID]; occupied {
-		if memberRoom == roomID {
+		if memberRoom.RoomID == roomID {
 			return state.view(), nil
 		}
 		return RoomView{}, ErrSessionActive
 	}
-	if state.started {
+	if state.started || state.startPending {
 		return RoomView{}, ErrMatchStarted
 	}
 	if len(state.members) >= state.capacity {
@@ -330,7 +387,7 @@ func (r *Registry) join(ctx context.Context, token []byte, roomID, password, kin
 	}
 	state.members = append(state.members, MemberView{ProfileID: login.Profile.ID, Nickname: login.Profile.Nickname.Display, CharacterCode: login.Profile.SelectedCharacterCode, Level: login.Profile.Level})
 	state.revision++
-	r.byProfile[login.Profile.ID] = roomID
+	r.byProfile[login.Profile.ID] = Membership{RoomID: roomID, Kind: state.kind, JoinRevision: state.revision}
 	return state.view(), nil
 }
 
@@ -345,7 +402,7 @@ func (r *Registry) Leave(ctx context.Context, token []byte, roomID string) error
 	if state == nil {
 		return ErrRoomNotFound
 	}
-	if r.byProfile[login.Profile.ID] != roomID {
+	if r.byProfile[login.Profile.ID].RoomID != roomID {
 		return ErrSessionActive
 	}
 	for i, member := range state.members {
@@ -356,8 +413,7 @@ func (r *Registry) Leave(ctx context.Context, token []byte, roomID string) error
 	}
 	delete(r.byProfile, login.Profile.ID)
 	if len(state.members) == 0 {
-		delete(r.rooms, roomID)
-		delete(r.shortCodes, state.shortCode)
+		r.removeEmptyRoom(state)
 		return nil
 	}
 	state.revision++
@@ -409,7 +465,7 @@ func (r *Registry) QuickRooms(locationCode string) []RoomView {
 	defer r.mu.RUnlock()
 	rooms := make([]RoomView, 0)
 	for _, state := range r.rooms {
-		if state.kind == "quick" && state.locationCode == locationCode && !state.started && len(state.members) < state.capacity {
+		if state.kind == "quick" && state.locationCode == locationCode && !state.started && !state.startPending && len(state.members) < state.capacity {
 			rooms = append(rooms, state.view())
 		}
 	}
@@ -433,6 +489,13 @@ func (r *Registry) MarkStarted(roomID string) error {
 	return nil
 }
 
+func (r *Registry) Membership(profileID string) (Membership, bool) {
+	r.mu.RLock()
+	defer r.mu.RUnlock()
+	membership, ok := r.byProfile[profileID]
+	return membership, ok
+}
+
 // Current returns the safe owner projection for a profile's occupied room.
 // It deliberately does not resume a session: callers that already performed
 // authentication (or the expiry owner) must be able to inspect membership
@@ -440,11 +503,11 @@ func (r *Registry) MarkStarted(roomID string) error {
 func (r *Registry) Current(profileID string) (RoomView, bool) {
 	r.mu.RLock()
 	defer r.mu.RUnlock()
-	roomID, ok := r.byProfile[profileID]
+	membership, ok := r.byProfile[profileID]
 	if !ok {
 		return RoomView{}, false
 	}
-	state := r.rooms[roomID]
+	state := r.rooms[membership.RoomID]
 	if state == nil {
 		return RoomView{}, false
 	}
@@ -460,6 +523,16 @@ func (r *Registry) Room(roomID string) (RoomView, bool) {
 		return RoomView{}, false
 	}
 	return state.view(), true
+}
+
+// SetStartPending freezes admissions while the coordinator resolves a durable
+// start. Room projections continue to show the current countdown.
+func (r *Registry) SetStartPending(roomID string, pending bool) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if state := r.rooms[roomID]; state != nil {
+		state.startPending = pending
+	}
 }
 
 // MarkWaiting makes a finished/cancelled room eligible for its next attempt.
@@ -483,11 +556,11 @@ func (r *Registry) MarkWaiting(roomID string) error {
 func (r *Registry) LeaveProfile(profileID string) (RoomView, bool) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
-	roomID, occupied := r.byProfile[profileID]
+	membership, occupied := r.byProfile[profileID]
 	if !occupied {
 		return RoomView{}, false
 	}
-	state := r.rooms[roomID]
+	state := r.rooms[membership.RoomID]
 	if state == nil {
 		delete(r.byProfile, profileID)
 		return RoomView{}, false
@@ -500,12 +573,44 @@ func (r *Registry) LeaveProfile(profileID string) (RoomView, bool) {
 	}
 	delete(r.byProfile, profileID)
 	if len(state.members) == 0 {
-		delete(r.rooms, roomID)
-		delete(r.shortCodes, state.shortCode)
-		return RoomView{ID: roomID}, true
+		r.removeEmptyRoom(state)
+		return RoomView{ID: membership.RoomID}, true
 	}
 	state.revision++
 	return state.view(), true
+}
+
+// PreviewInvitation resolves the capability without reserving any room place.
+func (r *Registry) PreviewInvitation(inviteToken string) (RoomView, error) {
+	r.mu.RLock()
+	defer r.mu.RUnlock()
+	state := r.rooms[r.invitations[inviteToken]]
+	if state == nil {
+		return RoomView{}, ErrRoomNotFound
+	}
+	if state.started {
+		return RoomView{}, ErrMatchStarted
+	}
+	if len(state.members) >= state.capacity {
+		return RoomView{}, ErrRoomFull
+	}
+	return RoomView{Title: state.title, ShortCode: state.shortCode, LocationCode: state.locationCode}, nil
+}
+
+// InvitationForMember reads the capability only for the caller's own room.
+func (r *Registry) InvitationForMember(profileID string) string {
+	r.mu.RLock()
+	defer r.mu.RUnlock()
+	if state := r.rooms[r.byProfile[profileID].RoomID]; state != nil {
+		return state.inviteToken
+	}
+	return ""
+}
+
+func (r *Registry) removeEmptyRoom(state *roomState) {
+	delete(r.rooms, state.id)
+	delete(r.shortCodes, state.shortCode)
+	delete(r.invitations, state.inviteToken)
 }
 
 func (state *roomState) view() RoomView {
@@ -574,10 +679,6 @@ func validVisibleString(value string) bool {
 		}
 	}
 	return true
-}
-
-func hasEntryEnergy(snapshot profile.Snapshot) bool {
-	return snapshot.Energy.Units-int64(snapshot.Energy.ReservedUses) >= 3
 }
 
 func cloneDigest(digest PasswordDigest) PasswordDigest {

@@ -2,16 +2,12 @@ import Ajv2020 from 'ajv/dist/2020.js'
 import { readFileSync } from 'node:fs'
 import { expect,test,type BrowserContext,type Page } from '@playwright/test'
 import { battle,groupRoom,roomAPI } from './rooms-helpers'
+import { expectLoggedIn, login } from './ui-helpers'
 
 const snapshotSchema=JSON.parse(readFileSync(new URL('../../../contracts/playable/snapshot-v1.schema.json',import.meta.url),'utf8'))
 const validateSnapshot=new Ajv2020({strict:true,allErrors:true}).compile(snapshotSchema)
 
 type Frame={type:string;sequence:number;at_us:number;match_id:string;protocol_version?:number;players:{name:string;cursor:number;x:number;y:number}[]}
-async function login(page:Page,name:string){
-  await page.goto('/');await page.getByLabel('Имя игрока',{exact:true}).fill(name)
-  await page.getByRole('button',{name:'Войти',exact:true}).click()
-  await expect(page.locator('.profile')).toContainText(name)
-}
 async function routeWire(context:BrowserContext){
   let latest:Frame|undefined,attempts=0,inject:'version'|'malformed'|'coordinates'|undefined
   const sent:{type:string}[]=[],closes:number[]=[]
@@ -121,11 +117,14 @@ test('transport: Retry-After pauses state polling without losing the profile',as
     if(requests===1)await route.fulfill({status:503,headers:{'Retry-After':'2'},contentType:'application/json',body:JSON.stringify({error:'Сервер занят.',code:'server_busy'})})
     else await route.continue()
   })
-  await expect(page.getByRole('status',{name:'Состояние соединения'})).toContainText('Сервер временно недоступен')
+  const serverError = page.getByRole('alert').filter({ hasText: 'Сервер занят.' })
+  await expect(serverError).toBeVisible()
+  await expectLoggedIn(page, 'TransportHTTP')
   await page.waitForTimeout(1100);expect(requests).toBe(1)
-  await expect(page.getByRole('status',{name:'Состояние соединения'})).toHaveCount(0)
+  await expect.poll(() => requests).toBeGreaterThan(1)
   expect(times[1]-times[0]).toBeGreaterThanOrEqual(1900)
-  await expect(page.locator('.profile')).toContainText('TransportHTTP')
+  await expect(serverError).toBeHidden()
+  await expectLoggedIn(page, 'TransportHTTP')
   await page.screenshot({path:info.outputPath('transport-http-recovered.png'),fullPage:true})
 })
 

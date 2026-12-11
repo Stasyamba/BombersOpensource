@@ -84,6 +84,63 @@ func TestIntegrationPurchase_CatalogPricesLimitsAndReplay(t *testing.T) {
 	}
 }
 
+func TestIntegrationPurchase_EnergyOfferMaterializesRecoveryAndReplays(t *testing.T) {
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
+	db := newDatabase(t, ctx)
+	id := profileID(6)
+	seedProfile(t, ctx, db.conn, id, 1, 0, 1)
+	if _, err := db.conn.Exec(ctx, `UPDATE profile_energy
+		SET units=37,reserved_units=3,regen_anchor_at=now()-interval '9 minutes 15 seconds'
+		WHERE profile_id=$1`, id); err != nil {
+		t.Fatal(err)
+	}
+	store := newStore(t, ctx, db.url)
+	input := offerInput(id, "energy-offer", 44, "energy", 1, 10)
+	input.Code = "small-energy"
+	first, err := store.BuyOffer(ctx, input)
+	if err != nil || first.Operation.Replay {
+		t.Fatalf("first energy exchange = %+v, %v", first, err)
+	}
+	replay, err := store.BuyOffer(ctx, input)
+	if err != nil || !replay.Operation.Replay || replay.Operation.OperationID != first.Operation.OperationID {
+		t.Fatalf("replayed energy exchange = %+v, %v", replay, err)
+	}
+
+	var units int64
+	var reserved int
+	var anchor *time.Time
+	if err := db.conn.QueryRow(ctx, `SELECT units,reserved_units,regen_anchor_at
+		FROM profile_energy WHERE profile_id=$1`, id).Scan(&units, &reserved, &anchor); err != nil {
+		t.Fatal(err)
+	}
+	if units != 50 || reserved != 3 || anchor != nil {
+		t.Fatalf("energy = %d, reserved = %d, anchor = %v; want 50, 3, nil", units, reserved, anchor)
+	}
+	if crystals := wallet(t, ctx, db.conn, id, "crystal"); crystals != 0 {
+		t.Fatalf("crystals = %d, want 0", crystals)
+	}
+	var entries, delta, reservedDelta, after, reservedAfter int
+	if err := db.conn.QueryRow(ctx, `SELECT count(*),sum(units_delta),sum(reserved_delta),
+		max(units_after),max(reserved_after)
+		FROM energy_entries WHERE profile_id=$1 AND reason='catalog_offer_grant'`, id).
+		Scan(&entries, &delta, &reservedDelta, &after, &reservedAfter); err != nil {
+		t.Fatal(err)
+	}
+	if entries != 1 || delta != 13 || reservedDelta != 0 || after != 50 || reservedAfter != 3 {
+		t.Fatalf("energy journal count/delta/reserved delta/after/reserved after = %d/%d/%d/%d/%d",
+			entries, delta, reservedDelta, after, reservedAfter)
+	}
+	if err := db.conn.QueryRow(ctx, `SELECT count(*),sum(delta) FROM wallet_entries
+		WHERE profile_id=$1 AND reason='catalog_offer_purchase' AND currency='crystal'`, id).
+		Scan(&entries, &delta); err != nil {
+		t.Fatal(err)
+	}
+	if entries != 1 || delta != -1 {
+		t.Fatalf("crystal journal count/delta = %d/%d", entries, delta)
+	}
+}
+
 func TestIntegrationPurchase_RefusalsAndSelectionPersistence(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()

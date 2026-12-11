@@ -1,14 +1,10 @@
+import { expectBattleArtwork } from './artwork-helpers'
 import { groupRoom, battle } from './rooms-helpers'
+import { login } from './ui-helpers'
 import { expect, test, type CDPSession, type Locator, type Page } from '@playwright/test'
 
 type Hero = { name: string; x: number; y: number; held: string[] }
 
-async function login(page: Page, name: string) {
-  await page.goto('/')
-  await page.locator('#nick').fill(name)
-  await page.getByRole('button', { name: 'Войти', exact: true }).click()
-  await expect(page.locator('.profile')).toContainText(name)
-}
 async function touch(client: CDPSession, target: Locator, durationMS: number, page: Page, cancel = false) {
   const rect = await target.boundingBox()
   if (!rect) throw new Error('Touch control has no bounding box')
@@ -19,7 +15,7 @@ async function touch(client: CDPSession, target: Locator, durationMS: number, pa
 async function checkLayout(page: Page) {
   const viewport = page.viewportSize()!
   await expect(page.locator('.tile')).toHaveCount(17 * 11)
-  const buttons = await page.locator('.touch button, .battle-mobile-weapon button, .battle-console-actions > button').all()
+  const buttons = await page.locator('.touch button, .arena-direction-left button, .arena-touch-actions button, .battle-session button').filter({ visible: true }).all()
   for (const target of [page.locator('.arena'), ...buttons]) {
     await expect(target).toBeVisible()
     const rect = (await target.boundingBox())!
@@ -52,6 +48,10 @@ test('phone portrait and landscape: native touch, release, cancel and bomb', asy
     await second.getByRole('button', { name: 'Готов', exact: true }).click()
     await battle(first, 2)
     await first.bringToFront()
+    await expect(first.locator('.game')).toHaveAttribute('data-connection', 'connected')
+    await expect.poll(() => own?.x).toBeDefined()
+    await expect(first.locator('.touch [data-direction=left]')).toBeEnabled()
+    await expect(first.locator('.touch [data-direction=left]')).toBeVisible()
     await checkLayout(first)
     await first.screenshot({ path: info.outputPath('phone-portrait.png') })
     const client = await context.newCDPSession(first)
@@ -63,16 +63,17 @@ test('phone portrait and landscape: native touch, release, cancel and bomb', asy
     await first.waitForTimeout(250)
     expect(own!.x).toBe(stoppedX)
     await expect(hero).toHaveAttribute('data-direction', 'left')
-    await expect(hero.locator('img').first()).toHaveAttribute('src', '/sprites/fury-joe-base-left.png')
+    await expectBattleArtwork(first, hero.locator('.hero-sprite img').first(), 'hero.fury-joe.left.default', '/sprites/fury-joe-base-left.png')
     await touch(client, first.locator('.touch [data-direction="right"]'), 600, first)
     await expect.poll(() => own?.x).toBe(16)
     await expect(hero).toHaveAttribute('data-direction', 'right')
 
     await first.setViewportSize({ width: 844, height: 390 })
+    await expect(first.locator('.arena-direction-left [data-direction=up]')).toBeVisible()
     await checkLayout(first)
     await first.screenshot({ path: info.outputPath('phone-landscape.png') })
     const initialY = own!.y
-    await touch(client, first.locator('.touch [data-direction="up"]'), 250, first, true)
+    await touch(client, first.locator('.arena-direction-left [data-direction="up"]'), 250, first, true)
     await expect.poll(() => own?.y).toBeLessThan(initialY - .1)
     await expect.poll(() => own?.held).toEqual([])
     const canceledY = own!.y
@@ -80,11 +81,11 @@ test('phone portrait and landscape: native touch, release, cancel and bomb', asy
     expect(own!.y).toBe(canceledY)
     await expect(hero).toHaveAttribute('data-direction', 'up')
     await expect(hero.locator('img')).toHaveCount(1)
-    await touch(client, first.locator('.touch [data-direction="down"]'), 500, first)
+    await touch(client, first.locator('.arena-direction-left [data-direction="down"]'), 500, first)
     await expect.poll(() => own?.y).toBe(10)
     await expect(hero).toHaveAttribute('data-direction', 'down')
-    await expect(hero.locator('img').first()).toHaveAttribute('src', '/sprites/fury-joe-base-down.png')
-    await touch(client, first.locator('[data-action="bomb"]'), 40, first)
+    await expectBattleArtwork(first, hero.locator('.hero-sprite img').first(), 'hero.fury-joe.down.default', '/sprites/fury-joe-base-down.png')
+    await touch(client, first.locator('.arena-touch-bomb'), 40, first)
     await expect(first.locator('.bomb')).toHaveCount(1)
   } finally { await context.close() }
 })

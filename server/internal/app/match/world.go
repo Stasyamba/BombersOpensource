@@ -40,6 +40,10 @@ func NewWorldOnMap(release catalog.Release, matchID, mapCode string, seed uint64
 	for _, character := range manifest.Characters {
 		chars[character.Code] = character
 	}
+	itemTierCaps := make(map[string]int64, len(manifest.Items))
+	for _, item := range manifest.Items {
+		itemTierCaps[item.Code] = int64(item.MaxUsesPerMatch)
+	}
 	state := game.World{Scope: game.Scope{MatchID: matchID, RoundID: matchID + ":1"}, Rewards: manifest.Rewards, Map: mapState, Mines: mine.State{Active: true}, Smoke: smoke.State{MatchActive: true}, Spiral: game.SpiralProgress{Config: spiral.Config{WidthCells: int64(arena.Width), HeightCells: int64(arena.Height)}}, Round: round.State{Result: round.Result{Status: round.InProgress}}}
 	starts := mapState.Starts()
 	for index, profile := range profiles {
@@ -50,7 +54,10 @@ func NewWorldOnMap(release catalog.Release, matchID, mapCode string, seed uint64
 		uses := make([]equipment.ItemUses, 0, len(profile.OwnedItems))
 		for _, item := range profile.OwnedItems {
 			if item.Code == profile.SelectedItemCode && item.OwnedUses > 0 {
-				uses = append(uses, equipment.ItemUses{Item: equipment.ItemCode(item.Code), Uses: int(item.OwnedUses)})
+				if item.OwnedUses > itemTierCaps[item.Code] {
+					return game.World{}, fmt.Errorf("invalid frozen purchase tiers for %q", item.Code)
+				}
+				uses = append(uses, equipment.ItemUses{Item: equipment.ItemCode(item.Code), Uses: int(item.OwnedUses) * catalog.ItemUsesPerTier(item.Code)})
 			}
 		}
 		equip, err := equipment.StartMatch(equipment.MatchID(matchID), equipment.Profile{OwnerID: equipment.OwnerID(profile.ID), Character: equipment.CharacterStats{Code: character.Code, MaxHealth: character.MaxHealth, BaseBombCapacity: character.BaseBombCapacity, BaseBombRangeCells: character.BaseBombRangeCells, SpeedMilliCellsPerSecond: character.SpeedMilliCellsPerSecond}, SelectedItem: equipment.ItemCode(profile.SelectedItemCode), OwnedUses: uses})

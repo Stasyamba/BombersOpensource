@@ -5,6 +5,10 @@ import (
 	"crypto/sha256"
 	"encoding/binary"
 	"math"
+
+	"github.com/Stasyamba/BombersOpensource/server/internal/game/blast"
+	"github.com/Stasyamba/BombersOpensource/server/internal/game/geometry"
+	"github.com/Stasyamba/BombersOpensource/server/internal/game/mapstate"
 )
 
 type Cell struct{ X, Y int }
@@ -186,13 +190,7 @@ func decideProfileConfigured(o Observation, m Memory, profile Profile, cfg tacti
 			m.PendingTicks = 0
 			m.PendingDynamite = false
 		} else {
-			power := m.PendingPowerCells
-			if m.PendingDynamite {
-				power = ownDynamiteRange(self)
-			} else if power <= 0 {
-				power = self.OrdinaryPowerCells
-			}
-			field.addBomb(m.LastBombCell, power)
+			field.addPendingBomb(m, self)
 			if m.PendingTicks > 0 {
 				m.PendingTicks--
 			}
@@ -377,7 +375,7 @@ func decideProfileConfigured(o Observation, m Memory, profile Profile, cfg tacti
 	}
 	if !placementCentered(self, current) && field.tiles[current] == "floor" &&
 		(hasTactic && tactic.place || self.Charges > 0 && (distance(current, target) <= 1 || crateWorthOpening) ||
-			cfg.excludedWeapon != "dynamite" && itemReady(o, &m, "dynamite") && (field.clearBlastLine(current, target, ownDynamiteRange(self)) || crateWorthOpening) ||
+			cfg.excludedWeapon != "dynamite" && itemReady(o, &m, "dynamite") && (field.dynamiteHits(current, target) || crateWorthOpening) ||
 			cfg.excludedWeapon != "mine" && itemReady(o, &m, "mine") && distance(current, target) <= 3) {
 		if intent, next, ok := alignForPlacement(current, self, field, m); ok {
 			return intent, next
@@ -644,6 +642,7 @@ func stepByName(name string) step {
 
 type hazards struct {
 	tiles              map[Cell]string
+	dynamiteTerrain    map[geometry.Cell]mapstate.CellKind
 	bombs              map[Cell]bool
 	fires              map[Cell]bool
 	mines              map[Cell]bool
@@ -687,31 +686,71 @@ func newField(o Observation) *hazards {
 	}
 	self, _ := selfPlayer(o)
 	for _, bomb := range o.Bombs {
+		cell := Cell{bomb.X, bomb.Y}
+		if bomb.Kind == "dynamite" {
+			field.addDynamite(cell)
+			continue
+		}
 		power := 0 // unknown owner's power: conservatively use the visible line
 		if o.SelfProfileID != "" && bomb.Owner == o.SelfProfileID {
-			if bomb.Kind == "dynamite" {
-				power = ownDynamiteRange(self)
-			} else {
-				power = self.OrdinaryPowerCells
-			}
+			power = self.OrdinaryPowerCells
 		}
-		field.addBomb(Cell{bomb.X, bomb.Y}, power)
+		field.addBomb(cell, power)
 	}
 	return field
 }
 
-// ordinary_power_cells includes the ordinary bomb's base one-cell range.
-// DYN-03 adds only the collected cells to dynamite's base five-cell range.
-func ownDynamiteRange(self Player) int {
-	bonus := max(0, self.OrdinaryPowerCells-1)
-	if bonus > math.MaxInt-5 {
-		return math.MaxInt
+func (field *hazards) addPendingBomb(memory Memory, self Player) {
+	if memory.PendingDynamite {
+		field.addDynamite(memory.LastBombCell)
+		return
 	}
-	return 5 + bonus
+	power := memory.PendingPowerCells
+	if power <= 0 {
+		power = self.OrdinaryPowerCells
+	}
+	field.addBomb(memory.LastBombCell, power)
 }
 
+func (field *hazards) addDynamite(origin Cell) {
+	if field.bombs[origin] || field.tiles[origin] == "deadly_wall" {
+		return
+	}
+	field.routeReuse = nil
+	field.bombs[origin] = true
+	field.danger[origin] += 100
+	for _, cell := range field.dynamiteCells(origin) {
+		if cell != origin {
+			field.danger[cell]++
+		}
+	}
+}
+
+func (field *hazards) dynamiteHits(origin, target Cell) bool {
+	for _, cell := range field.dynamiteCells(origin) {
+		if cell == target {
+			return true
+		}
+	}
+	return false
+}
+
+func (field *hazards) dynamiteCells(origin Cell) []Cell {
+	if field.dynamiteTerrain == nil {
+		field.dynamiteTerrain = make(map[geometry.Cell]mapstate.CellKind, len(field.tiles))
+		for cell, kind := range field.tiles {
+			field.dynamiteTerrain[geometry.Cell{Col: int64(cell.X), Row: int64(cell.Y)}] = mapstate.CellKind(kind)
+		}
+	}
+	footprint := blast.DynamiteCells(geometry.Cell{Col: int64(origin.X), Row: int64(origin.Y)}, blast.DynamiteRangeCells, field.dynamiteTerrain)
+	cells := make([]Cell, 0, len(footprint))
+	for _, cell := range footprint {
+		cells = append(cells, Cell{int(cell.Col), int(cell.Row)})
+	}
+	return cells
+}
 func (field *hazards) clone() *hazards {
-	copyField := &hazards{tiles: field.tiles, fires: field.fires,
+	copyField := &hazards{tiles: field.tiles, dynamiteTerrain: field.dynamiteTerrain, fires: field.fires,
 		mines: make(map[Cell]bool, len(field.mines)), spiralAt: field.spiralAt, nowUS: field.nowUS, horizonUS: field.horizonUS,
 		bombs: make(map[Cell]bool, len(field.bombs)+1), danger: make(map[Cell]int, len(field.danger)+8)}
 	copyField.selfName, copyField.powerBits, copyField.powerCount, copyField.powerOverflow = field.selfName, field.powerBits, field.powerCount, field.powerOverflow
@@ -990,7 +1029,7 @@ func alignForPlacement(current Cell, self Player, field *hazards, memory Memory)
 		return Intent{}, memory, false
 	}
 	dx, dy := float64(current.X)-self.X, float64(current.Y)-self.Y
-	direction := step{}
+	var direction step
 	if math.Abs(dx) > math.Abs(dy) {
 		if dx > 0 {
 			direction = stepByName("right")

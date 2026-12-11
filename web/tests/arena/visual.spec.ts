@@ -18,7 +18,7 @@ test('approved Arena menus render from real components and authoritative fixture
     await page.keyboard.press('Escape')
    }
    await page.getByRole('button',{name:'Как играть',exact:true}).click();await page.screenshot({path:info.outputPath(`help-${viewport.width}.png`)});await page.keyboard.press('Escape')
-   await page.getByRole('button',{name:'С друзьями',exact:true}).click();await page.screenshot({path:info.outputPath(`friends-${viewport.width}.png`)})
+   await page.getByRole('button',{name:'Играть с друзьями',exact:true}).click();await page.screenshot({path:info.outputPath(`friends-${viewport.width}.png`)})
    await page.getByRole('button',{name:'Создать комнату',exact:true}).click();await page.getByLabel('Вход по паролю',{exact:true}).check();await page.screenshot({path:info.outputPath(`friends-private-${viewport.width}.png`)})
    expect(fixture.calls.filter(c=>c.method==='POST')).toEqual([])
   }finally{await fixture.close();await context.close()}
@@ -31,7 +31,7 @@ test('login keeps real validation, accessible label and compact brand compositio
 })
 
 test('real battle uses the full world, equal touch pairs and a separate touchable roster',async({browser,baseURL},info)=>{
- const context=await browser.newContext({baseURL,viewport:{width:1440,height:900}}),page=await context.newPage(),fixture=await arenaFixture(page)
+ const context=await browser.newContext({baseURL,viewport:{width:1440,height:900},hasTouch:true}),page=await context.newPage(),fixture=await arenaFixture(page)
  try{
   await page.goto('/');await expect(page.locator('.quick-hero-art img[data-art-mode=hd]')).toBeVisible();fixture.play();await expect(page.locator('.game')).toHaveAttribute('data-connection','connected');await expect(page.locator('.arena')).toHaveAttribute('data-art-mode','hd')
   for(const viewport of[{width:1440,height:900},{width:844,height:390},{width:667,height:375},{width:390,height:844}]){

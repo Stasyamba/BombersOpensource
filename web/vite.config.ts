@@ -1,5 +1,6 @@
 import { defineConfig, loadEnv, type Plugin, type ResolvedConfig } from 'vite'
 import react from '@vitejs/plugin-react'
+import { distributionPlugin, selectDistribution, webRegistry, type DistributionRegistry } from './build/distribution'
 import { copyPublicAssets, validateAudioSet } from '../tools/audio/validate-build.mjs'
 
 function selectedAudioAssets(): Plugin {
@@ -18,11 +19,13 @@ function selectedAudioAssets(): Plugin {
   }
 }
 
-export default defineConfig(({ mode }) => {
-  const apiOrigin = loadEnv(mode, '.', 'BOMBERS_').BOMBERS_API_ORIGIN ?? 'http://127.0.0.1:18102'
+export function createPlayableConfig(mode: string, registry: DistributionRegistry = webRegistry) {
+  const env = loadEnv(mode, '.', 'BOMBERS_')
+  const distribution = selectDistribution(env, registry)
+  const apiOrigin = env.BOMBERS_API_ORIGIN ?? 'http://127.0.0.1:18102'
   const wsOrigin = apiOrigin.replace(/^http/, 'ws')
   return {
-    plugins: [react(), selectedAudioAssets()],
+    plugins: [react(), selectedAudioAssets(), distributionPlugin(distribution)],
     build: { copyPublicDir: false },
     server: {
       proxy: {
@@ -33,4 +36,6 @@ export default defineConfig(({ mode }) => {
       },
     },
   }
-})
+}
+
+export default defineConfig(({ mode }) => createPlayableConfig(mode))

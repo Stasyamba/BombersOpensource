@@ -1,7 +1,8 @@
 import { execFileSync, spawn, type ChildProcess } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { expect, test, type Page } from '@playwright/test'
-import { createRoom, roomAPI, roomState } from './rooms-helpers'
+import { confirmForfeit, createRoom, roomAPI, roomState } from './rooms-helpers'
+import { login } from './ui-helpers'
 import type { Snapshot } from '../../src/network/playableTransport'
 
 const spiralTiming = JSON.parse(readFileSync(new URL('../../../tests/fixtures/G11/spiral-v1.json', import.meta.url), 'utf8')) as {
@@ -17,16 +18,12 @@ function sql<T>(query: string, fixtureWrite = false): T {
   })
   return JSON.parse(output.trim()) as T
 }
-async function login(page: Page, name: string) {
-  await page.goto('/')
-  await page.getByLabel('Имя игрока', { exact: true }).fill(name)
-  await page.getByRole('button', { name: 'Войти', exact: true }).click()
-  await expect(page.locator('.quick-header')).toContainText(name)
-}
 const modal = (page: Page) => page.getByRole('dialog', { name: 'Поиск игры', exact: true })
 async function start(page: Page) {
-  await page.getByRole('button', { name: 'Играть · 3 энергии', exact: true }).click()
-  const hint = page.getByRole('button', { name: 'Понятно, играть', exact: true }); if (await hint.isVisible()) await hint.click()
+  await page.getByRole('button', { name: 'Быстрая игра · 3 энергии', exact: true }).click()
+  const hint = page.getByRole('button', { name: 'Понятно, играть', exact: true })
+  await expect(modal(page).or(hint).first()).toBeVisible()
+  if (await hint.isVisible()) await hint.click()
   await expect(modal(page)).toBeVisible()
   await expect(page.getByRole('button', { name: 'Готов', exact: true })).toHaveCount(0)
 }
@@ -157,9 +154,13 @@ test('cancel refunds exactly once and stale start or cancel cannot affect the ne
   await start(page)
   await expect.poll(async () => (await roomState(page)).quick_search?.search_id).toBeTruthy()
   const first = (await roomState(page)).quick_search!.search_id
+  const close = modal(page).getByRole('button', { name: 'Закрыть поиск', exact: true })
+  await expect(close).toBeEnabled()
   await expect(modal(page).getByRole('heading')).toBeFocused()
   await page.keyboard.press('Tab')
-  await expect(modal(page).getByRole('button', { name: 'Отменить поиск' })).toBeFocused()
+  await expect(close).toBeFocused()
+  await page.keyboard.press('Tab')
+  await expect(modal(page).getByRole('button', { name: 'Отменить поиск', exact: true })).toBeFocused()
   holdRefresh = true
   const canceled = page.waitForResponse(response => response.url().endsWith('/api/rooms/quick/cancel') && response.request().method() === 'POST')
   try {
@@ -170,15 +171,18 @@ test('cancel refunds exactly once and stale start or cancel cannot affect the ne
     await expect(modal(page).getByRole('status')).toContainText('Отменяем поиск')
   } finally { holdRefresh = false; releaseRefresh() }
   await expect(modal(page)).toHaveCount(0)
-  await expect(page.getByRole('button', { name: 'Играть · 3 энергии', exact: true })).toBeFocused()
+  await expect(page.getByRole('button', { name: 'Быстрая игра · 3 энергии', exact: true })).toBeFocused()
   expect((await roomState(page)).profile.energy).toBe(before.profile.energy)
-  expect((await roomAPI(page, '/api/rooms/quick', { search_id: first })).status).toBe(409)
+  expect((await roomAPI(page, '/api/rooms/quick', { search_id: first, location_code: 'fields' })).status).toBe(409)
   await start(page)
-  await expect.poll(async () => (await roomState(page)).quick_search?.search_id).not.toBe(first)
+  await expect.poll(async () => {
+    const searchID = (await roomState(page)).quick_search?.search_id
+    return !!searchID && searchID !== first
+  }).toBe(true)
   const current = await roomState(page)
   expect((await roomAPI(page, '/api/rooms/quick', { location_code: 'fields', search_id: current.quick_search!.search_id })).status).toBe(200)
   expect((await roomAPI(page, '/api/rooms/quick', { search_id: current.quick_search!.search_id })).status).toBe(409)
-  await roomAPI(page, '/api/rooms/quick/cancel', { search_id: first })
+  expect((await roomAPI(page, '/api/rooms/quick/cancel', { search_id: first })).status).toBe(200)
   expect((await roomState(page)).quick_search?.search_id).toBe(current.quick_search!.search_id)
   expect((await roomState(page)).profile.energy).toBe(current.profile.energy)
   await modal(page).getByRole('button', { name: 'Отменить поиск' }).click()
@@ -195,13 +199,19 @@ test('two humans receive only two staggered bots and cancellation releases an ad
     await expect.poll(async () => (await roomState(first)).players.length, { intervals: [100] }).toBe(2)
     const early = await roomState(first)
     expect(early.players.map(player => player.nickname).sort()).toEqual(['QuickPairA', 'QuickPairB'])
-    await expect.poll(async () => (await roomState(first)).players.length, { timeout: 9000, intervals: [100] }).toBe(3)
-    const firstBotAt = (await roomState(first)).quick_search!.elapsed_ms
-    expect(firstBotAt).toBeGreaterThanOrEqual(4500)
     await playing(first, 4)
     const complete = await roomState(second)
+    expect(complete.room?.id).toBe(early.room?.id)
     expect(complete.players.filter(player => !player.nickname.startsWith('QuickPair'))).toHaveLength(2)
-    expect(complete.quick_search!.elapsed_ms - firstBotAt).toBeGreaterThanOrEqual(4000)
+    const roomID = complete.room!.id
+    expect(roomID).toMatch(/^[a-f0-9-]{36}$/i)
+    const botIssueTimes = () => sql<number[]>(`SELECT coalesce(json_agg(
+      extract(epoch FROM (not_before - (SELECT min(started_at) FROM quick_search_attempts WHERE room_id='${roomID}'))) * 1000
+      ORDER BY not_before),'[]'::json) FROM bot_assignments WHERE room_id='${roomID}' AND status IN ('admitted','playing','postmatch','finished')`)
+    await expect.poll(() => botIssueTimes().length).toBe(2)
+    const assignments = botIssueTimes()
+    expect(assignments[0]).toBeGreaterThanOrEqual(4500)
+    expect(assignments[1] - assignments[0]).toBeGreaterThanOrEqual(4000)
     for (const page of [first, second]) expect((await roomAPI(page, '/api/rooms/leave', { forfeit: true })).status).toBe(200)
 
     const cancel = await context.newPage()
@@ -213,7 +223,7 @@ test('two humans receive only two staggered bots and cancellation releases an ad
     // A read-only query verifies real bot accounting; it never prepares gameplay.
     const escapedName = botName.replaceAll("'", "''")
     const reserved = () => sql<number>(`SELECT to_json(e.reserved_units) FROM profile_energy e JOIN profiles p ON p.id=e.profile_id WHERE p.nickname_display='${escapedName}' AND p.is_bot`)
-    expect(reserved()).toBe(3)
+    await expect.poll(reserved).toBe(3)
     await modal(cancel).getByRole('button', { name: 'Отменить поиск' }).click()
     await expect(modal(cancel)).toHaveCount(0)
     expect((await roomState(cancel)).profile.energy).toBe(before.profile.energy)
@@ -232,8 +242,7 @@ test('after all quick participants forfeit a new search preserves the played ent
     await Promise.all(pages.map(value => playing(value, 4)))
     const played = await roomState(page), matchID = link.latest()!.match_id
     const priorID = played.quick_search!.search_id
-    page.once('dialog', dialog => void dialog.accept())
-    await page.getByRole('button', { name: 'Выйти', exact: true }).click()
+    await confirmForfeit(page)
     for (const other of pages.slice(1)) expect((await roomAPI(other, '/api/rooms/leave', { forfeit: true })).status).toBe(200)
     await expect.poll(() => sql<string>(`SELECT to_json(state) FROM matches WHERE id='${matchID}'`)).toBe('finished')
     await expect.poll(async () => {
@@ -241,12 +250,15 @@ test('after all quick participants forfeit a new search preserves the played ent
       return { room: state.room, search: state.quick_search }
     }).toEqual({ room: null, search: null })
     expect((await roomState(page)).profile.energy).toBe(before.profile.energy - 3)
-    await page.getByRole('button', { name: /^(Играть|Ещё матч) · 3 энергии$/ }).click()
+    const result = page.getByRole('region', { name: 'Итоги матча', exact: true })
+    await expect(result.getByRole('heading', { name: 'Добровольный выход', exact: true })).toBeVisible()
+    await expect(page.locator('[data-result-match]')).toHaveAttribute('data-result-match', matchID)
+    await result.getByRole('button', { name: 'Ещё матч · 3 энергии', exact: true }).click()
     await expect(modal(page)).toBeVisible()
     await expect.poll(async () => (await roomState(page)).quick_search?.status).toBe('searching')
     const nextID = (await roomState(page)).quick_search!.search_id
     expect(nextID).not.toBe(priorID)
-    expect((await roomAPI(page, '/api/rooms/quick', { search_id: priorID })).status).toBe(409)
+    expect((await roomAPI(page, '/api/rooms/quick', { search_id: priorID, location_code: 'fields' })).status).toBe(409)
     await modal(page).getByRole('button', { name: 'Отменить поиск' }).click()
     await expect(modal(page)).toHaveCount(0)
     expect((await roomState(page)).profile.energy).toBe(before.profile.energy - 3)

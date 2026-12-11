@@ -42,6 +42,14 @@ type QuickSearch interface {
 	CancelQuick(context.Context, []byte, string) error
 }
 
+type RoomInvitationPreview struct {
+	Title, ShortCode, LocationCode string
+}
+
+type RoomInvitations interface {
+	PreviewInvitation(string) (RoomInvitationPreview, error)
+}
+
 type QuickCommand struct {
 	LocationCode string
 	SearchID     string
@@ -71,8 +79,9 @@ type CreateRoomCommand struct {
 }
 
 type JoinRoomCommand struct {
-	RoomID   string
-	Password string
+	RoomID      string
+	Password    string
+	InviteToken string
 }
 
 // RoomFailure maps room-registry implementation errors to stable application

@@ -31,7 +31,7 @@ export function QuickSearchDialog({ startedAt, busy, cancelling, failed, uncerta
   const seconds = Math.max(0, Math.floor((now - startedAt) / 1000))
   const status = !online ? 'Нет связи. Восстанавливаем подключение…' : cancelling ? 'Отменяем поиск…'
     : failed ? 'Поиск не завершён' : uncertain ? 'Уточняем состояние поиска…' : 'Подбираем соперников…'
-  return <dialog ref={dialog} className="original-dialog quick-dialog quick-search-dialog menu-polish" aria-labelledby="quick-search-heading"
+  return <dialog ref={dialog} className="original-dialog quick-dialog quick-search-dialog menu-polish app-wide-dialog" aria-labelledby="quick-search-heading"
     aria-describedby="quick-search-description" onCancel={event => { event.preventDefault(); if (!busy && online) onCancel() }}>
     <header><h1 id="quick-search-heading" ref={heading} tabIndex={-1}>Поиск игры</h1><button type="button" aria-label="Закрыть поиск" disabled={busy||!online} onClick={onCancel}>×</button></header>
     <div className="quick-search-status"><img className="quick-search-bomb" src={bombImage} alt="" />

@@ -25,6 +25,7 @@ func (h StateHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		h.stateError(w, err)
 		return
 	}
+	w.Header().Set("Cache-Control", "no-store")
 	jsonOut(w, http.StatusOK, lobbyStateResponseFromApp(state))
 }
 
@@ -49,6 +50,7 @@ type lobbyStateResponse struct {
 	Price                int                   `json:"price"`
 	LastResult           *lastResultResponse   `json:"last_result"`
 	Room                 *roomResponse         `json:"room"`
+	RoomInviteToken      string                `json:"room_invite_token,omitempty"`
 	Rooms                []roomResponse        `json:"rooms"`
 	Players              []lobbyPlayerResponse `json:"players"`
 	Phase                string                `json:"phase"`
@@ -160,7 +162,7 @@ func lobbyStateResponseFromApp(value app.LobbySnapshot) lobbyStateResponse {
 		v := value.QuickSearch
 		quick = &quickSearchResponse{SearchID: v.SearchID, LocationCode: v.LocationCode, Status: v.Status, StartedAt: v.StartedAt, ElapsedMS: v.ElapsedMS, Error: v.Error}
 	}
-	return lobbyStateResponse{MatchID: value.MatchID, ProtocolVersion: 1, Profile: viewer, Price: value.EntryEnergy, LastResult: lastResultResponseFromApp(value.LastResult), Room: room, Rooms: rooms, Players: players, Phase: value.Phase, Message: value.Message, AutoReadyRemainingMS: value.AutoReadyRemainingMS, CountdownRemainingMS: value.CountdownRemainingMS, Preview: preview, ArenaCode: value.ArenaCode, ArenaLocked: value.ArenaLocked, QuickSearch: quick}
+	return lobbyStateResponse{MatchID: value.MatchID, ProtocolVersion: 1, Profile: viewer, Price: value.EntryEnergy, LastResult: lastResultResponseFromApp(value.LastResult), Room: room, RoomInviteToken: value.RoomInviteToken, Rooms: rooms, Players: players, Phase: value.Phase, Message: value.Message, AutoReadyRemainingMS: value.AutoReadyRemainingMS, CountdownRemainingMS: value.CountdownRemainingMS, Preview: preview, ArenaCode: value.ArenaCode, ArenaLocked: value.ArenaLocked, QuickSearch: quick}
 }
 
 func lastResultResponseFromApp(value *app.LastResult) *lastResultResponse {

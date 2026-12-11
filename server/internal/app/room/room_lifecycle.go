@@ -3,6 +3,8 @@ package room
 import (
 	"context"
 	"time"
+
+	"github.com/Stasyamba/BombersOpensource/server/internal/app/session"
 )
 
 func (a *Coordinator) expireLoop() {
@@ -14,12 +16,11 @@ func (a *Coordinator) expireLoop() {
 			return
 		case <-ticker.C:
 		}
-		expired, err := a.sessions.Expire(context.Background())
+		ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+		expired, _ := a.sessions.ExpireForLobby(ctx)
+		cancel()
 		for _, event := range expired {
-			a.expireRoomMember(event.ProfileID)
-		}
-		if err != nil {
-			continue
+			a.expireRoomMember(event)
 		}
 		a.retryExpiredLobbyMembers()
 	}
@@ -31,16 +32,17 @@ func (a *Coordinator) retryExpiredLobbyMembers() {
 		a.mu.Unlock()
 		return
 	}
-	pending := make([]string, 0, len(a.pendingExpiry))
-	for profileID := range a.pendingExpiry {
-		pending = append(pending, profileID)
+	pending := make([]session.Expiration, 0, len(a.pendingExpiry))
+	for _, event := range a.pendingExpiry {
+		pending = append(pending, event)
 	}
 	a.mu.Unlock()
-	for _, profileID := range pending {
-		a.expireRoomMember(profileID)
+	for _, event := range pending {
+		a.expireRoomMember(event)
 	}
 }
-func (a *Coordinator) expireRoomMember(profileID string) {
+func (a *Coordinator) expireRoomMember(event session.Expiration) {
+	profileID := event.ProfileID
 	a.mu.Lock()
 	if a.stopping {
 		a.mu.Unlock()
@@ -50,6 +52,7 @@ func (a *Coordinator) expireRoomMember(profileID string) {
 	if !occupied {
 		a.terminalQuickProfileLocked(profileID, "cancelled")
 		delete(a.pendingExpiry, profileID)
+		a.sessions.AcknowledgeLobbyExpiry(event)
 		a.mu.Unlock()
 		return
 	}
@@ -59,11 +62,15 @@ func (a *Coordinator) expireRoomMember(profileID string) {
 		a.terminalQuickProfileLocked(profileID, "cancelled")
 		delete(a.pendingExpiry, profileID)
 		a.membershipChangedLocked(current.ID)
+		a.sessions.AcknowledgeLobbyExpiry(event)
 		a.mu.Unlock()
 		return
 	}
-	if err := a.releaseBeforeLeaveLocked(context.Background(), current.ID, profileID); err != nil {
-		a.pendingExpiry[profileID] = struct{}{}
+	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+	err := a.releaseBeforeLeaveLocked(ctx, current.ID, profileID)
+	cancel()
+	if err != nil {
+		a.pendingExpiry[profileID] = event
 		a.mu.Unlock()
 		return
 	}
@@ -71,5 +78,6 @@ func (a *Coordinator) expireRoomMember(profileID string) {
 	a.terminalQuickProfileLocked(profileID, "cancelled")
 	delete(a.pendingExpiry, profileID)
 	a.membershipChangedLocked(current.ID)
+	a.sessions.AcknowledgeLobbyExpiry(event)
 	a.mu.Unlock()
 }

@@ -4,6 +4,7 @@ package session
 import (
 	"context"
 	"crypto/sha256"
+	"encoding/hex"
 	"errors"
 	"fmt"
 	"io"
@@ -13,6 +14,7 @@ import (
 
 	"github.com/Stasyamba/BombersOpensource/server/internal/app/ownership"
 	"github.com/Stasyamba/BombersOpensource/server/internal/catalog"
+	"github.com/Stasyamba/BombersOpensource/server/internal/identity"
 	"github.com/Stasyamba/BombersOpensource/server/internal/identity/nickname"
 	domain "github.com/Stasyamba/BombersOpensource/server/internal/profile"
 	"github.com/Stasyamba/BombersOpensource/server/internal/storage/operation"
@@ -40,6 +42,7 @@ var (
 	ErrInvalidActivity  = errors.New("session activity kind is invalid")
 	ErrStopped          = errors.New("session manager is stopped")
 	ErrBotAccount       = errors.New("bot profile requires trusted admission")
+	ErrExternalAccount  = sessionstore.ErrExternalAccount
 )
 
 type Clock interface{ Now() time.Time }
@@ -58,6 +61,7 @@ type ProfileReader interface {
 type DurableStore interface {
 	FirstLogin(context.Context, sessionstore.FirstLoginInput) (sessionstore.LoginReceipt, error)
 	KnownLogin(context.Context, sessionstore.KnownLoginInput) (operation.EffectReceipt, error)
+	ResolveLogin(context.Context, sessionstore.LoginOutcomeKey) error
 	Timeout(context.Context, sessionstore.TimeoutInput) (operation.EffectReceipt, error)
 }
 
@@ -87,27 +91,31 @@ type Manager struct {
 	tokens        io.Reader
 	starter       catalog.StarterProfile
 
-	mu          sync.Mutex
-	lifecycleMu sync.Mutex
-	stopped     bool
-	byNickname  map[string]string
-	sessions    map[string]*sessionState
-	byToken     map[[sha256.Size]byte]string
+	mu            sync.Mutex
+	lifecycleMu   sync.Mutex
+	stopped       bool
+	byNickname    map[string]string
+	byProfile     map[string]string
+	sessions      map[string]*sessionState
+	byToken       map[[sha256.Size]byte]string
+	pendingLogins map[string]loginAttempt // lifecycleMu
+	expiryCleanup map[string]string       // profile ID to expired session ID
 }
 
 type sessionState struct {
-	id       string
-	profile  domain.Snapshot
-	token    []byte
-	deadline time.Time
-	handle   *DeadlineHandle
+	id          string
+	profile     domain.Snapshot
+	external    *identity.External
+	token       []byte
+	tokenHash   [sha256.Size]byte
+	nicknameKey string
+	deadline    time.Time
+	handle      *DeadlineHandle
 
 	nextEpoch       int64
 	controllerEpoch int64
 	controller      *controllerFence
 	pendingExpiry   bool
-	expiring        bool
-	ended           bool
 }
 
 // DeadlineHandle is the immutable, lock-free activity authority bound to one
@@ -181,6 +189,21 @@ func (handle *DeadlineHandle) Expired() (time.Time, bool) {
 	return current.deadline, true
 }
 
+// revoke invalidates a retained actor handle when a trusted bot session is
+// explicitly ended before its inactivity deadline.
+func (handle *DeadlineHandle) revoke() {
+	for {
+		current := handle.state.Load()
+		if current == nil || current.expired {
+			return
+		}
+		next := &deadlineState{deadline: current.deadline, version: current.version + 1, expired: true}
+		if handle.state.CompareAndSwap(current, next) {
+			return
+		}
+	}
+}
+
 func (handle *DeadlineHandle) ActiveDeadline() (time.Time, bool) {
 	current := handle.state.Load()
 	if current == nil || current.expired {
@@ -209,8 +232,9 @@ type LoginResult struct {
 // realtime transport admission. It intentionally excludes the mutable profile
 // snapshot, which belongs to HTTP/profile rendering rather than a WS attach.
 type SessionIdentity struct {
-	SessionID string
-	ProfileID string
+	SessionID             string
+	ProfileID             string
+	ExternalAuthenticated bool
 }
 
 type Connection struct {
@@ -254,7 +278,7 @@ func New(config Config) (*Manager, error) {
 		durable: config.Durable, profileReader: config.ProfileReader,
 		ownership: config.Ownership, ready: config.AdmissionReady, clock: config.Clock,
 		ids: config.IDs, tokens: config.Tokens, starter: config.Starter, byNickname: make(map[string]string),
-		sessions: make(map[string]*sessionState), byToken: make(map[[sha256.Size]byte]string),
+		sessions: make(map[string]*sessionState), byProfile: make(map[string]string), byToken: make(map[[sha256.Size]byte]string),
 	}, nil
 }
 
@@ -403,52 +427,40 @@ func (m *Manager) login(ctx context.Context, request LoginRequest, bot bool) (Lo
 		m.mu.Unlock()
 		return LoginResult{}, err
 	}
-	knownProfileID := ""
-	if sessionID, ok := m.byNickname[normalized.Key]; ok {
-		if known := m.sessions[sessionID]; known != nil {
-			m.observeDeadlineLocked(known, m.clock.Now())
-			if known.profile.IsBot && !bot {
-				m.mu.Unlock()
-				return LoginResult{}, ErrBotAccount
-			}
-			if !known.ended {
-				m.mu.Unlock()
-				return LoginResult{}, ErrSessionActive
-			}
-			knownProfileID = known.profile.ID
+	if known := m.sessions[m.byNickname[normalized.Key]]; known != nil {
+		m.observeDeadlineLocked(known, m.clock.Now())
+		err := ErrSessionActive
+		if known.external != nil {
+			err = ErrExternalAccount
+		} else if known.profile.IsBot && !bot {
+			err = ErrBotAccount
 		}
+		m.mu.Unlock()
+		return LoginResult{}, err
 	}
 	m.mu.Unlock()
 
+	resolved, err := m.profileReader.ResolveNickname(ctx, normalized.Key)
+	if err != nil {
+		return LoginResult{}, fmt.Errorf("resolve durable login profile: %w", err)
+	}
 	var material loginMaterial
-	if knownProfileID != "" {
-		profile, readErr := m.readProfile(ctx, knownProfileID)
-		if readErr != nil {
-			return LoginResult{}, readErr
+	if resolved.Found {
+		if resolved.ExternalOnly {
+			return LoginResult{}, ErrExternalAccount
 		}
-		if profile.IsBot != bot {
+		if resolved.Profile.IsBot != bot {
 			return LoginResult{}, ErrBotAccount
 		}
-		material, err = m.createKnownLogin(ctx, owner, normalized, profile)
+		if resolved.Active {
+			return LoginResult{}, ErrSessionActive
+		}
+		material, err = m.createKnownLogin(ctx, owner, normalized, resolved.Profile, nil)
 	} else {
-		profile, found, active, readErr := m.resolveNickname(ctx, normalized)
-		if readErr != nil {
-			return LoginResult{}, readErr
+		if bot {
+			return LoginResult{}, ErrBotAccount
 		}
-		if found {
-			if profile.IsBot != bot {
-				return LoginResult{}, ErrBotAccount
-			}
-			if active {
-				return LoginResult{}, ErrSessionActive
-			}
-			material, err = m.createKnownLogin(ctx, owner, normalized, profile)
-		} else {
-			if bot {
-				return LoginResult{}, ErrBotAccount
-			}
-			material, err = m.createFirstLogin(ctx, owner, normalized)
-		}
+		material, err = m.createFirstLogin(ctx, owner, normalized, nil)
 	}
 	if err != nil {
 		return LoginResult{}, err
@@ -460,15 +472,24 @@ type loginMaterial struct {
 	sessionID string
 	token     []byte
 	profile   domain.Snapshot
+	external  *identity.External
+	attempt   loginAttempt
 }
 
-func (m *Manager) createFirstLogin(ctx context.Context, owner ownership.ReadyState, normalized nickname.Normalized) (loginMaterial, error) {
+func (m *Manager) createFirstLogin(ctx context.Context, owner ownership.ReadyState, normalized nickname.Normalized, external *identity.External) (loginMaterial, error) {
 	if err := ctx.Err(); err != nil {
 		return loginMaterial{}, err
 	}
 	profileID, err := m.ids.NewID()
 	if err != nil {
 		return loginMaterial{}, fmt.Errorf("new login profile id: %w", err)
+	}
+	if external != nil && normalized.Key == "" {
+		suffix := sha256.Sum256([]byte(profileID))
+		normalized, err = nickname.Normalize("Player-" + hex.EncodeToString(suffix[:8]))
+		if err != nil {
+			return loginMaterial{}, err
+		}
 	}
 	sessionID, err := m.ids.NewID()
 	if err != nil {
@@ -478,30 +499,54 @@ func (m *Manager) createFirstLogin(ctx context.Context, owner ownership.ReadySta
 	if err != nil {
 		return loginMaterial{}, err
 	}
-	requestHash := sha256.Sum256([]byte(loginHashDomain + normalized.Key + "\n" + sessionID))
+	requestHash := loginRequestHash(normalized, sessionID, profileID, external)
 	if err := ctx.Err(); err != nil {
 		return loginMaterial{}, err
 	}
 	if err := m.validateLoginFence(owner); err != nil {
 		return loginMaterial{}, err
 	}
-	receipt, err := m.durable.FirstLogin(ctx, sessionstore.FirstLoginInput{
+	input := sessionstore.FirstLoginInput{
 		OperationKey: loginOperationPrefix + sessionID, RequestHash: requestHash[:], Kind: loginOperationKind,
 		ExpectedGeneration: owner.Generation, ProfileID: profileID, SessionID: sessionID,
-		Nickname: normalized, TokenHash: sha256.Sum256(token), Generation: owner.Generation, Starter: m.starter,
-	})
-	if err != nil {
-		return loginMaterial{}, admissionError(err)
+		Nickname: normalized, TokenHash: sha256.Sum256(token), Generation: owner.Generation, Starter: m.starter, External: external,
+	}
+	receipt, err := m.durable.FirstLogin(ctx, input)
+	attempt := loginAttempt{
+		key: loginOutcomeKey(input.OperationKey, profileID, sessionID), generation: owner.Generation,
+		replay: func(ctx context.Context) error {
+			_, err := m.durable.FirstLogin(ctx, input)
+			return err
+		},
+	}
+	if err := m.confirmLogin(ctx, attempt, err); err != nil {
+		return loginMaterial{}, err
 	}
 	if receipt.Profile.ID == "" {
-		return loginMaterial{}, errors.New("session login committed without profile snapshot")
+		readCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), loginRecoveryTimeout)
+		defer cancel()
+		receipt.Profile, err = m.readProfile(readCtx, profileID)
+		if err != nil {
+			m.deferLogin(attempt)
+			return loginMaterial{}, err
+		}
 	}
-	return loginMaterial{sessionID: sessionID, token: token, profile: receipt.Profile}, nil
+	if receipt.Profile.ID != profileID {
+		m.deferLogin(attempt)
+		return loginMaterial{}, errors.New("session login committed without matching profile snapshot")
+	}
+	return loginMaterial{sessionID: sessionID, token: token, profile: receipt.Profile, external: external, attempt: attempt}, nil
 }
 
 // createKnownLogin uses D03's valid server-only effect: it writes the new
 // session without inventing a profile-version or outbox change.
-func (m *Manager) createKnownLogin(ctx context.Context, owner ownership.ReadyState, normalized nickname.Normalized, profile domain.Snapshot) (loginMaterial, error) {
+func (m *Manager) createKnownLogin(ctx context.Context, owner ownership.ReadyState, normalized nickname.Normalized, profile domain.Snapshot, external *identity.External) (loginMaterial, error) {
+	m.mu.Lock()
+	cleaning := m.expiryCleanup[profile.ID] != ""
+	m.mu.Unlock()
+	if cleaning {
+		return loginMaterial{}, ErrSessionActive
+	}
 	if err := ctx.Err(); err != nil {
 		return loginMaterial{}, err
 	}
@@ -513,35 +558,44 @@ func (m *Manager) createKnownLogin(ctx context.Context, owner ownership.ReadySta
 	if err != nil {
 		return loginMaterial{}, err
 	}
-	hash := sha256.Sum256([]byte(loginHashDomain + normalized.Key + "\n" + sessionID))
+	hash := loginRequestHash(normalized, sessionID, profile.ID, external)
 	if err := ctx.Err(); err != nil {
 		return loginMaterial{}, err
 	}
 	if err := m.validateLoginFence(owner); err != nil {
 		return loginMaterial{}, err
 	}
-	_, err = m.durable.KnownLogin(ctx, sessionstore.KnownLoginInput{
+	input := sessionstore.KnownLoginInput{
 		OperationKey: loginOperationPrefix + sessionID, RequestHash: hash[:], Kind: loginOperationKind,
 		ExpectedGeneration: owner.Generation, SessionID: sessionID, ProfileID: profile.ID,
-		TokenHash: sha256.Sum256(token), Generation: owner.Generation,
-	})
-	if err != nil {
-		return loginMaterial{}, admissionError(err)
+		TokenHash: sha256.Sum256(token), Generation: owner.Generation, External: external,
 	}
-	return loginMaterial{sessionID: sessionID, token: token, profile: profile}, nil
+	_, err = m.durable.KnownLogin(ctx, input)
+	attempt := loginAttempt{
+		key: loginOutcomeKey(input.OperationKey, profile.ID, sessionID), generation: owner.Generation,
+		replay: func(ctx context.Context) error {
+			_, err := m.durable.KnownLogin(ctx, input)
+			return err
+		},
+	}
+	if err := m.confirmLogin(ctx, attempt, err); err != nil {
+		return loginMaterial{}, err
+	}
+	return loginMaterial{sessionID: sessionID, token: token, profile: profile, external: external, attempt: attempt}, nil
 }
 
 func (m *Manager) finishLogin(fence ownership.ReadyState, material loginMaterial) (LoginResult, error) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	current, now, err := m.admissionLocked()
+	if err == nil && (current.InstanceID != fence.InstanceID || current.Generation != fence.Generation) {
+		err = ErrNotReady
+	}
 	if err != nil {
+		m.deferLogin(material.attempt)
 		return LoginResult{}, err
 	}
-	if current.InstanceID != fence.InstanceID || current.Generation != fence.Generation {
-		return LoginResult{}, ErrNotReady
-	}
-	return m.rememberLoginLocked(material.sessionID, material.token, material.profile, now), nil
+	return m.rememberLoginLocked(material, now), nil
 }
 
 func (m *Manager) validateLoginFence(fence ownership.ReadyState) error {
@@ -557,17 +611,6 @@ func (m *Manager) validateLoginFence(fence ownership.ReadyState) error {
 	return nil
 }
 
-// resolveNickname loads the durable profile through D05 and separately
-// observes the S01-owned active-session row. It is read-only; the following
-// login still performs its sole durable write through the D03 kernel.
-func (m *Manager) resolveNickname(ctx context.Context, normalized nickname.Normalized) (domain.Snapshot, bool, bool, error) {
-	resolved, err := m.profileReader.ResolveNickname(ctx, normalized.Key)
-	if err != nil {
-		return domain.Snapshot{}, false, false, fmt.Errorf("resolve durable login profile: %w", err)
-	}
-	return resolved.Profile, resolved.Found, resolved.Active, nil
-}
-
 func (m *Manager) readProfile(ctx context.Context, profileID string) (domain.Snapshot, error) {
 	profile, err := m.profileReader.Read(ctx, profileID)
 	if err != nil {
@@ -576,12 +619,14 @@ func (m *Manager) readProfile(ctx context.Context, profileID string) (domain.Sna
 	return profile, nil
 }
 
-func (m *Manager) rememberLoginLocked(sessionID string, token []byte, profile domain.Snapshot, now time.Time) LoginResult {
-	copyToken := append([]byte(nil), token...)
+func (m *Manager) rememberLoginLocked(material loginMaterial, now time.Time) LoginResult {
+	sessionID, profile := material.sessionID, material.profile
+	copyToken := append([]byte(nil), material.token...)
 	hash := sha256.Sum256(copyToken)
 	deadline := now.Add(InactivityTimeout)
-	m.sessions[sessionID] = &sessionState{id: sessionID, profile: profile, token: copyToken, deadline: deadline, handle: NewDeadlineHandle(deadline)}
+	m.sessions[sessionID] = &sessionState{id: sessionID, profile: profile, external: material.external, token: copyToken, tokenHash: hash, nicknameKey: profile.Nickname.Key, deadline: deadline, handle: NewDeadlineHandle(deadline)}
 	m.byNickname[profile.Nickname.Key] = sessionID
+	m.byProfile[profile.ID] = sessionID
 	m.byToken[hash] = sessionID
 	return LoginResult{Profile: profile, SessionID: sessionID, Token: append([]byte(nil), copyToken...)}
 }
@@ -691,7 +736,7 @@ func (m *Manager) ResumeActivityIdentity(_ context.Context, token []byte) (Sessi
 		return SessionIdentity{}, ErrExpired
 	}
 	state.deadline = deadline
-	return SessionIdentity{SessionID: state.id, ProfileID: state.profile.ID}, nil
+	return SessionIdentity{SessionID: state.id, ProfileID: state.profile.ID, ExternalAuthenticated: state.external != nil}, nil
 }
 
 // ResumeIdentity authenticates a token for realtime transport admission
@@ -705,7 +750,7 @@ func (m *Manager) ResumeIdentity(_ context.Context, token []byte) (SessionIdenti
 	if err != nil {
 		return SessionIdentity{}, err
 	}
-	return SessionIdentity{SessionID: state.id, ProfileID: state.profile.ID}, nil
+	return SessionIdentity{SessionID: state.id, ProfileID: state.profile.ID, ExternalAuthenticated: state.external != nil}, nil
 }
 
 func (m *Manager) resumeStateLocked(hash [sha256.Size]byte) (ownership.ReadyState, string, *sessionState, error) {
@@ -721,7 +766,7 @@ func (m *Manager) resumeStateLocked(hash [sha256.Size]byte) (ownership.ReadyStat
 		return ownership.ReadyState{}, "", nil, ErrExpired
 	}
 	state := m.sessions[sessionID]
-	if state == nil || state.ended || m.observeDeadlineLocked(state, m.clock.Now()) {
+	if state == nil || m.observeDeadlineLocked(state, m.clock.Now()) {
 		return ownership.ReadyState{}, "", nil, ErrExpired
 	}
 	return fence, sessionID, state, nil
@@ -756,7 +801,7 @@ func (m *Manager) Attach(_ context.Context, sessionID string) (Connection, error
 		return Connection{}, ErrStopped
 	}
 	state := m.sessions[sessionID]
-	if state == nil || state.ended || m.observeDeadlineLocked(state, m.clock.Now()) {
+	if state == nil || m.observeDeadlineLocked(state, m.clock.Now()) {
 		return Connection{}, ErrExpired
 	}
 	if state.controllerEpoch != 0 {
@@ -773,7 +818,7 @@ func (m *Manager) Attach(_ context.Context, sessionID string) (Connection, error
 func (m *Manager) ControllerEpoch(sessionID string) int64 {
 	m.mu.Lock()
 	defer m.mu.Unlock()
-	if state := m.sessions[sessionID]; state != nil && !state.ended {
+	if state := m.sessions[sessionID]; state != nil {
 		return state.controllerEpoch
 	}
 	return 0
@@ -786,7 +831,7 @@ func (m *Manager) Detach(_ context.Context, connection Connection) error {
 		return ErrStopped
 	}
 	state := m.sessions[connection.SessionID]
-	if state == nil || state.ended || m.observeDeadlineLocked(state, m.clock.Now()) {
+	if state == nil || m.observeDeadlineLocked(state, m.clock.Now()) {
 		return ErrExpired
 	}
 	if connection.Epoch != state.controllerEpoch {
@@ -807,7 +852,7 @@ func (m *Manager) Activity(_ context.Context, connection Connection, kind Activi
 		return ErrStopped
 	}
 	state := m.sessions[connection.SessionID]
-	if state == nil || state.ended || m.observeDeadlineLocked(state, m.clock.Now()) {
+	if state == nil || m.observeDeadlineLocked(state, m.clock.Now()) {
 		return ErrExpired
 	}
 	if connection.Epoch != state.controllerEpoch {
@@ -839,7 +884,7 @@ func (m *Manager) AuthenticatedActivity(_ context.Context, sessionID string) err
 		return ErrStopped
 	}
 	state := m.sessions[sessionID]
-	if state == nil || state.ended || m.observeDeadlineLocked(state, m.clock.Now()) {
+	if state == nil || m.observeDeadlineLocked(state, m.clock.Now()) {
 		return ErrExpired
 	}
 	deadline, renewed := m.deadlineHandleLocked(state).Renew(m.clock.Now())
@@ -858,15 +903,8 @@ func (m *Manager) ActiveProfile(profileID string) bool {
 	if m.stopped {
 		return false
 	}
-	for _, state := range m.sessions {
-		if state.profile.ID != profileID {
-			continue
-		}
-		if !state.ended && !m.observeDeadlineLocked(state, m.clock.Now()) {
-			return true
-		}
-	}
-	return false
+	state := m.sessions[m.byProfile[profileID]]
+	return state != nil && !m.observeDeadlineLocked(state, m.clock.Now())
 }
 
 // EndBot closes one exact trusted bot session after an assignment is revoked.
@@ -877,13 +915,14 @@ func (m *Manager) EndBot(ctx context.Context, profileID, sessionID string) error
 	defer m.lifecycleMu.Unlock()
 	m.mu.Lock()
 	state := m.sessions[sessionID]
-	if state == nil || state.profile.ID != profileID || !state.profile.IsBot {
-		m.mu.Unlock()
-		return ErrBotAccount
-	}
-	if state.ended {
+	if state == nil {
+		// Expire or an earlier EndBot may have closed this exact session.
 		m.mu.Unlock()
 		return nil
+	}
+	if state.profile.ID != profileID || !state.profile.IsBot {
+		m.mu.Unlock()
+		return ErrBotAccount
 	}
 	owner, _, err := m.admissionLocked()
 	m.mu.Unlock()
@@ -896,16 +935,7 @@ func (m *Manager) EndBot(ctx context.Context, profileID, sessionID string) error
 		return admissionError(err)
 	}
 	m.mu.Lock()
-	if current := m.sessions[sessionID]; current != nil && current.profile.ID == profileID {
-		if current.controller != nil {
-			current.controller.active.Store(false)
-			current.controller = nil
-		}
-		current.ended = true
-		current.pendingExpiry = false
-		current.expiring = false
-		current.controllerEpoch = 0
-	}
+	m.removeSessionLocked(state)
 	m.mu.Unlock()
 	return nil
 }
@@ -934,15 +964,8 @@ func (m *Manager) BindMatch(profileIDs []string) ([]ActorBinding, time.Time, err
 	} else {
 		bindings := make([]ActorBinding, 0, len(profileIDs))
 		for _, profileID := range profileIDs {
-			var bound *sessionState
-			for _, state := range m.sessions {
-				if state.profile.ID != profileID || state.ended || m.observeDeadlineLocked(state, epoch) {
-					continue
-				}
-				bound = state
-				break
-			}
-			if bound == nil {
+			bound := m.sessions[m.byProfile[profileID]]
+			if bound == nil || m.observeDeadlineLocked(bound, epoch) {
 				return nil, time.Time{}, ErrExpired
 			}
 			handle := m.deadlineHandleLocked(bound)
@@ -960,109 +983,103 @@ func (m *Manager) BindMatch(profileIDs []string) ([]ActorBinding, time.Time, err
 // technical death from its lock-free deadline handle; returned events only
 // drive idempotent room and lobby cleanup.
 func (m *Manager) Expire(ctx context.Context) ([]Expiration, error) {
-	m.lifecycleMu.Lock()
-	defer m.lifecycleMu.Unlock()
-	var expired []Expiration
-	for {
-		candidate, fence, err := m.claimExpiry()
-		if err != nil {
-			return expired, err
-		}
-		if candidate == nil {
-			return expired, nil
-		}
-		if err := ctx.Err(); err != nil {
-			m.releaseExpiryClaim(candidate.sessionID)
-			return expired, err
-		}
-		hash := sha256.Sum256([]byte("s01-timeout/v1\n" + candidate.sessionID))
-		_, err = m.durable.Timeout(ctx, sessionstore.TimeoutInput{
-			OperationKey: "session:timeout:" + candidate.sessionID, RequestHash: hash[:], Kind: timeoutOperationKind,
-			ExpectedGeneration: fence.Generation, SessionID: candidate.sessionID, ProfileID: candidate.profileID,
-		})
-		if err != nil {
-			m.releaseExpiryClaim(candidate.sessionID)
-			return expired, admissionError(err)
-		}
-		committed, err := m.commitExpiry(candidate, fence)
-		if err != nil {
-			return expired, err
-		}
-		if committed {
-			expired = append(expired, Expiration{SessionID: candidate.sessionID, ProfileID: candidate.profileID, Deadline: candidate.deadline})
-		}
+	return m.expire(ctx, false)
+}
+
+// ExpireForLobby defers readmission of expired profiles until the lobby has
+// applied each returned event. A delayed cleanup cannot remove a new session's
+// room membership, and no session or token is retained for cleanup.
+func (m *Manager) ExpireForLobby(ctx context.Context) ([]Expiration, error) {
+	return m.expire(ctx, true)
+}
+
+func (m *Manager) AcknowledgeLobbyExpiry(event Expiration) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	if m.expiryCleanup[event.ProfileID] == event.SessionID {
+		delete(m.expiryCleanup, event.ProfileID)
 	}
 }
 
-type expiryCandidate struct {
-	sessionID string
-	profileID string
-	deadline  time.Time
+func (m *Manager) expire(ctx context.Context, waitForLobby bool) ([]Expiration, error) {
+	m.lifecycleMu.Lock()
+	defer m.lifecycleMu.Unlock()
+	candidates, fence, err := m.expiryCandidates()
+	if err != nil {
+		return nil, err
+	}
+	var expired []Expiration
+	var expiryErr error
+	for _, event := range candidates {
+		if err := ctx.Err(); err != nil {
+			return expired, errors.Join(expiryErr, err)
+		}
+		hash := sha256.Sum256([]byte("s01-timeout/v1\n" + event.SessionID))
+		_, err := m.durable.Timeout(ctx, sessionstore.TimeoutInput{
+			OperationKey: "session:timeout:" + event.SessionID, RequestHash: hash[:], Kind: timeoutOperationKind,
+			ExpectedGeneration: fence.Generation, SessionID: event.SessionID, ProfileID: event.ProfileID,
+		})
+		if err != nil {
+			expiryErr = errors.Join(expiryErr, admissionError(err))
+			continue
+		}
+		if err := m.commitExpiry(event, fence, waitForLobby); err != nil {
+			return expired, errors.Join(expiryErr, err)
+		}
+		expired = append(expired, event)
+	}
+	return expired, errors.Join(expiryErr, m.reconcileLogins(ctx))
 }
 
-func (m *Manager) claimExpiry() (*expiryCandidate, ownership.ReadyState, error) {
+func (m *Manager) expiryCandidates() ([]Expiration, ownership.ReadyState, error) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	if m.stopped {
 		return nil, ownership.ReadyState{}, ErrStopped
 	}
 	now := m.clock.Now()
+	var expired []Expiration
 	for _, state := range m.sessions {
-		m.observeDeadlineLocked(state, now)
-	}
-	for _, state := range m.sessions {
-		if !state.pendingExpiry || state.ended || state.expiring {
-			continue
+		if m.observeDeadlineLocked(state, now) {
+			expired = append(expired, Expiration{SessionID: state.id, ProfileID: state.profile.ID, Deadline: state.deadline})
 		}
-		fence, _, err := m.admissionLocked()
-		if err != nil {
-			return nil, ownership.ReadyState{}, err
-		}
-		state.expiring = true
-		return &expiryCandidate{sessionID: state.id, profileID: state.profile.ID, deadline: state.deadline}, fence, nil
 	}
-	return nil, ownership.ReadyState{}, nil
+	if len(expired) == 0 {
+		return nil, ownership.ReadyState{}, nil
+	}
+	fence, _, err := m.admissionLocked()
+	return expired, fence, err
 }
 
-func (m *Manager) releaseExpiryClaim(sessionID string) {
-	m.mu.Lock()
-	if state := m.sessions[sessionID]; state != nil && !state.ended {
-		state.expiring = false
-	}
-	m.mu.Unlock()
-}
-
-func (m *Manager) commitExpiry(candidate *expiryCandidate, fence ownership.ReadyState) (bool, error) {
+func (m *Manager) commitExpiry(event Expiration, fence ownership.ReadyState, waitForLobby bool) error {
 	m.mu.Lock()
 	defer m.mu.Unlock()
-	if m.stopped {
-		return false, ErrStopped
-	}
 	current, _, err := m.admissionLocked()
 	if err != nil {
-		m.releaseExpiryClaimLocked(candidate.sessionID)
-		return false, err
+		return err
 	}
 	if current.InstanceID != fence.InstanceID || current.Generation != fence.Generation {
-		m.releaseExpiryClaimLocked(candidate.sessionID)
-		return false, ErrNotReady
+		return ErrNotReady
 	}
-	state := m.sessions[candidate.sessionID]
-	if state == nil || state.ended || !state.expiring || state.profile.ID != candidate.profileID {
-		return false, ErrExpired
+	m.removeSessionLocked(m.sessions[event.SessionID])
+	if waitForLobby {
+		if m.expiryCleanup == nil {
+			m.expiryCleanup = make(map[string]string)
+		}
+		m.expiryCleanup[event.ProfileID] = event.SessionID
 	}
-	if state.controller != nil {
-		state.controller.active.Store(false)
-		state.controller = nil
-	}
-	state.expiring, state.pendingExpiry, state.ended, state.controllerEpoch = false, false, true, 0
-	return true, nil
+	return nil
 }
 
-func (m *Manager) releaseExpiryClaimLocked(sessionID string) {
-	if state := m.sessions[sessionID]; state != nil && !state.ended {
-		state.expiring = false
+func (m *Manager) removeSessionLocked(state *sessionState) {
+	if state.controller != nil {
+		state.controller.active.Store(false)
 	}
+	m.deadlineHandleLocked(state).revoke()
+	delete(m.sessions, state.id)
+	delete(m.byToken, state.tokenHash)
+	delete(m.byNickname, state.nicknameKey)
+	delete(m.byProfile, state.profile.ID)
 }
 
 func (m *Manager) Close(_ context.Context) error {
@@ -1102,9 +1119,6 @@ func (m *Manager) newToken() ([]byte, error) {
 }
 
 func (m *Manager) observeDeadlineLocked(state *sessionState, now time.Time) bool {
-	if state.ended {
-		return true
-	}
 	handle := m.deadlineHandleLocked(state)
 	if deadline, claimed := handle.ClaimExpired(now); claimed {
 		state.deadline, state.pendingExpiry = deadline, true
@@ -1112,7 +1126,7 @@ func (m *Manager) observeDeadlineLocked(state *sessionState, now time.Time) bool
 	if deadline, expired := handle.Expired(); expired {
 		state.deadline, state.pendingExpiry = deadline, true
 	}
-	return state.pendingExpiry || state.ended
+	return state.pendingExpiry
 }
 
 func (m *Manager) deadlineHandleLocked(state *sessionState) *DeadlineHandle {

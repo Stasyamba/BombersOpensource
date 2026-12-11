@@ -122,7 +122,8 @@ export function createScheduledTransport(options: ScheduledTransportOptions): Sc
     const start: LabStart = { type: 'lab.run.start', actor_id: options.actorID, ...options.identity }
     socket.send(JSON.stringify(start))
     await startScenario('constant-rtt', options.input.constant_rtt.profile_id)
-    constantStartedAtMS = performance.now()
+    // The driver must receive the schedule and arm the first native key before time zero.
+    constantStartedAtMS = performance.now() + 100
     return constantStartedAtMS
   }
 

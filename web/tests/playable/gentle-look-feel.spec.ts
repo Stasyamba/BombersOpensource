@@ -2,7 +2,7 @@ import {test,expect,type Page} from '@playwright/test'
 import {economySQL,fundTestProfile,sqlLiteral} from './economy-fixtures'
 import {roomAPI} from './rooms-helpers'
 import {randomUUID} from 'node:crypto'
-const play=(page:Page)=>page.getByRole('button',{name:'Играть · 3 энергии',exact:true})
+const play=(page:Page)=>page.getByRole('button',{name:'Быстрая игра · 3 энергии',exact:true})
 async function login(page:Page,name:string){await page.goto('/');await page.getByLabel('Имя игрока',{exact:true}).fill(name);await page.getByRole('button',{name:'Войти',exact:true}).click();await expect(page.locator('.quick-home')).toBeVisible();await page.evaluate(()=>document.fonts.ready)}
 async function overflow(page:Page){expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true)}
 

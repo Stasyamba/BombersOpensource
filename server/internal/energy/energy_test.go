@@ -206,3 +206,31 @@ func fixtureAnchor(t *testing.T, f energyFixture) time.Time {
 	}
 	return at
 }
+
+func TestCreditMaterializesRecoveryBeforeGrant(t *testing.T) {
+	anchor := time.Date(2026, 12, 11, 12, 0, 0, 0, time.UTC)
+	now := anchor.Add(3*RegenInterval + time.Second)
+	for _, tc := range []struct {
+		name      string
+		before    int64
+		want      int64
+		wantRegen bool
+	}{
+		{name: "below cap retains the unfinished interval", before: 8, want: 21, wantRegen: true},
+		{name: "completed recovery then exceeds free cap", before: 37, want: 50},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			got, err := Credit(State{Units: tc.before, ReservedUnits: EntryCost, RegenAnchorAt: &anchor}, now, 10)
+			if err != nil || got.Units != tc.want || got.ReservedUnits != EntryCost {
+				t.Fatalf("credit = %+v, %v", got, err)
+			}
+			if tc.wantRegen {
+				if want := anchor.Add(3 * RegenInterval); got.RegenAnchorAt == nil || !got.RegenAnchorAt.Equal(want) {
+					t.Fatalf("recovery anchor = %v, want %v", got.RegenAnchorAt, want)
+				}
+			} else if got.RegenAnchorAt != nil {
+				t.Fatalf("above-cap recovery anchor = %v, want nil", got.RegenAnchorAt)
+			}
+		})
+	}
+}

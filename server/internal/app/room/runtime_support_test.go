@@ -31,6 +31,7 @@ import (
 	profilestore "github.com/Stasyamba/BombersOpensource/server/internal/storage/profile"
 	storageprogression "github.com/Stasyamba/BombersOpensource/server/internal/storage/progression"
 	purchasestore "github.com/Stasyamba/BombersOpensource/server/internal/storage/purchase"
+	"github.com/Stasyamba/BombersOpensource/server/internal/storage/quicksearch"
 	"github.com/Stasyamba/BombersOpensource/server/internal/storage/recovery"
 	"github.com/Stasyamba/BombersOpensource/server/internal/storage/requeue"
 	resultstore "github.com/Stasyamba/BombersOpensource/server/internal/storage/result"
@@ -167,7 +168,7 @@ func newRuntimeFixtureWith(ctx context.Context, databaseURL, contentRoot string,
 		pool.Close()
 		return nil, err
 	}
-	registry, err := room.New(room.Config{Sessions: sessions, Locations: testLocations{release: release}, Passwords: passwords})
+	registry, err := room.New(room.Config{Sessions: sessions, Locations: testLocations{release: release}, Passwords: passwords, Now: clock.Now})
 	if err != nil {
 		_ = sessions.Close(context.Background())
 		_ = owner.Stop(context.Background())
@@ -180,7 +181,7 @@ func newRuntimeFixtureWith(ctx context.Context, databaseURL, contentRoot string,
 
 	coordinator, err := NewCoordinator(CoordinatorDependencies{Requeue: requeue.New(pool),
 		Sessions: sessions, Owner: owner, Preparation: preparation.New(ops, energyStore), Results: results, ResultReader: resultstore.NewReader(pool), Loot: lootstore.New(ops), ProfileReader: coordinatorReader, Release: release, Clock: clock, Rooms: registry, ActorMetrics: &telemetryarchive.ActorMetrics{},
-		RememberParticipation: history.Remember, ExtendParticipation: history.Extend,
+		QuickAttempts: quicksearch.New(pool), RememberParticipation: history.Remember, ExtendParticipation: history.Extend,
 	})
 	if err != nil {
 		_ = sessions.Close(context.Background())

@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/Stasyamba/BombersOpensource/server/internal/catalog"
+	domainenergy "github.com/Stasyamba/BombersOpensource/server/internal/energy"
 	"github.com/Stasyamba/BombersOpensource/server/internal/identity/nickname"
 )
 
@@ -77,6 +78,20 @@ type Energy struct {
 	Units         int64
 	ReservedUses  int32
 	RegenAnchorAt *time.Time
+}
+
+// Materialize projects recovered energy without writing to the profile.
+func (e Energy) Materialize(at time.Time) (domainenergy.State, error) {
+	return domainenergy.Materialize(domainenergy.State{
+		Units: e.Units, ReservedUnits: int(e.ReservedUses), RegenAnchorAt: e.RegenAnchorAt,
+	}, at)
+}
+
+// HasEntryEnergy checks the available balance for admission. Preparation
+// remains responsible for creating a reservation against the locked profile.
+func (e Energy) HasEntryEnergy(at time.Time) bool {
+	state, err := e.Materialize(at)
+	return err == nil && state.AvailableUnits() >= domainenergy.EntryCost
 }
 
 // OwnedItem is the permanent number of uses granted to every new match. It

@@ -250,23 +250,23 @@ func playerColor(index int) string {
 }
 
 func fireSprite(value app.MatchFireView) string {
-	if value.X == value.OriginX && value.Y == value.OriginY {
+	if value.Center {
 		return "cross"
 	}
-	if value.X == value.OriginX {
-		if value.Continues {
-			return "vertical"
-		}
-		if value.Y < value.OriginY {
-			return "up"
-		}
-		return "down"
-	}
-	if value.Continues {
+	switch value.Connections {
+	case app.FireConnectUp | app.FireConnectDown:
+		return "vertical"
+	case app.FireConnectLeft | app.FireConnectRight:
 		return "horizontal"
-	}
-	if value.X < value.OriginX {
+	case app.FireConnectDown:
+		return "up"
+	case app.FireConnectUp:
+		return "down"
+	case app.FireConnectRight:
 		return "left"
+	case app.FireConnectLeft:
+		return "right"
+	default:
+		return "cross"
 	}
-	return "right"
 }

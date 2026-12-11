@@ -71,8 +71,9 @@ type CancelQuickRequest struct {
 }
 
 type JoinRoomRequest struct {
-	RoomID   string `json:"room_id"`
-	Password string `json:"password"`
+	RoomID      string `json:"room_id"`
+	Password    string `json:"password"`
+	InviteToken string `json:"invite_token"`
 }
 
 type LeaveRoomRequest struct {

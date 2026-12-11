@@ -117,12 +117,19 @@ type MatchSmokeView struct {
 	ExpiresAtUS int64
 }
 
+type FireConnections uint8
+
+const (
+	FireConnectUp FireConnections = 1 << iota
+	FireConnectDown
+	FireConnectLeft
+	FireConnectRight
+)
+
 type MatchFireView struct {
-	X         int
-	Y         int
-	OriginX   int
-	OriginY   int
-	Continues bool
+	X, Y        int
+	Connections FireConnections
+	Center      bool
 }
 
 type MatchTileView struct {

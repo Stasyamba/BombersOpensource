@@ -14,7 +14,7 @@
 npm --prefix web run test:smoothness:unit
 ```
 
-Полный gate (из корня репозитория, Docker запущен; Go1.26.8, Node22.20.0,
+Полный gate (из корня репозитория, Docker запущен; Go 1.26.12, Node22.20.0,
 `npm ci --prefix web` и Chrome из закреплённого Playwright установлены):
 
 ```sh

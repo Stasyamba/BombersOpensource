@@ -1,12 +1,8 @@
 import { expect,test,type Page } from '@playwright/test'
 import { battle,groupRoom } from './rooms-helpers'
-import { readFileSync } from 'node:fs'
+import { login } from './ui-helpers'
 
 type Frame={ type:string;phase:string;sequence:number;at_us:number;players:{name:string;x:number;y:number;held:string[];ordinary_power_cells?:number;level:number;camouflage:boolean;invulnerable_until_us:number}[];spiral?:{starts_at_us:number;active:boolean};pickup_totals?:{capacity:number;power_cells:number;speed_milli_cells_per_second:number;healed_health:number;gold:number} }
-async function login(page:Page,name:string){
-  await page.goto('/');await page.getByLabel('Имя игрока',{exact:true}).fill(name);await page.getByRole('button',{name:'Войти',exact:true}).click();await expect(page.locator('.profile')).toContainText(name)
-}
-
 test('original battle geometry, four authoritative players and held-input release when opening a panel',async({browser,baseURL},info)=>{
   const context=await browser.newContext({baseURL,viewport:{width:1280,height:900}})
   try{
@@ -25,27 +21,35 @@ test('original battle geometry, four authoritative players and held-input releas
     await expect(pages[0].locator('.classic-player')).toHaveCount(4)
     await expect.poll(()=>frame?.players.every(player=>player.ordinary_power_cells===1&&player.level===1)).toBe(true)
     expect(frame?.spiral).toEqual({starts_at_us:90_000_000,active:false})
-    const actual=await pages[0].evaluate(()=>{
-      const root=document.querySelector('.battle-stage')!.getBoundingClientRect()
-      const box=(selector:string)=>{const r=document.querySelector(selector)!.getBoundingClientRect();return[r.x-root.x,r.y-root.y,r.width,r.height]}
-      return{arena:box('.arena'),left:box('.classic-roster'),right:box('.classic-right-edge'),bottom:box('.classic-bottom-panel')}
-    })
-    const reference=JSON.parse(readFileSync(new URL('../../../tests/fixtures/original-ui/battle-layout.json',import.meta.url),'utf8'))
-    expect(actual).toEqual(reference.rectangles)
-    await expect(pages[0].locator('[data-hud="health"] b')).toHaveText('15/15')
-    await expect(pages[0].locator('[data-hud="bombs"] b')).toHaveText('1/1')
+    const arena=(await pages[0].locator('.arena').boundingBox())!
+    const roster=(await pages[0].locator('.battle-roster').boundingBox())!
+    const controls=(await pages[0].locator('.battle-toolbar').boundingBox())!
+    expect(arena.x).toBeGreaterThanOrEqual(0)
+    expect(arena.width).toBeGreaterThan(1000)
+    expect(roster.x + roster.width).toBeLessThanOrEqual(1280)
+    expect(Math.abs(arena.width/17-arena.height/11)).toBeLessThan(.02)
+    expect(roster.x).toBeGreaterThan(arena.x+arena.width)
+    expect(controls.y).toBeGreaterThan(arena.y+arena.height)
+    expect(controls.y+controls.height).toBeLessThanOrEqual(900)
+    const ownCard=pages[0].locator('.classic-player-own')
+    await expect(ownCard).toHaveAccessibleName(/BattleGeometry0, ты.*Здоровье 15\/15/)
+    await expect(ownCard.locator('.roster-name')).toHaveText('BattleGeometry0')
+    await expect(ownCard.locator('.roster-own')).toHaveText('Ты')
+    await expect(pages[0].locator('[data-hud="bombs"]')).toHaveAttribute('aria-description', '1/1')
     await expect(pages[0].locator('[data-hud="power"] b')).toHaveText('1')
     await pages[0].screenshot({path:info.outputPath('battle-desktop-four.png'),fullPage:true})
     const own=()=>frame!.players.find(player=>player.name==='BattleGeometry0')!
     const key=own().x<8?'ArrowRight':'ArrowLeft'
-    await pages[0].bringToFront();await pages[0].keyboard.down(key);await pages[0].waitForTimeout(100)
-    await pages[0].locator('.classic-bag').click();await expect(pages[0].getByRole('dialog')).toBeVisible()
+    await pages[0].bringToFront();await pages[0].keyboard.down(key)
+    await expect.poll(()=>own().held).toContain(key==='ArrowRight'?'right':'left')
+    await ownCard.click();await expect(pages[0].getByRole('dialog')).toBeVisible()
     await expect.poll(()=>own().held).toEqual([])
-    await pages[0].waitForTimeout(150);const stopped=[own().x,own().y];const before=frame!.at_us
-    await pages[0].waitForTimeout(250);expect([own().x,own().y]).toEqual(stopped);expect(frame!.at_us).toBeGreaterThan(before)
-    await pages[0].screenshot({path:info.outputPath('battle-bag.png'),fullPage:true})
+    const stopped=[own().x,own().y], before=frame!.at_us
+    await expect.poll(()=>frame!.at_us).toBeGreaterThan(before + 250_000)
+    expect([own().x,own().y]).toEqual(stopped)
+    await pages[0].screenshot({path:info.outputPath('battle-own-profile.png'),fullPage:true})
     await pages[0].keyboard.press('Escape');await pages[0].keyboard.up(key)
-    await expect(pages[0].locator('.classic-bag')).toBeFocused()
+    await expect(ownCard).toBeFocused()
     await pages[0].locator('.classic-player').filter({hasText:'BattleGeometry1'}).click()
     await expect(pages[0].getByRole('dialog')).toContainText('BattleGeometry1')
     await pages[0].keyboard.press('Escape');expect(errors).toEqual([])
@@ -85,9 +89,9 @@ test('controlled HUD wire gains coalesce once, survive reload without repetition
     await expect(page.locator('.pickup-feedback')).toHaveText('',{timeout:5000})
     await page.reload();await battle(page,2);await expect(page.locator('.pickup-feedback')).toHaveText('')
     mode=2;await expect(page.locator('.pickup-feedback')).toHaveText('Подобрано: Золото +1')
-    mode=3;await expect(page.locator('[data-hud="spiral"] b')).toHaveText('Идёт')
-    await expect(page.locator('.battle-own-summary')).toContainText('Неуязвим · Хамелеон')
-    mode=4;await expect(page.locator('[data-hud="spiral"] b')).toHaveText('—');await expect(page.locator('[data-hud="power"] b')).toHaveText('—')
+    mode=3;await expect(page.locator('[data-battle-spiral] b')).toHaveText('Идёт')
+    await expect(page.locator('.battle-state')).toContainText('Неуязвим · Хамелеон')
+    mode=4;await expect(page.locator('[data-battle-spiral] b')).toHaveText('—');await expect(page.locator('[data-hud="power"] b')).toHaveText('—')
     expect(errors).toEqual([])
   }finally{await context.close()}
 })

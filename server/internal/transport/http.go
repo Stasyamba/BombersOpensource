@@ -18,6 +18,9 @@ type HTTPRoutes struct {
 	ReleaseQuick     http.HandlerFunc
 	Health           http.HandlerFunc
 	Login            http.HandlerFunc
+	ProviderLogin    http.HandlerFunc
+	PaymentOffers    http.HandlerFunc
+	PaymentConfirm   http.HandlerFunc
 	State            http.HandlerFunc
 	Ready            http.HandlerFunc
 	Arena            http.HandlerFunc
@@ -26,6 +29,7 @@ type HTTPRoutes struct {
 	QuickRoom        http.HandlerFunc
 	CancelQuick      http.HandlerFunc
 	JoinRoom         http.HandlerFunc
+	RoomInvitation   http.HandlerFunc
 	LeaveRoom        http.HandlerFunc
 	Catalog          http.HandlerFunc
 	Purchase         http.HandlerFunc
@@ -54,6 +58,13 @@ func NewHTTP(routes HTTPRoutes) http.Handler {
 	}
 	register := func(prefix string) {
 		mux.HandleFunc("POST "+prefix+"/login", routes.Login)
+		if routes.ProviderLogin != nil {
+			mux.HandleFunc("POST "+prefix+"/login/provider", routes.ProviderLogin)
+		}
+		if routes.PaymentOffers != nil {
+			mux.HandleFunc("GET "+prefix+"/payments/offers", routes.PaymentOffers)
+			mux.HandleFunc("POST "+prefix+"/payments/confirm", routes.PaymentConfirm)
+		}
 		if routes.ItemSelection != nil {
 			mux.HandleFunc("POST "+prefix+"/item-selection", routes.ItemSelection)
 		}
@@ -79,6 +90,9 @@ func NewHTTP(routes HTTPRoutes) http.Handler {
 			mux.HandleFunc("POST "+prefix+"/rooms/quick/cancel", routes.CancelQuick)
 		}
 		mux.HandleFunc("POST "+prefix+"/rooms/join", routes.JoinRoom)
+		if routes.RoomInvitation != nil {
+			mux.HandleFunc("POST "+prefix+"/rooms/invitation", routes.RoomInvitation)
+		}
 		mux.HandleFunc("POST "+prefix+"/rooms/leave", routes.LeaveRoom)
 		mux.HandleFunc("GET "+prefix+"/catalog", routes.Catalog)
 		mux.HandleFunc("POST "+prefix+"/purchase", routes.Purchase)

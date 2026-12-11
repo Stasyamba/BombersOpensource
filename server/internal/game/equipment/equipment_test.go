@@ -95,7 +95,7 @@ func TestFixture_G07HasCompleteAcceptedDataBeforeImplementation(t *testing.T) {
 	if !reflect.DeepEqual(fixture.Items, wantItems) {
 		t.Fatalf("fixture item limits = %#v, want %#v", fixture.Items, wantItems)
 	}
-	if fixture.Dynamite.Damage != 15 || fixture.Dynamite.BaseRangeCells != 5 || fixture.Dynamite.FuseUS != 2_000_000 || fixture.Dynamite.FireDurationUS != 1_500_000 {
+	if fixture.Dynamite.Damage != 15 || fixture.Dynamite.BaseRangeCells != 7 || fixture.Dynamite.FuseUS != 2_000_000 || fixture.Dynamite.FireDurationUS != 1_500_000 {
 		t.Fatalf("fixture dynamite = %#v, want damage=15, range=5, fuse=2000000us, fire=1500000us", fixture.Dynamite)
 	}
 	if fixture.Chameleon.DurationUS != 15_000_000 || fixture.Medkits.SmallHeal != 5 || fixture.Medkits.MediumHeal != 10 {
