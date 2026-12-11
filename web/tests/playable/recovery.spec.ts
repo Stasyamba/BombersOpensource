@@ -1,19 +1,25 @@
 import { fundTestProfile } from './economy-fixtures'
-import { selectShopItem } from './rooms-helpers'
-import { selectBattleItem } from './rooms-helpers'
-import { openGear, openRooms } from './rooms-helpers'
 import { execFile } from 'node:child_process'
 import { monitorEventLoopDelay } from 'node:perf_hooks'
 import { promisify } from 'node:util'
 import { expect, test, type BrowserContext, type Page, type WebSocketRoute } from '@playwright/test'
-import { battle, createRoom, groupRoom, roomAPI } from './rooms-helpers'
+import { battle, closePanels, confirmForfeit, createRoom, equipShopItem, groupRoom, openGear, openRooms, roomAPI, roomState, selectShopItem } from './rooms-helpers'
+import { expectLoggedIn, login, submitNickname } from './ui-helpers'
 
-async function login(page: Page, name: string) {
-  await page.goto('/')
-  await page.getByLabel('Имя игрока', { exact: true }).fill(name)
-  await page.getByRole('button', { name: 'Войти', exact: true }).click()
-  await expect(page.locator('.profile')).toContainText(name)
+async function purchaseAndEquip(page: Page, nickname: string, code: 'smoke' | 'dynamite') {
+  fundTestProfile(nickname, { crystals: 1 })
+  await openGear(page)
+  await page.locator('.shop-exchange summary').click()
+  await page.locator('[data-offer="small-gold"]').getByRole('button').click()
+  await expect(page.locator('.shop-balance')).toContainText('100 золота')
+  await selectShopItem(page, code)
+  await page.locator(`[data-offer="${code}"]`).getByRole('button', { name: 'Купить', exact: true }).click()
+  await expect(page.locator(`[data-offer="${code}"]`)).toContainText('1 применение за матч')
+  await equipShopItem(page, code)
+  await closePanels(page)
 }
+
+const result = (page: Page) => page.getByRole('region', { name: 'Итоги матча', exact: true })
 
 type Frame = { type: string; match_id: string; sequence: number; phase: string; players: { name: string; x: number; y: number; health: number; alive: boolean; held: string[] }[]; equipment: { items: { code: string; uses: number }[] } }
 async function transport(context: BrowserContext) {
@@ -70,21 +76,26 @@ test('temporary HTTP failure retains the profile and catalog retries after its f
   })
   await login(page, 'RecoveryCatalog')
   await openGear(page)
-  await expect(page.locator('.content-panel')).toBeVisible({ timeout: 5000 })
+  await expect(page.getByRole('region', { name: 'Магазин', exact: true })).toBeVisible()
   expect(catalogRequests).toBe(2)
+  await closePanels(page)
   let failures = 0
   await page.route('**/api/state', async route => {
     if (++failures <= 2) await route.fulfill({ status: 503, contentType: 'application/json', body: JSON.stringify({ error: 'Временный сбой хранилища.', code: 'session_unavailable' }) })
     else await route.continue()
   })
-  await expect(page.getByRole('status', { name: 'Состояние соединения' })).toContainText('Сервер временно недоступен')
-  await expect(page.locator('.profile')).toContainText('RecoveryCatalog')
+  const outage = page.getByRole('alert').filter({ hasText: 'Временный сбой хранилища.' })
+  await expect(outage).toBeVisible()
+  await expectLoggedIn(page, 'RecoveryCatalog')
   await expect(page.locator('#nick')).toHaveCount(0)
-  await expect(page.getByRole('status', { name: 'Состояние соединения' })).toHaveCount(0)
+  await expect(outage).toHaveCount(0)
   failures = 0
+  const relogins: string[] = []
+  page.on('request', request => { if (request.url().endsWith('/api/login')) relogins.push(request.url()) })
   await page.reload()
   await expect(page.getByRole('status', { name: 'Состояние соединения' })).toContainText('Сервер временно недоступен')
-  await expect(page.locator('.profile')).toContainText('RecoveryCatalog')
+  await expectLoggedIn(page, 'RecoveryCatalog')
+  expect(relogins).toEqual([])
   await expect(page.locator('#nick')).toHaveCount(0)
   expect(await stored('RecoveryCatalog')).toMatchObject({ crystals: 0, active_sessions: 1 })
 })
@@ -95,21 +106,16 @@ test('short disconnect preserves the live match, damage and spent item; reload a
     const link = await transport(firstContext)
     const first = await firstContext.newPage(), second = await secondContext.newPage()
     await login(first, 'RecoveryAlpha'); await login(second, 'RecoveryBravo')
-    fundTestProfile('RecoveryAlpha',{crystals:1})
-    await openGear(first)
-    await first.locator('.resource-offers summary').click()
-    await first.locator('[data-offer="small-gold"] button').click()
-    await expect(first.locator('.content-heading')).toContainText('100 золота')
-    await selectShopItem(first, 'smoke')
-    await first.locator('[data-offer="smoke"] button').click()
-    await expect(first.locator('[data-offer="smoke"]')).toContainText('1/3 применений')
+    await purchaseAndEquip(first, 'RecoveryAlpha', 'smoke')
     await groupRoom([first, second])
     for (const page of [first, second]) await page.getByRole('button', { name: 'Готов', exact: true }).click()
     await battle(first, 2); await battle(second, 2)
-    await selectBattleItem(first, 'smoke')
-    await expect(first.locator('[data-item="smoke"]')).toHaveAttribute('aria-pressed', 'true')
+    const kit = first.locator('.battle-item')
+    await expect(kit).toHaveAttribute('data-item-state', 'ready')
+    await expect(kit).toContainText('Дым')
     await first.getByRole('button', { name: 'Применить предмет', exact: true }).click()
-    await expect(first.locator('[data-item="smoke"]')).toContainText('0/1')
+    await expect(kit).toHaveAttribute('data-item-state', 'exhausted')
+    await expect(kit).toContainText('0/1')
     await first.bringToFront(); await first.keyboard.press('Space')
     await expect(first.locator('[data-hud="health"]')).toContainText('10/15', { timeout: 5000 })
     const matchID = link.frame()!.match_id
@@ -122,7 +128,8 @@ test('short disconnect preserves the live match, damage and spent item; reload a
     await link.disconnect()
     await expect(first.locator('.game')).toHaveAttribute('data-connection', 'offline')
     await expect(first.getByRole('status', { name: 'Состояние соединения' })).toContainText('Отключение не ставит матч на паузу')
-    await expect(first.getByRole('button', { name: 'Применить предмет', exact: true })).toBeDisabled()
+    await expect(first.getByRole('button', { name: 'Бомба', exact: true })).toBeDisabled()
+    await expect(kit.getByRole('button', { name: 'Применить предмет', exact: true })).toHaveCount(0)
     const bombsSent = link.sent.filter(value => value.type === 'bomb').length
     await first.keyboard.up(key); await first.keyboard.press('Space'); await first.keyboard.press('KeyX')
     await first.screenshot({ path: info.outputPath('offline-last-state.png'), fullPage: true })
@@ -133,7 +140,8 @@ test('short disconnect preserves the live match, damage and spent item; reload a
     expect(link.frame()?.match_id).toBe(matchID)
     expect(link.sent.filter(value => value.type === 'bomb').length).toBe(bombsSent)
     await expect(first.locator('[data-hud="health"]')).toContainText('10/15')
-    await expect(first.locator('[data-item="smoke"]')).toContainText('0/1')
+    await expect(kit).toHaveAttribute('data-item-state', 'exhausted')
+    await expect(kit).toContainText('0/1')
     expect(await stored('RecoveryAlpha')).toEqual(before)
     await first.reload()
     await expect(first.locator('.game')).toHaveAttribute('data-connection', 'connected')
@@ -153,6 +161,22 @@ test('short disconnect preserves the live match, damage and spent item; reload a
     expect(link.frame()?.match_id).toBe(matchID)
     await expect(duplicate.locator('[data-hud="health"]')).toContainText('10/15')
     expect(await stored('RecoveryAlpha')).toEqual(before)
+
+    const blocked = await firstContext.newPage()
+    await blocked.addInitScript(value => sessionStorage.setItem('bombers-playable-tab-context', value!), tabID)
+    await blocked.goto('/')
+    await expect(blocked.locator('.game')).toHaveAttribute('data-connection', 'conflict')
+    await expect(duplicate.locator('.game')).toHaveAttribute('data-connection', 'connected')
+    await confirmForfeit(second)
+    await expect(result(blocked).getByRole('heading', { name: 'Победа', exact: true })).toBeVisible({ timeout: 8_000 })
+    await expect(blocked.locator('[data-result-match]')).toHaveAttribute('data-result-match', matchID)
+    await result(blocked).getByRole('button', { name: 'В комнату', exact: true }).click()
+    const [ready] = await Promise.all([
+      blocked.waitForResponse(response => response.url().endsWith('/api/ready') && response.request().method() === 'POST'),
+      blocked.getByRole('button', { name: 'Готов', exact: true }).click(),
+    ])
+    expect(ready.status()).toBe(200)
+    await expect(blocked.getByRole('button', { name: 'Готовность принята', exact: true })).toBeVisible()
   } finally { await firstContext.close(); await secondContext.close() }
 })
 
@@ -163,19 +187,13 @@ test('death during a short disconnect returns as a spectator without revival or 
     const pages = await Promise.all(contexts.map(context => context.newPage()))
     const [dead, survivor] = pages
     for (const [index, page] of pages.entries()) await login(page, ['RecoveryDead', 'RecoveryAlive', 'RecoveryThird'][index])
-    fundTestProfile('RecoveryDead',{crystals:1})
-    await openGear(dead)
-    await dead.locator('.resource-offers summary').click()
-    await dead.locator('[data-offer="small-gold"] button').click()
-    await expect(dead.locator('.content-heading')).toContainText('100 золота')
-    await selectShopItem(dead, 'dynamite')
-    await dead.locator('[data-offer="dynamite"] button').click()
-    await expect(dead.locator('[data-offer="dynamite"]')).toContainText('1/5 применений')
+    await purchaseAndEquip(dead, 'RecoveryDead', 'dynamite')
     await groupRoom(pages)
     for (const page of pages) await page.getByRole('button', { name: 'Готов', exact: true }).click()
     await battle(dead, 3)
-    await selectBattleItem(dead, 'dynamite')
-    await expect(dead.locator('[data-item="dynamite"]')).toHaveAttribute('aria-pressed', 'true')
+    const kit = dead.locator('.battle-item')
+    await expect(kit).toHaveAttribute('data-item-state', 'ready')
+    await expect(kit).toContainText('Динамит')
     await dead.getByRole('button', { name: 'Применить предмет', exact: true }).click()
     await expect(dead.locator('.dynamite')).toBeVisible()
     const match = link.frame()!.match_id
@@ -183,11 +201,12 @@ test('death during a short disconnect returns as a spectator without revival or 
     await expect(survivor.locator('.hero-dead', { hasText: 'RecoveryDead' })).toBeVisible({ timeout: 6000 })
     await link.reconnect()
     await expect(dead.locator('.game')).toHaveAttribute('data-connection', 'connected')
-    await expect(dead.locator('.spectator-notice')).toContainText('Герой погиб')
-    await expect(dead.getByRole('button', { name: 'Применить предмет', exact: true })).toBeDisabled()
+    await expect(dead.getByRole('status', { name: 'Наблюдение', exact: true })).toContainText('Вы выбыли')
+    await expect(kit.getByRole('button', { name: 'Применить предмет', exact: true })).toHaveCount(0)
     expect(link.frame()?.match_id).toBe(match)
     expect(link.frame()?.players.find(player => player.name === 'RecoveryDead')?.alive).toBe(false)
-    await expect(dead.locator('[data-item="dynamite"]')).toContainText('0/1')
+    await expect(kit).toHaveAttribute('data-item-state', 'exhausted')
+    await expect(kit).toContainText('0/1')
     await dead.screenshot({ path: info.outputPath('reconnected-spectator.png'), fullPage: true })
   } finally { for (const context of contexts) await context.close() }
 })
@@ -273,6 +292,8 @@ test('over 30 seconds without HTTP or WS expires the session: prestart refund an
     await groupRoom([lost, winner])
     for (const page of [lost, winner]) await page.getByRole('button', { name: 'Готов', exact: true }).click()
     await battle(lost, 2)
+    await expect.poll(() => live.frame()?.match_id).toBeTruthy()
+    const matchID = live.frame()!.match_id
     record({ type: 'disconnect' })
     await prestart.disconnect(); await live.disconnect()
     await expect.poll(async () => (await stored('RecoveryWaiting')).active_sessions, { timeout: 36_000, intervals: [1000] }).toBe(0)
@@ -281,12 +302,15 @@ test('over 30 seconds without HTTP or WS expires the session: prestart refund an
     expect(await stored('RecoveryExpired')).toMatchObject({ energy: 37, reserved: 0, crystals: 0, experience: 0 })
     record({ type: 'expiry-observed', lost: await stored('RecoveryExpired') })
     try {
-      await expect(winner.locator('[data-result-player="RecoveryExpired"] [data-result-xp]')).toHaveText('+0', { timeout: 8000 })
-      record({ type: 'results-visible' })
+      await expect(result(winner).getByRole('heading', { name: 'Победа', exact: true })).toBeVisible({ timeout: 8000 })
+      const saved = await roomAPI(winner, `/api/results/${matchID}`)
+      expect(saved.status).toBe(200)
+      expect(saved.body.participants).toEqual(expect.arrayContaining([expect.objectContaining({ nickname: 'RecoveryExpired', outcome: 'technical_defeat', xp: 0 })]))
+      record({ type: 'results-visible', matchID })
     } catch (error) {
       record({ type: 'assertion-failed', frame: latestWinnerFrame, state: await roomAPI(winner, '/api/state'),
         dom: await winner.evaluate(() => ({ phase: document.querySelector('.game')?.getAttribute('data-phase'), connection: document.querySelector('.game')?.getAttribute('data-connection'),
-          visibility: document.visibilityState, resultRows: document.querySelectorAll('[data-result-player]').length, now: Date.now() })) })
+          visibility: document.visibilityState, resultMatch: document.querySelector('[data-result-match]')?.getAttribute('data-result-match'), now: Date.now() })) })
       throw error
     }
     await prestart.reconnect(); await live.reconnect()
@@ -295,12 +319,13 @@ test('over 30 seconds without HTTP or WS expires the session: prestart refund an
       await expect(page.getByRole('status')).toContainText('Сессия завершена')
     }
     await lost.screenshot({ path: info.outputPath('expired-session.png'), fullPage: true })
-    await login(lost, 'RecoveryExpired')
-    await expect(lost.locator('[data-result-player="RecoveryExpired"] [data-result-xp]')).toHaveText('+0')
+    expect(await submitNickname(lost, 'RecoveryExpired')).toBe(200)
+    await expect(result(lost).getByRole('heading', { name: 'Техническое поражение', exact: true })).toBeVisible()
+    expect((await roomState(lost)).last_result).toMatchObject({ match_id: matchID, outcome: 'technical_defeat', xp: 0 })
     expect(await stored('RecoveryExpired')).toMatchObject({ crystals: 0, experience: 0, active_sessions: 1 })
     await login(waiting, 'RecoveryWaiting')
     await openRooms(waiting)
-    await expect(waiting.getByRole('heading', { name: 'Игровые комнаты', exact: true })).toBeVisible()
+    await expect(waiting.getByRole('region', { name: 'Список комнат', exact: true })).toBeVisible()
     expect((await roomAPI(waiting, '/api/state')).body.last_result).toBeFalsy()
     expect(await stored('RecoveryWaiting')).toMatchObject({ energy: 40, reserved: 0, crystals: 0, active_sessions: 1 })
   } finally {

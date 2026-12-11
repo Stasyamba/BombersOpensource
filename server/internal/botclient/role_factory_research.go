@@ -3,9 +3,11 @@
 package botclient
 
 import (
+	"runtime/debug"
+	"strings"
+
 	"github.com/Stasyamba/BombersOpensource/server/internal/botbehavior"
 	"github.com/Stasyamba/BombersOpensource/server/internal/botcontrol"
-	"strings"
 )
 
 func (controller *OfflineController) ActivatedRole(binding botcontrol.PreviewBinding) (RoleActivation, error) {
@@ -101,4 +103,16 @@ func (controller *OfflineController) InstalledPotentialPolicy() (botbehavior.Pot
 		return botbehavior.PotentialNonlinearDefinition{}, "", botcontrol.ErrPreviewIncompatible
 	}
 	return controller.control.previewFacts.InstalledPotentialDefinition()
+}
+
+func roleClientBuild() map[string]string {
+	result := map[string]string{}
+	if info, ok := debug.ReadBuildInfo(); ok {
+		for _, value := range info.Settings {
+			if value.Key == "vcs.revision" || value.Key == "vcs.modified" || value.Key == "-tags" {
+				result[value.Key] = value.Value
+			}
+		}
+	}
+	return result
 }

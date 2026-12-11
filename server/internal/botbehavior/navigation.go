@@ -563,25 +563,20 @@ func chooseSupportItem(o Observation, player Player, current Cell, field *hazard
 	return "", false
 }
 
-func chooseWeaponItem(o Observation, player Player, current, target Cell, field *hazards, memory Memory, crateUseful bool) (Intent, Memory, bool) {
-	return chooseWeaponItemConfigured(o, player, current, target, field, memory, crateUseful, "")
-}
-
 func chooseWeaponItemConfigured(o Observation, player Player, current, target Cell, field *hazards, memory Memory, crateUseful bool, excluded string) (Intent, Memory, bool) {
 	if memory.Bombed || field.danger[current] != 0 || field.tiles[current] != "floor" || !placementCentered(player, current) {
 		return Intent{}, memory, false
 	}
-	dynamiteRange := ownDynamiteRange(player)
-	if excluded != "dynamite" && (field.clearBlastLine(current, target, dynamiteRange) || crateUseful) && itemReady(o, &memory, "dynamite") {
+	if excluded != "dynamite" && (field.dynamiteHits(current, target) || crateUseful) && itemReady(o, &memory, "dynamite") {
 		withDynamite := field.clone()
-		withDynamite.addBomb(current, dynamiteRange)
+		withDynamite.addDynamite(current)
 		if escape, ok := withDynamite.escapeForPlacement(current, len(field.tiles), player, memory.LastDirection, &memory, field); ok && !field.imminentDanger(player, escape) {
 			intent, next := move(current, escape, withDynamite, memory, false)
 			intent.Item = "dynamite"
 			next.Bombed = true
 			next.LastBombCell = current
 			next.PendingTicks = pendingBombDecisions
-			next.PendingPowerCells = dynamiteRange
+			next.PendingPowerCells = 0
 			next.PendingDynamite = true
 			next.BombIssuedAtUS = max(1, o.AtUS)
 			markItem(o, &next, "dynamite")
@@ -617,13 +612,7 @@ func Urgent(o Observation, memory Memory) bool {
 	field.addPublicHazards(o)
 	pendingBomb := memory.Bombed && (o.AtUS > 0 && memory.BombIssuedAtUS > 0 && o.AtUS-memory.BombIssuedAtUS <= 2_500_000 || o.AtUS == 0 && memory.PendingTicks > 0)
 	if pendingBomb && !field.bombs[memory.LastBombCell] {
-		power := memory.PendingPowerCells
-		if memory.PendingDynamite {
-			power = ownDynamiteRange(self)
-		} else if power <= 0 {
-			power = self.OrdinaryPowerCells
-		}
-		field.addBomb(memory.LastBombCell, power)
+		field.addPendingBomb(memory, self)
 	}
 	if memory.Aligning {
 		return true

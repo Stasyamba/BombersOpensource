@@ -186,12 +186,31 @@ func (s *Store) Start(ctx context.Context, input StartInput) (StartReceipt, erro
 	if err != nil {
 		return StartReceipt{}, err
 	}
+	return startReceiptFromEffect(input, receipt)
+}
+
+// ResolveStart reads and validates the receipt for the original start intent.
+func (s *Store) ResolveStart(ctx context.Context, input StartInput) (StartReceipt, error) {
+	if s == nil || s.operations == nil || !validStartInput(input) {
+		return StartReceipt{}, operation.ErrInvalidEffect
+	}
+	receipt, err := s.operations.ResolveEffect(ctx, input.Operation.OperationKey)
+	if errors.Is(err, operation.ErrInvalidEffect) {
+		return StartReceipt{}, fmt.Errorf("%w: invalid stored start receipt", operation.ErrOutcomeUnknown)
+	}
+	if err != nil {
+		return StartReceipt{}, err
+	}
+	return startReceiptFromEffect(input, receipt)
+}
+
+func startReceiptFromEffect(input StartInput, receipt operation.EffectReceipt) (StartReceipt, error) {
 	var outcome startOutcome
 	if err := json.Unmarshal(receipt.Outcome, &outcome); err != nil {
-		return StartReceipt{}, fmt.Errorf("decode start outcome: %w", err)
+		return StartReceipt{}, fmt.Errorf("%w: decode start outcome: %v", operation.ErrOutcomeUnknown, err)
 	}
 	if outcome.MatchID != input.MatchID || outcome.MapCode != input.MapCode || !outcome.StartedAt.Equal(input.StartedAt) {
-		return StartReceipt{}, operation.ErrInvalidEffect
+		return StartReceipt{}, fmt.Errorf("%w: start receipt differs from original intent", operation.ErrOutcomeUnknown)
 	}
 	return StartReceipt{MatchID: outcome.MatchID, MapCode: outcome.MapCode, StartedAt: outcome.StartedAt, Operation: receipt}, nil
 }

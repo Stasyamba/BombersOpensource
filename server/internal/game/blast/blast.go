@@ -44,7 +44,7 @@ type Source struct {
 }
 
 // PreparedCell is the pre-group, public map fact relevant to ray traversal.
-// A crate remains a blocker for every source in the same Request.
+// A crate or stone remains a blocker for every source in the same Request.
 type PreparedCell struct {
 	Cell geometry.Cell
 	Kind mapstate.CellKind
@@ -76,10 +76,9 @@ type Fire struct {
 	ExpiresAtUS int64
 }
 
-// CrateDestruction asks the caller to keep a crate blocked through
-// ExpiresAtUS, then reveal it once. SourceIDs records every same-group source
-// that reached the original crate.
-type CrateDestruction struct {
+// TileDestruction opens a crate or stone when the fire expires.
+// SourceIDs records each same-group source that hit the original obstacle.
+type TileDestruction struct {
 	ID          string
 	Cell        geometry.Cell
 	SourceIDs   []string
@@ -90,7 +89,7 @@ type CrateDestruction struct {
 // Request, schedules work, or applies damage.
 type Result struct {
 	Fires        []Fire
-	Destructions []CrateDestruction
+	Destructions []TileDestruction
 }
 
 // Resolve calculates one already-selected simultaneous explosion group from a
@@ -114,24 +113,27 @@ func Resolve(request Request) (Result, error) {
 	}
 
 	fires := make([]Fire, 0, len(sources))
-	destructions := make(map[geometry.Cell]*crateDestruction)
+	destructions := make(map[geometry.Cell]*tileDestruction)
 	for _, source := range sources {
+		if source.Kind == SourceDynamite && arena[source.Cell] == mapstate.CellDeadlyWall {
+			continue
+		}
 		expiresAtUS, ok := expiry(request.AtUS, source.Kind)
 		if !ok {
 			return Result{}, ErrInvalidTime
 		}
 
-		cells, crates := trace(source, arena)
+		cells, obstacles := trace(source, arena)
 		fires = append(fires, Fire{
 			ID:          request.GroupID + "/fire/" + source.ID,
 			SourceID:    source.ID,
 			Cells:       cells,
 			ExpiresAtUS: expiresAtUS,
 		})
-		for _, cell := range crates {
+		for _, cell := range obstacles {
 			destruction := destructions[cell]
 			if destruction == nil {
-				destruction = &crateDestruction{sourceIDs: make(map[string]struct{})}
+				destruction = &tileDestruction{sourceIDs: make(map[string]struct{})}
 				destructions[cell] = destruction
 			}
 			destruction.sourceIDs[source.ID] = struct{}{}
@@ -143,7 +145,7 @@ func Resolve(request Request) (Result, error) {
 
 	result := Result{
 		Fires:        fires,
-		Destructions: make([]CrateDestruction, 0, len(destructions)),
+		Destructions: make([]TileDestruction, 0, len(destructions)),
 	}
 	for cell, destruction := range destructions {
 		sourceIDs := make([]string, 0, len(destruction.sourceIDs))
@@ -151,7 +153,7 @@ func Resolve(request Request) (Result, error) {
 			sourceIDs = append(sourceIDs, sourceID)
 		}
 		sort.Strings(sourceIDs)
-		result.Destructions = append(result.Destructions, CrateDestruction{
+		result.Destructions = append(result.Destructions, TileDestruction{
 			ID:          destructionID(request.GroupID, cell),
 			Cell:        cell,
 			SourceIDs:   sourceIDs,
@@ -164,16 +166,12 @@ func Resolve(request Request) (Result, error) {
 	return result, nil
 }
 
-type arenaCell struct {
-	kind mapstate.CellKind
-}
-
-type crateDestruction struct {
+type tileDestruction struct {
 	sourceIDs   map[string]struct{}
 	expiresAtUS int64
 }
 
-func preparedArena(input PreparedArena) (map[geometry.Cell]arenaCell, error) {
+func preparedArena(input PreparedArena) (map[geometry.Cell]mapstate.CellKind, error) {
 	if input.WidthCells <= 0 || input.HeightCells <= 0 || input.WidthCells > math.MaxInt64/input.HeightCells {
 		return nil, ErrInvalidArena
 	}
@@ -182,7 +180,7 @@ func preparedArena(input PreparedArena) (map[geometry.Cell]arenaCell, error) {
 		return nil, ErrInvalidArena
 	}
 
-	arena := make(map[geometry.Cell]arenaCell, len(input.Cells))
+	arena := make(map[geometry.Cell]mapstate.CellKind, len(input.Cells))
 	for _, cell := range input.Cells {
 		if cell.Cell.Col < 0 || cell.Cell.Col >= input.WidthCells || cell.Cell.Row < 0 || cell.Cell.Row >= input.HeightCells || !validCellKind(cell.Kind) {
 			return nil, ErrInvalidArena
@@ -190,12 +188,12 @@ func preparedArena(input PreparedArena) (map[geometry.Cell]arenaCell, error) {
 		if _, duplicate := arena[cell.Cell]; duplicate {
 			return nil, ErrInvalidArena
 		}
-		arena[cell.Cell] = arenaCell{kind: cell.Kind}
+		arena[cell.Cell] = cell.Kind
 	}
 	return arena, nil
 }
 
-func preparedSources(input []Source, arena map[geometry.Cell]arenaCell) ([]Source, error) {
+func preparedSources(input []Source, arena map[geometry.Cell]mapstate.CellKind) ([]Source, error) {
 	sources := append([]Source(nil), input...)
 	seen := make(map[string]struct{}, len(sources))
 	for _, source := range sources {
@@ -238,25 +236,36 @@ func expiry(atUS int64, kind SourceKind) (int64, bool) {
 	return atUS + durationUS, true
 }
 
-func trace(source Source, arena map[geometry.Cell]arenaCell) ([]geometry.Cell, []geometry.Cell) {
+var blastDirections = [...]geometry.Cell{{Row: -1}, {Col: -1}, {Col: 1}, {Row: 1}}
+
+func trace(source Source, arena map[geometry.Cell]mapstate.CellKind) ([]geometry.Cell, []geometry.Cell) {
 	seen := map[geometry.Cell]struct{}{source.Cell: {}}
-	crates := make([]geometry.Cell, 0, 4)
-	for _, direction := range []geometry.Cell{{Row: -1}, {Col: -1}, {Col: 1}, {Row: 1}} {
-		current := source.Cell
-		for steps := 0; steps < source.RangeCells; steps++ {
-			next, ok := move(current, direction)
-			if !ok {
-				break
+	obstacles := make([]geometry.Cell, 0, 4)
+	if source.Kind == SourceDynamite {
+		for _, cell := range DynamiteCells(source.Cell, source.RangeCells, arena) {
+			seen[cell] = struct{}{}
+			if kind := arena[cell]; cell != source.Cell && (kind == mapstate.CellCrate || kind == mapstate.CellHardWall) {
+				obstacles = append(obstacles, cell)
 			}
-			cell, exists := arena[next]
-			if !exists || cell.kind == mapstate.CellHardWall || cell.kind == mapstate.CellDeadlyWall {
-				break
-			}
-			seen[next] = struct{}{}
-			current = next
-			if cell.kind == mapstate.CellCrate {
-				crates = append(crates, next)
-				break
+		}
+	} else {
+		for _, direction := range blastDirections {
+			current := source.Cell
+			for steps := 0; steps < source.RangeCells; steps++ {
+				next, ok := move(current, direction)
+				if !ok {
+					break
+				}
+				cell, exists := arena[next]
+				if !exists || cell == mapstate.CellHardWall || cell == mapstate.CellDeadlyWall {
+					break
+				}
+				seen[next] = struct{}{}
+				current = next
+				if cell == mapstate.CellCrate {
+					obstacles = append(obstacles, next)
+					break
+				}
 			}
 		}
 	}
@@ -266,8 +275,8 @@ func trace(source Source, arena map[geometry.Cell]arenaCell) ([]geometry.Cell, [
 		cells = append(cells, cell)
 	}
 	sort.Slice(cells, func(left, right int) bool { return rowMajorLess(cells[left], cells[right]) })
-	sort.Slice(crates, func(left, right int) bool { return rowMajorLess(crates[left], crates[right]) })
-	return cells, crates
+	sort.Slice(obstacles, func(left, right int) bool { return rowMajorLess(obstacles[left], obstacles[right]) })
+	return cells, obstacles
 }
 
 func move(cell, direction geometry.Cell) (geometry.Cell, bool) {

@@ -331,7 +331,7 @@ type r1PickupEntry struct {
 func TestD97WorldBaselinePreservesUnaffectedR1Physics(t *testing.T) {
 	manifest := loadR1Manifest(t)
 	initials := loadR1Initials(t)
-	golden := d97ManualExpected(loadR1Golden(t))
+	golden := currentRulesExpected(r1SingleItemExpected(loadR1Golden(t)))
 	validateR1Manifest(t, manifest)
 	validateR1Initials(t, manifest, initials)
 	if manifest.Version != "server-refactor-r1/scenarios-v3" || manifest.TimeUnit != "match-relative integer microseconds" || manifest.BaselineSHA != r1BaselineSourceSHA || golden.Version != manifest.Version || golden.BaselineSHA != manifest.BaselineSHA {
@@ -513,7 +513,7 @@ func r1JSONPointer(value any, pointer string) (any, bool) {
 // deferred-effect boundaries and prove that the production golden matcher
 // rejects each one.
 func TestR1WorldBaselineRejectsRealResultDefects(t *testing.T) {
-	manifest, golden := loadR1Manifest(t), d97ManualExpected(loadR1Golden(t))
+	manifest, golden := loadR1Manifest(t), currentRulesExpected(r1SingleItemExpected(loadR1Golden(t)))
 	byID := make(map[string]r1Scenario, len(manifest.Scenarios))
 	for _, scenario := range manifest.Scenarios {
 		byID[scenario.ID] = scenario
@@ -706,10 +706,10 @@ func r1StateFromInitial(t *testing.T, initial r1Initial) game.World {
 		if reveal.ID == "" || reveal.Bonus == "" {
 			t.Fatalf("invalid reveal=%#v", reveal)
 		}
-		if err := grid.StartCrateDestruction(reveal.Cell, reveal.ID); err != nil {
+		if err := grid.StartDestruction(reveal.Cell, reveal.ID); err != nil {
 			t.Fatal(err)
 		}
-		opened, err := grid.CompleteCrateDestruction(reveal.Cell, reveal.ID)
+		opened, err := grid.CompleteDestruction(reveal.Cell, reveal.ID)
 		if err != nil || !opened || mapCell(t, grid.PublicSnapshot(), reveal.Cell).Bonus != reveal.Bonus {
 			t.Fatalf("reveal=%#v opened=%v err=%v", reveal, opened, err)
 		}
@@ -941,7 +941,7 @@ func r1MapStateBenchmark(b *testing.B, players int) *mapstate.State {
 // Only the historical multi-type scenario changes under D97. This expectation
 // is derived from the rule, not captured from the new engine. All other 12
 // scenarios and every non-equipment field keep the exact historical oracle.
-func d97ManualExpected(old r1Baseline) r1Baseline {
+func r1SingleItemExpected(old r1Baseline) r1Baseline {
 	observations := old.Outputs["smoke_and_chameleon"]
 	for step := 1; step < len(observations); step++ {
 		observations[step].Items[0] = observations[0].Items[0]
@@ -953,6 +953,26 @@ func d97ManualExpected(old r1Baseline) r1Baseline {
 		for _, command := range commands {
 			observations[step].Rejected = append(observations[step].Rejected, r1Rejection{Command: command, Player: "anna", Reason: equipment.ErrNotEquipped.Error()})
 		}
+	}
+	return old
+}
+
+// The original fuse and charge recovery scenario now has two additional stub
+// hits on crates beside an open north-west corridor. Its other observations
+// and the historical capture are retained.
+func currentRulesExpected(old r1Baseline) r1Baseline {
+	observations := old.Outputs["dynamite_and_charge_recovery"]
+	for step := range observations {
+		for index := range observations[step].Dynamites {
+			observations[step].Dynamites[index].Range = 7
+		}
+		for index := range observations[step].Items[0].Actions {
+			observations[step].Items[0].Actions[index].Result.Dynamite.Range = 7
+		}
+	}
+	observations[1].Map.Special[0].Cells = []geometry.Cell{
+		{}, {Col: 1}, {Col: 2}, {Col: 3}, {Col: 4}, {Row: 1}, {Col: 3, Row: 1},
+		{Row: 2}, {Row: 3}, {Col: 1, Row: 3}, {Row: 4},
 	}
 	return old
 }

@@ -1,0 +1,299 @@
+:root {
+  --app-frame-max: 1104px;
+  --app-frame-gutter: 32px;
+  --app-content-width: calc(min(100%, var(--app-frame-max)) - 2 * var(--app-frame-gutter));
+  scrollbar-gutter: stable both-edges;
+}
+
+body.arena-ui :is(.quick-home.original-home, .login.original-login, .quick-results, .game.original-game).app-frame {
+  box-sizing: border-box;
+  width: min(100%, var(--app-frame-max));
+  max-width: var(--app-frame-max);
+  margin-inline: auto;
+  padding-inline: var(--app-frame-gutter);
+}
+body.arena-ui .quick-home.app-frame {
+  --home-columns: minmax(0, 1.57fr) minmax(300px, 1fr);
+  --home-gap: 20px;
+  --home-scene: 314px;
+  min-height: 100dvh;
+  padding-bottom: 16px;
+}
+body.arena-ui .quick-home.app-frame .quick-header {
+  height: 64px;
+  min-height: 64px;
+  gap: 12px;
+}
+body.arena-ui .quick-header .arena-brand > span:last-child { display: inline; }
+body.arena-ui .quick-home.app-frame .quick-header > div > button {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+body.arena-ui .quick-home.app-frame .quick-header .profile-name { display: block; }
+.home-launch-pair {
+  display: grid;
+  grid-template-columns: var(--home-columns);
+  gap: var(--home-gap);
+  padding: 22px 0 4px;
+}
+body.arena-ui .quick-home .home-launch-action {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-width: 0;
+  min-height: 64px;
+  gap: 12px;
+  padding: 8px 20px;
+  font-size: 24px;
+  text-align: left;
+}
+.home-launch-label, .home-quick-price { white-space: nowrap; }
+.home-quick-energy {
+  display: grid;
+  justify-items: end;
+  gap: 2px;
+  padding-left: 12px;
+  border-left: 1px solid #563b234d;
+}
+.home-quick-price { font-size: 16px; line-height: 1.15; }
+.home-quick-price > span { font-size: 18px; }
+body.arena-ui .quick-home .home-quick-energy small {
+  color: var(--quick-accent-fg);
+  font: 500 12px/1.2 var(--gentle-text);
+  white-space: nowrap;
+}
+body.arena-ui .quick-home .home-launch-action:disabled .home-quick-energy small { color: var(--quick-muted); }
+body.arena-ui .quick-home.app-frame .quick-home-status {
+  min-height: 0;
+  block-size: 32px;
+}
+body.arena-ui .quick-home.app-frame .quick-home-status:focus-visible { outline-offset: -3px; }
+body.arena-ui .quick-home.app-frame .quick-home-layout { display: grid; grid-template-columns: var(--home-columns); gap: var(--home-gap); }
+body.arena-ui .quick-home.app-frame .arena-section-heading { min-height: 44px; margin-bottom: 8px; }
+body.arena-ui .quick-home.app-frame .quick-carousel { margin: 0; gap: 12px; }
+body.arena-ui .quick-home.app-frame .quick-location-card .location-preview { height: var(--home-scene); }
+
+.home-gear {
+  display: flex;
+  flex-direction: column;
+  min-height: var(--home-scene);
+  overflow: hidden;
+  background: var(--quick-surface);
+  border-radius: var(--gentle-panel-radius);
+}
+body.arena-ui .home-gear .arena-hero-stand {
+  display: flex;
+  flex: 1;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  height: auto;
+  min-height: 0;
+  padding: 12px;
+  border-radius: 0;
+  background: transparent;
+}
+.home-gear .arena-hero-stand::before { display: none; }
+body.arena-ui .home-gear .arena-hero-stand .quick-hero-art {
+  width: clamp(112px, 13vw, 164px);
+  height: clamp(112px, 13vw, 164px);
+}
+.home-gear .quick-hero-art::before {
+  position: absolute;
+  content: '';
+  inset: auto 10% 2px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--quick-bg);
+}
+.home-hero-summary { min-width: 0; }
+body.arena-ui .home-hero-summary h3 { font-size: 28px; margin: 0; }
+body.arena-ui .home-hero-summary > button {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  height: auto;
+  min-height: 44px;
+  padding: 0 2px;
+  text-align: left;
+}
+body.arena-ui .home-profile-link { text-decoration: none; overflow-wrap: anywhere; }
+body.arena-ui .quick-home.app-frame .home-item {
+  margin: 0 !important;
+  min-height: 72px;
+  border-width: 1px 0 0;
+  border-radius: 0 0 var(--gentle-panel-radius) var(--gentle-panel-radius);
+  background: transparent;
+}
+body.arena-ui .quick-home.app-frame .home-item:hover {
+  background: #254b50;
+}
+body.arena-ui .quick-home.app-frame .home-item:focus-visible { outline-offset: -4px; }
+.home-item-arrow { margin-left: auto; flex-shrink: 0; }
+.home-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-top: 20px;
+  padding-block: 6px;
+  border-top: 1px solid var(--quick-border);
+}
+body.arena-ui .quick-home .home-footer .quick-secondary {
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  min-height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+body.arena-ui .home-footer .quick-secondary > button,
+body.arena-ui .home-footer .home-audio-shortcut {
+  min-height: 44px;
+  padding: 0 10px;
+  font-size: 14px;
+  color: var(--quick-muted);
+}
+.home-audio-shortcuts { display: flex; gap: 4px; }
+body.arena-ui .home-footer .home-audio-shortcut {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  background: transparent;
+  border-color: transparent;
+}
+body.arena-ui .home-footer button:hover:not(:disabled) { color: var(--quick-fg); }
+body.arena-ui .home-audio-dialog .audio-channel .audio-toggle {
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 4px;
+  background: transparent;
+  border-color: transparent;
+}
+
+body.arena-ui .original-login.app-frame .login-layout {
+  width: 100%;
+  max-width: none;
+  min-height: 100dvh;
+  display: grid;
+  grid-template-columns: minmax(0, 360px) minmax(0, 1fr);
+  gap: 32px;
+  align-items: center;
+  padding-block: 24px;
+}
+body.arena-ui .original-login.app-frame .login-card { min-width: 0; padding: 0; }
+body.arena-ui .original-login.app-frame .login-preview {
+  min-height: clamp(420px, calc(100dvh - 112px), 720px);
+  margin: 0;
+  border-radius: var(--gentle-panel-radius);
+}
+body.arena-ui .app-wide-dialog:is(.quick-dialog, .quick-dialog.shop-dialog) {
+  width: var(--app-content-width);
+  max-width: var(--app-content-width);
+}
+
+body.arena-ui .quick-results.app-frame { grid-template-columns: minmax(0, 1fr) minmax(0, 50%); gap: 32px; }
+body.arena-ui .room-preparation .slot > div:not(.slot-portrait) {
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
+}
+body.arena-ui .room-preparation .slot:has(.room-slot-invite) {
+  display: grid;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+body.arena-ui .room-preparation .slot .room-slot-invite {
+  align-self: stretch;
+  width: 100%;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 8px;
+  padding: 16px 8px;
+  border: 1px dashed #8facaa;
+  border-radius: var(--gentle-panel-radius);
+  background: transparent;
+}
+body.arena-ui .room-preparation .slot .room-slot-invite:hover:not(:disabled) {
+  background: var(--quick-surface);
+  border-color: var(--quick-accent);
+}
+body.arena-ui .room-preparation .slot .room-slot-plus {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  background: var(--quick-surface);
+  color: var(--quick-accent);
+  font-size: 30px;
+  border-radius: var(--gentle-radius);
+}
+body.arena-ui .quick-dialog.invite-dialog { width: min(520px, var(--app-content-width)); }
+.invite-url-label { display: block; margin: 20px 0 6px; }
+body.arena-ui #room-invitation-url { width: 100%; font-size: 14px; text-overflow: ellipsis; }
+.invite-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+body.arena-ui .invite-dialog .invite-actions .quick-primary {
+  width: auto;
+  flex: 1 1 auto;
+  min-height: 48px;
+  font-size: 16px;
+}
+.invite-copy-status { min-height: 1.5em; }
+.invite-login-context, .invite-entry-status {
+  padding: 12px 14px;
+  border: 1px solid var(--quick-border);
+  border-radius: var(--gentle-radius);
+  background: var(--quick-surface);
+}
+.invite-login-context { margin-bottom: 24px; }
+body.arena-ui .invite-login-context button { margin-top: 8px; }
+.invite-entry-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-block: 8px;
+}
+#root > :is(.connection-banner, .invite-entry-status) {
+  width: var(--app-content-width);
+  margin-inline: auto;
+}
+.invite-login-context, .invite-room-caption, .quick-friends h1 { overflow-wrap: anywhere; }
+.invite-entry-status p { flex: 1 1 150px; margin: 0; }
+.game.app-frame > .invite-entry-status {
+  position: fixed;
+  inset: 8px var(--app-frame-gutter) auto auto;
+  z-index: 4;
+  max-width: min(460px, var(--app-content-width));
+}
+
+@media (max-width: 800px) {
+  :root { --app-frame-gutter: 16px; scrollbar-gutter: stable; }
+  body.arena-ui .quick-home.app-frame { --home-columns: minmax(0, 1.57fr) minmax(280px, 1fr); --home-gap: 14px; --home-scene: 250px; }
+  body.arena-ui .quick-home.app-frame .quick-header { height: 60px; min-height: 60px; }
+  .home-launch-pair { padding: 16px 0 4px; }
+  body.arena-ui .quick-home .home-launch-action { padding-inline: 14px; font-size: 22px; }
+  body.arena-ui .home-hero-summary h3 { font-size: 22px; }
+  body.arena-ui .original-login.app-frame .login-layout { grid-template-columns: minmax(0, 1fr); gap: 24px; min-height: auto; }
+  body.arena-ui .original-login.app-frame .login-preview { min-height: 240px; }
+}
+@media (max-width: 700px) {
+  body.arena-ui .quick-home.app-frame { --home-columns: minmax(0, 1fr); --home-scene: 196px; }
+  .home-gear { min-height: 0; }
+  body.arena-ui .home-gear .arena-hero-stand { justify-content: flex-start; padding: 7px 12px; gap: 10px; }
+  body.arena-ui .home-gear .arena-hero-stand .quick-hero-art { width: 86px; height: 86px; }
+  .home-footer { flex-wrap: wrap; }
+  .home-audio-shortcuts { flex-wrap: wrap; }
+}
+@media (max-width: 350px) {
+  body.arena-ui .quick-home .home-launch-action[data-quick-entry] { font-size: 21px; gap: 6px; }
+  .home-quick-energy { padding-left: 6px; }
+  .home-quick-price { font-size: 15px; }
+  .home-quick-price > span { font-size: 16px; }
+}

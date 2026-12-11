@@ -5,18 +5,44 @@ on:
   push:
     branches: [main]
 
+permissions:
+  contents: read
+
 jobs:
-  server-and-game:
-    name: server and playable quality gate
+  inventory:
+    name: Validate acceptance inventory
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
-    permissions:
-      contents: read
+    timeout-minutes: 5
+    outputs:
+      matrix: ${{ steps.inventory.outputs.matrix }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Require each registered browser suite in exactly one shard
+        id: inventory
+        run: |
+          matrix=$(python3 tools/servercheck/ci_matrix.py)
+          printf 'matrix=%s\n' "$matrix" >> "$GITHUB_OUTPUT"
+
+  checks:
+    name: ${{ matrix.label }}
+    needs: inventory
+    runs-on: ubuntu-24.04
+    timeout-minutes: ${{ matrix.timeout }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.inventory.outputs.matrix) }}
+    env:
+      GOTOOLCHAIN: local
+      QA_SCOPE: ${{ matrix.scope }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-go@v6
         with:
-          go-version: '1.26.8'
+          go-version-file: server/go.mod
           check-latest: false
           cache-dependency-path: |
             server/go.sum
@@ -27,38 +53,65 @@ jobs:
           cache: npm
           cache-dependency-path: web/package-lock.json
       - name: Install pinned Go quality tools
+        if: matrix.database
         run: |
-          mkdir -p "$RUNNER_TEMP/bombers-tools"
-          GOBIN="$RUNNER_TEMP/bombers-tools" go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.12.2
-          GOBIN="$RUNNER_TEMP/bombers-tools" go install golang.org/x/vuln/cmd/govulncheck@v1.8.0
-          GOBIN="$RUNNER_TEMP/bombers-tools" go install github.com/pressly/goose/v3/cmd/goose@v3.27.3
-          printf '%s\n' "$RUNNER_TEMP/bombers-tools" >> "$GITHUB_PATH"
-      - name: Install database client, Web and Chrome
+          export GOBIN="$RUNNER_TEMP/bombers-tools"
+          mkdir -p "$GOBIN"
+          if [ "$QA_SCOPE" = go ]; then
+            go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.12.2
+            go install golang.org/x/vuln/cmd/govulncheck@v1.8.0
+          fi
+          go install -tags='no_clickhouse no_libsql no_mssql no_mysql no_sqlite3 no_vertica no_ydb' github.com/pressly/goose/v3/cmd/goose@v3.27.3
+          printf '%s\n' "$GOBIN" >> "$GITHUB_PATH"
+      - name: Install database client
+        if: matrix.database
         run: |
-          sudo apt-get update
-          sudo apt-get install -y postgresql-client
-          npm ci --prefix web
-          web/node_modules/.bin/playwright install --with-deps chrome
-          docker pull postgres:18.1-trixie@sha256:1090bc3a8ccfb0b55f78a494d76f8d603434f7e4553543d6e807bc7bd6bbd17f
+          if ! command -v psql >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y postgresql-client
+          fi
+      - name: Install Web dependencies
+        run: npm ci --prefix web
+      - name: Install Chrome
+        if: matrix.scope != 'web'
+        run: |
+          web/node_modules/.bin/playwright install --with-deps chrome || {
+            sleep 5
+            web/node_modules/.bin/playwright install --with-deps chrome
+          }
       - name: Download pinned Go modules
-        env:
-          GOTOOLCHAIN: local
+        if: matrix.scope != 'web'
         run: |
           (cd server && go mod download)
-          (cd server/tools/httpgen && go mod download)
+          if [ "$QA_SCOPE" = go ]; then
+            (cd server/tools/httpgen && go mod download)
+          fi
       - name: Verify the acceptance runner's negative controls
+        if: matrix.scope == 'web'
         run: python3 -m unittest discover -s tools/servercheck -p 'test_*.py'
-      - name: Run the same full acceptance command as locally
+      - name: Run acceptance scope
+        id: acceptance
+        run: python3 tools/servercheck/run.py --scope "$QA_SCOPE" --output "$RUNNER_TEMP/servercheck"
+      - name: Summarize acceptance checks
+        if: ${{ !cancelled() && (steps.acceptance.outcome == 'success' || steps.acceptance.outcome == 'failure') }}
+        run: python3 tools/servercheck/ci_summary.py "$RUNNER_TEMP/servercheck" "$RUNNER_TEMP/quality-summary.json"
+      - name: Check responsive battle and input in Chrome
+        if: matrix.scope == 'browser-interface'
+        working-directory: web
+        run: >
+          npx --no-install playwright test --config playwright.arena.config.ts
+          --forbid-only --reporter=json
+          responsive-battle.spec.ts input.spec.ts > "$RUNNER_TEMP/arena-report.json"
+
+  server-and-game:
+    name: server and playable quality gate
+    needs: [inventory, checks]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Require every acceptance job to pass
         env:
-          GOTOOLCHAIN: local
-          GOOSE_BIN: ${{ runner.temp }}/bombers-tools/goose
-        run: python3 tools/servercheck/run.py --output .local/servercheck-ci
-      - name: Upload acceptance evidence
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: server-and-game-evidence
-          path: .local/servercheck-ci
-          include-hidden-files: true
-          if-no-files-found: error
-          retention-days: 7
+          INVENTORY_RESULT: ${{ needs.inventory.result }}
+          CHECKS_RESULT: ${{ needs.checks.result }}
+        run: test "$INVENTORY_RESULT" = success && test "$CHECKS_RESULT" = success

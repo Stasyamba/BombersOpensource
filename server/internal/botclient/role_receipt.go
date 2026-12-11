@@ -2,7 +2,6 @@ package botclient
 
 import (
 	"github.com/Stasyamba/BombersOpensource/server/internal/botcontrol"
-	"runtime/debug"
 )
 
 type RoleActivation struct {
@@ -54,18 +53,6 @@ func (totals *RoleCounters) Add(frame PlannedFrame) {
 		totals.HeadEvals[i] += p.Nonlinear.HeadEvals[i]
 		totals.HeadBypass[i] += p.Nonlinear.HeadBypass[i]
 	}
-}
-
-func roleClientBuild() map[string]string {
-	result := map[string]string{}
-	if info, ok := debug.ReadBuildInfo(); ok {
-		for _, value := range info.Settings {
-			if value.Key == "vcs.revision" || value.Key == "vcs.modified" || value.Key == "-tags" {
-				result[value.Key] = value.Value
-			}
-		}
-	}
-	return result
 }
 
 // InstalledRuntimeSafetyVersion returns actual detached controller facts.

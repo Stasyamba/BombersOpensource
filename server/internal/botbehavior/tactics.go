@@ -2,6 +2,8 @@ package botbehavior
 
 import (
 	"math"
+
+	"github.com/Stasyamba/BombersOpensource/server/internal/game/blast"
 	"sort"
 )
 
@@ -70,10 +72,6 @@ type attackSite struct {
 
 // Each placement, positional continuation, follow-up, and opponent response
 // spends a node. Held direction is a one-step hypothesis, not future input.
-func chooseTactic(o Observation, current Cell, self Player, field *hazards, memory *Memory, profile Profile) (tacticChoice, bool) {
-	return chooseTacticConfigured(o, current, self, field, memory, profile, configFor(profile))
-}
-
 func chooseTacticConfigured(o Observation, current Cell, self Player, field *hazards, memory *Memory, profile Profile, cfg tacticConfig) (tacticChoice, bool) {
 	opponent, found := closestVisibleOpponent(o, current)
 	if !found {
@@ -556,15 +554,6 @@ func relevantPlanBlast(origin Cell, plan TacticalPlan, field *hazards) bool {
 		plan.Followup != (Cell{}) && field.clearBlastLine(origin, plan.Followup, math.MaxInt)
 }
 
-func publicOwnBombAt(o Observation, site Cell) bool {
-	for _, bomb := range o.Bombs {
-		if bomb.Owner == o.SelfProfileID && (Cell{bomb.X, bomb.Y}) == site {
-			return true
-		}
-	}
-	return false
-}
-
 func planOpponent(o Observation, name string) (Player, bool) {
 	for _, player := range o.Players {
 		if player.Name == name && player.Alive {
@@ -777,7 +766,7 @@ func placePlanBomb(o Observation, current Cell, self Player, field *hazards, mem
 
 func planWeaponPower(self Player, weapon string) int {
 	if weapon == "dynamite" {
-		return ownDynamiteRange(self)
+		return blast.DynamiteRangeCells
 	}
 	return max(1, self.OrdinaryPowerCells)
 }
@@ -801,10 +790,13 @@ func planWeaponReady(o Observation, self Player, memory *Memory, weapon string) 
 
 func (field *hazards) withPlanWeapon(site Cell, self Player, weapon string) *hazards {
 	with := field.clone()
-	if weapon == "mine" {
+	switch weapon {
+	case "mine":
 		with.mines[site] = true
 		with.danger[site] += 100
-	} else {
+	case "dynamite":
+		with.addDynamite(site)
+	default:
 		with.addBomb(site, planWeaponPower(self, weapon))
 	}
 	return with

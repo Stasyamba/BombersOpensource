@@ -17,12 +17,19 @@ import (
 	"github.com/google/uuid"
 )
 
-type ProfileHandlers struct{ service app.Profile }
+type ProfileHandlers struct {
+	service              app.Profile
+	disableNicknameLogin bool
+}
 
 func NewProfileHandlers(service app.Profile) ProfileHandlers {
 	return ProfileHandlers{service: service}
 }
 func (h ProfileHandlers) Login(w http.ResponseWriter, r *http.Request) {
+	if h.disableNicknameLogin {
+		failCode(w, http.StatusNotFound, "Вход по нику недоступен.", "nickname_login_disabled")
+		return
+	}
 	var req LoginRequest
 	if DecodeJSONBody(w, r, 2048, &req) != nil {
 		fail(w, 400, "Введите ник от 2 до 24 символов.")
@@ -33,6 +40,10 @@ func (h ProfileHandlers) Login(w http.ResponseWriter, r *http.Request) {
 		h.loginError(w, err)
 		return
 	}
+	writeLogin(w, r, result)
+}
+
+func writeLogin(w http.ResponseWriter, r *http.Request, result app.LoginResult) {
 	path := "/"
 	if id := contextID(r); id != "" {
 		path = "/c/" + id
@@ -42,7 +53,11 @@ func (h ProfileHandlers) Login(w http.ResponseWriter, r *http.Request) {
 }
 func (h ProfileHandlers) Catalog(w http.ResponseWriter, _ *http.Request) {
 	c := h.service.CatalogProfile()
-	jsonOut(w, http.StatusOK, catalogResponse{ContentVersion: c.ContentVersion, Locations: c.Locations, Characters: c.Characters, Items: c.Items, Colors: c.Colors, Offers: c.Offers, Maps: c.Maps, Levels: c.Levels, Economy: c.Economy, MatchRewards: c.MatchRewards})
+	items := make([]catalogItemResponse, len(c.Items))
+	for index, item := range c.Items {
+		items[index] = catalogItemResponse{Item: item, UsesPerTier: catalog.ItemUsesPerTier(item.Code)}
+	}
+	jsonOut(w, http.StatusOK, catalogResponse{ContentVersion: c.ContentVersion, Locations: c.Locations, Characters: c.Characters, Items: items, Colors: c.Colors, Offers: c.Offers, Maps: c.Maps, Levels: c.Levels, Economy: c.Economy, MatchRewards: c.MatchRewards})
 }
 func (h ProfileHandlers) Purchase(w http.ResponseWriter, r *http.Request) {
 	var req PurchaseRequest
@@ -132,7 +147,7 @@ func (h ProfileHandlers) loginError(w http.ResponseWriter, err error) {
 		fail(w, 409, "Этот ник уже используется в другой сессии.")
 		return
 	}
-	if errors.Is(err, session.ErrBotAccount) {
+	if errors.Is(err, session.ErrBotAccount) || errors.Is(err, session.ErrExternalAccount) {
 		fail(w, http.StatusForbidden, "Имя недоступно для входа.")
 		return
 	}
@@ -191,17 +206,22 @@ func cookieNameFor(r *http.Request) string {
 	return cookieName
 }
 
+type catalogItemResponse struct {
+	catalog.Item
+	UsesPerTier int `json:"uses_per_tier"`
+}
+
 type catalogResponse struct {
-	ContentVersion string               `json:"content_version"`
-	Locations      []catalog.Location   `json:"locations"`
-	Characters     []catalog.Character  `json:"characters"`
-	Items          []catalog.Item       `json:"items"`
-	Colors         []catalog.Color      `json:"colors"`
-	Offers         []catalog.Offer      `json:"offers"`
-	Maps           []catalog.Arena      `json:"maps"`
-	Levels         []catalog.Level      `json:"levels"`
-	Economy        catalog.EconomyRules `json:"economy"`
-	MatchRewards   catalog.MatchRewards `json:"match_rewards"`
+	ContentVersion string                `json:"content_version"`
+	Locations      []catalog.Location    `json:"locations"`
+	Characters     []catalog.Character   `json:"characters"`
+	Items          []catalogItemResponse `json:"items"`
+	Colors         []catalog.Color       `json:"colors"`
+	Offers         []catalog.Offer       `json:"offers"`
+	Maps           []catalog.Arena       `json:"maps"`
+	Levels         []catalog.Level       `json:"levels"`
+	Economy        catalog.EconomyRules  `json:"economy"`
+	MatchRewards   catalog.MatchRewards  `json:"match_rewards"`
 }
 
 func validOperationID(value string) bool {

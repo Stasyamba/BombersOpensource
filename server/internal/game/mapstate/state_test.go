@@ -103,14 +103,14 @@ func TestState_G03K02StaleCrateCompletionCannotClearDeadlyWall(t *testing.T) {
 	state := mustNewState(t, arena, data.Seed, 2)
 	cell := toCell(data.Destruction.Cell)
 
-	if err := state.StartCrateDestruction(cell, data.Destruction.EffectID); err != nil {
-		t.Fatalf("StartCrateDestruction(%+v) error = %v", cell, err)
+	if err := state.StartDestruction(cell, data.Destruction.EffectID); err != nil {
+		t.Fatalf("StartDestruction(%+v) error = %v", cell, err)
 	}
 	if err := state.PlaceDeadlyWall(cell); err != nil {
 		t.Fatalf("PlaceDeadlyWall(%+v) error = %v", cell, err)
 	}
-	if applied, err := state.CompleteCrateDestruction(cell, data.Destruction.EffectID); err != nil {
-		t.Fatalf("CompleteCrateDestruction(%+v) error = %v", cell, err)
+	if applied, err := state.CompleteDestruction(cell, data.Destruction.EffectID); err != nil {
+		t.Fatalf("CompleteDestruction(%+v) error = %v", cell, err)
 	} else if applied {
 		t.Error("stale crate-destruction completion applied after a deadly wall occupied the cell")
 	}
@@ -311,13 +311,13 @@ func revealAllCrates(t *testing.T, state *State, arena catalog.Arena, prefix str
 			}
 			cell := geometry.Cell{Col: int64(column), Row: int64(row)}
 			effectID := fmt.Sprintf("%s-%d-%d", prefix, column, row)
-			if err := state.StartCrateDestruction(cell, effectID); err != nil {
-				t.Fatalf("StartCrateDestruction(%+v) error = %v", cell, err)
+			if err := state.StartDestruction(cell, effectID); err != nil {
+				t.Fatalf("StartDestruction(%+v) error = %v", cell, err)
 			}
-			if applied, err := state.CompleteCrateDestruction(cell, effectID); err != nil {
-				t.Fatalf("CompleteCrateDestruction(%+v) error = %v", cell, err)
+			if applied, err := state.CompleteDestruction(cell, effectID); err != nil {
+				t.Fatalf("CompleteDestruction(%+v) error = %v", cell, err)
 			} else if !applied {
-				t.Fatalf("CompleteCrateDestruction(%+v) was ignored", cell)
+				t.Fatalf("CompleteDestruction(%+v) was ignored", cell)
 			}
 			assertOpenedCrateTransition(t, state, cell)
 		}

@@ -3,7 +3,7 @@
   "scope": "current",
   "require_git_head": true,
   "pins": {
-    "go": "1.26.8",
+    "go": "1.26.12",
     "node": "22.20.0",
     "npm": "10.9.3",
     "postgres_image": "postgres:18.1-trixie@sha256:1090bc3a8ccfb0b55f78a494d76f8d603434f7e4553543d6e807bc7bd6bbd17f",

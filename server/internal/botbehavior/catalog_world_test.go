@@ -98,7 +98,7 @@ func TestOrdinaryLiveDynamiteExplodesInsidePermanentHazard(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(placed.State.Dynamites) != 1 || placed.State.Dynamites[0].Weapon.FuseUS != 2000000 || placed.State.Dynamites[0].Weapon.BaseRangeCells != 5 {
+	if len(placed.State.Dynamites) != 1 || placed.State.Dynamites[0].Weapon.FuseUS != 2000000 || placed.State.Dynamites[0].Weapon.BaseRangeCells != 7 {
 		t.Fatal("actual live rules changed")
 	}
 	before, err := game.Step(game.Request{State: placed.State, UntilUS: 1999999})

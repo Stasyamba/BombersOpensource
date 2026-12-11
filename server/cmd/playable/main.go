@@ -4,6 +4,7 @@ package main
 import (
 	"context"
 	"fmt"
+	"io"
 	"log"
 	"net"
 	"net/http"
@@ -11,23 +12,26 @@ import (
 	"os/signal"
 	"syscall"
 	"time"
+
+	"github.com/Stasyamba/BombersOpensource/server/internal/app"
 )
 
 var buildVersion = "development"
 
-func newSupervisor(ctx context.Context, databaseURL, contentRoot string, telemetry TelemetryOptions) (*supervisor, error) {
-	return startSupervisor(ctx, func(ctx context.Context) (*runningApp, error) {
-		return newGeneration(ctx, databaseURL, contentRoot, telemetry)
-	})
-}
-
 func main() {
-	if err := run(); err != nil {
+	if err := run(os.Args[1:], os.Stdout, playableDistributionProviders()); err != nil {
 		log.Fatal(err)
 	}
 }
 
-func run() error {
+func run(args []string, stdout io.Writer, providers app.DistributionProviders) error {
+	if len(args) == 1 && args[0] == "--check-login-policy" {
+		if _, err := nicknameLoginPolicy(providers); err != nil {
+			return err
+		}
+		_, err := fmt.Fprintln(stdout, "bombasters-login-policy-ok-v1")
+		return err
+	}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 	contentRoot := os.Getenv("BOMBERS_CONTENT_ROOT")
@@ -38,7 +42,10 @@ func run() error {
 	if telemetry.ServerVersion == "" {
 		telemetry.ServerVersion = buildVersion
 	}
-	app, err := newSupervisor(ctx, os.Getenv("DATABASE_URL"), contentRoot, telemetry)
+	databaseURL := os.Getenv("DATABASE_URL")
+	app, err := startSupervisor(ctx, func(ctx context.Context) (*runningApp, error) {
+		return newGenerationWithDistribution(ctx, databaseURL, contentRoot, telemetry, providers)
+	})
 	if err != nil {
 		return err
 	}

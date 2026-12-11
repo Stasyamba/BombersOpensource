@@ -90,7 +90,7 @@ func TestRegressionFixture_G13T7CalibratesAcceptedComponents(t *testing.T) {
 	if fixture.Segment.SpeedUnitsPerSecond != 100_000 || fixture.Segment.ElapsedUS != 800_000 || fixture.Segment.PartitionUS != 50_000 || fixture.Segment.FireContactAtUS != 100_000 || fixture.Segment.CentreContactAtUS != 200_000 || fixture.Segment.EndAxis != 80_000 || fixture.Segment.FireDamage != 5 || fixture.Segment.HealthBefore != 15 || fixture.Segment.HealthAfter != 10 || fixture.Segment.ImmunityUntilUS != 3_100_000 {
 		t.Fatalf("segment fixture = %#v", fixture.Segment)
 	}
-	if fixture.Prepared.UsesBefore != 1 || fixture.Prepared.UsesAfter != 0 || fixture.Prepared.Dynamite.Damage != 15 || fixture.Prepared.Dynamite.BaseRangeCells != 5 || fixture.Prepared.Dynamite.FuseUS != 2_000_000 || fixture.Prepared.Dynamite.FireDurationUS != 1_500_000 || fixture.Prepared.MineArmUS != 2_000_000 || fixture.Prepared.SmokeLifetimeUS != 130_000_000 || fixture.Prepared.CapacityDelta != 1 || fixture.Prepared.SpeedDeltaMilliCellsPerSecond != 125 || fixture.Prepared.HealDelta != 5 {
+	if fixture.Prepared.UsesBefore != 1 || fixture.Prepared.UsesAfter != 0 || fixture.Prepared.Dynamite.Damage != 15 || fixture.Prepared.Dynamite.BaseRangeCells != 7 || fixture.Prepared.Dynamite.FuseUS != 2_000_000 || fixture.Prepared.Dynamite.FireDurationUS != 1_500_000 || fixture.Prepared.MineArmUS != 2_000_000 || fixture.Prepared.SmokeLifetimeUS != 130_000_000 || fixture.Prepared.CapacityDelta != 1 || fixture.Prepared.SpeedDeltaMilliCellsPerSecond != 125 || fixture.Prepared.HealDelta != 5 {
 		t.Fatalf("prepared fixture = %#v", fixture.Prepared)
 	}
 	if fixture.Prepared.Dynamite.FireDurationUS != blast.DynamiteFireDurationUS || fixture.Prepared.MineArmUS != mine.ArmDelayUS || fixture.Prepared.SmokeLifetimeUS != smoke.LifetimeUS {
@@ -637,18 +637,18 @@ func TestStep_G13T7SchedulesTypedCrateDestructionsIndependently(t *testing.T) {
 		state.Players[0].Movement.Position = geometry.Point{Y: 80_000}
 		state.Players[1].Movement.Position = geometry.Point{Y: 160_000}
 		cell := geometry.Cell{Col: 1}
-		if err := state.Map.StartCrateDestruction(cell, "obsolete#opaque"); err != nil {
+		if err := state.Map.StartDestruction(cell, "obsolete#opaque"); err != nil {
 			t.Fatal(err)
 		}
-		if err := state.Map.StartCrateDestruction(cell, "current#opaque"); err != nil {
+		if err := state.Map.StartDestruction(cell, "current#opaque"); err != nil {
 			t.Fatal(err)
 		}
-		opened, err := state.Map.CompleteCrateDestruction(cell, "obsolete#opaque")
+		opened, err := state.Map.CompleteDestruction(cell, "obsolete#opaque")
 		kind := mapCellKind(t, state.Map.PublicSnapshot(), cell)
 		if err != nil || opened || kind != mapstate.CellCrate {
 			t.Fatalf("G03 obsolete completion opened newer layer: opened=%t kind=%q err=%v", opened, kind, err)
 		}
-		state.PendingDestructions = []blast.CrateDestruction{{ID: "current#opaque", Cell: cell, SourceIDs: []string{"new"}, ExpiresAtUS: fixture.Opaque.DynamiteExpiresUS}}
+		state.PendingDestructions = []blast.TileDestruction{{ID: "current#opaque", Cell: cell, SourceIDs: []string{"new"}, ExpiresAtUS: fixture.Opaque.DynamiteExpiresUS}}
 		validatePositiveState(t, state, cell, false)
 		validateParticipantPositionsPassable(t, state)
 
@@ -725,10 +725,10 @@ func mustMapWithVisibleBonus(t *testing.T, want mapstate.BonusKind) *mapstate.St
 	for seed := uint64(1); seed <= 4096; seed++ {
 		state := mustBonusMap(t, seed)
 		id := fmt.Sprintf("fixture-reveal-%s-%d", want, seed)
-		if err := state.StartCrateDestruction(cell, id); err != nil {
+		if err := state.StartDestruction(cell, id); err != nil {
 			t.Fatal(err)
 		}
-		opened, err := state.CompleteCrateDestruction(cell, id)
+		opened, err := state.CompleteDestruction(cell, id)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -881,7 +881,7 @@ func pendingDestructionState(t *testing.T, fixture regressionFixture) game.World
 	state.Players[0].Movement.Position = geometry.Point{Y: 80_000}
 	state.Players[1].Movement.Position = geometry.Point{Y: 160_000}
 	cell := geometry.Cell{Col: 1}
-	if err := state.Map.StartCrateDestruction(cell, fixture.Opaque.DestructionID); err != nil {
+	if err := state.Map.StartDestruction(cell, fixture.Opaque.DestructionID); err != nil {
 		t.Fatal(err)
 	}
 	state.Fires = []game.ActiveFire{
@@ -893,7 +893,7 @@ func pendingDestructionState(t *testing.T, fixture regressionFixture) game.World
 			t.Fatal(err)
 		}
 	}
-	state.PendingDestructions = []blast.CrateDestruction{{ID: fixture.Opaque.DestructionID, Cell: cell, SourceIDs: []string{"dynamite-source", "ordinary-source"}, ExpiresAtUS: fixture.Opaque.DynamiteExpiresUS}}
+	state.PendingDestructions = []blast.TileDestruction{{ID: fixture.Opaque.DestructionID, Cell: cell, SourceIDs: []string{"dynamite-source", "ordinary-source"}, ExpiresAtUS: fixture.Opaque.DynamiteExpiresUS}}
 	validatePositiveState(t, state, cell, false)
 	validateParticipantPositionsPassable(t, state)
 	return state

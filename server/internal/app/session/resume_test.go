@@ -15,6 +15,7 @@ import (
 	"github.com/Stasyamba/BombersOpensource/server/internal/storage/operation"
 	profilestore "github.com/Stasyamba/BombersOpensource/server/internal/storage/profile"
 	sessionstore "github.com/Stasyamba/BombersOpensource/server/internal/storage/session"
+	"github.com/jackc/pgx/v5"
 )
 
 type resumeClock struct {
@@ -58,6 +59,7 @@ func (source *resumeOwnership) Set(state ownership.ReadyState) {
 type fakeDurableStore struct {
 	first   func(context.Context, sessionstore.FirstLoginInput) (sessionstore.LoginReceipt, error)
 	known   func(context.Context, sessionstore.KnownLoginInput) (operation.EffectReceipt, error)
+	resolve func(context.Context, sessionstore.LoginOutcomeKey) error
 	timeout func(context.Context, sessionstore.TimeoutInput) (operation.EffectReceipt, error)
 }
 
@@ -72,6 +74,12 @@ func (store *fakeDurableStore) KnownLogin(ctx context.Context, input sessionstor
 		return store.known(ctx, input)
 	}
 	return operation.EffectReceipt{}, nil
+}
+func (store *fakeDurableStore) ResolveLogin(ctx context.Context, key sessionstore.LoginOutcomeKey) error {
+	if store.resolve != nil {
+		return store.resolve(ctx, key)
+	}
+	return pgx.ErrNoRows
 }
 func (store *fakeDurableStore) Timeout(ctx context.Context, input sessionstore.TimeoutInput) (operation.EffectReceipt, error) {
 	if store.timeout != nil {
@@ -111,7 +119,7 @@ func newGatedResumeManager() (*Manager, []byte, *resumeClock, *resumeOwnership, 
 	token := []byte("resume-test-token")
 	hash := sha256.Sum256(token)
 	state := &sessionState{id: "session", token: append([]byte(nil), token...), deadline: now.Add(InactivityTimeout), profile: domain.Snapshot{ID: "profile", Version: 7}}
-	manager := &Manager{durable: &fakeDurableStore{}, profileReader: reads, ownership: owner, ready: true, clock: clock, sessions: map[string]*sessionState{"session": state}, byToken: map[[sha256.Size]byte]string{hash: "session"}}
+	manager := &Manager{durable: &fakeDurableStore{}, profileReader: reads, ownership: owner, ready: true, clock: clock, byProfile: map[string]string{"profile": "session"}, sessions: map[string]*sessionState{"session": state}, byToken: map[[sha256.Size]byte]string{hash: "session"}}
 	return manager, token, clock, owner, reads
 }
 
@@ -286,7 +294,7 @@ func TestExpiryEffectDoesNotBlockUnrelatedControllerOrReviveAfterClose(t *testin
 	if err := <-result; !errors.Is(err, ErrStopped) {
 		t.Fatalf("Expire after close error=%v, want ErrStopped", err)
 	}
-	if manager.sessions["session"].ended {
+	if manager.sessions["session"] == nil {
 		t.Fatal("late expiry completion revived or ended session after Close")
 	}
 }
@@ -389,11 +397,10 @@ func TestKnownLoginCreationFailureDoesNotPublishSession(t *testing.T) {
 	writeFailure := errors.New("login write failed")
 	for _, stage := range []string{"token", "storage"} {
 		t.Run(stage, func(t *testing.T) {
-			manager, _, _, _, reads := newGatedResumeManager()
+			manager, _, _, _, _ := newGatedResumeManager()
 			manager.ids = resumeIDs{}
-			manager.byNickname = map[string]string{"KNOWNLOGIN": "session"}
-			manager.sessions["session"].ended = true
-			close(reads.release)
+			profile := domain.Snapshot{ID: "known-profile"}
+			manager.profileReader = &loginRecoveryReads{profile: profile, found: true}
 			want := writeFailure
 			manager.tokens = bytes.NewReader(make([]byte, TokenBytes))
 			if stage == "token" {
@@ -409,7 +416,7 @@ func TestKnownLoginCreationFailureDoesNotPublishSession(t *testing.T) {
 			if !errors.Is(err, want) {
 				t.Fatalf("failed %s creation returned result=%+v err=%v, want %v", stage, result, err, want)
 			}
-			if len(manager.sessions) != 1 || len(manager.byToken) != 1 || len(manager.byNickname) != 1 || result.SessionID != "" || len(result.Token) != 0 {
+			if len(manager.sessions) != 1 || len(manager.byToken) != 1 || len(manager.byNickname) != 0 || result.SessionID != "" || len(result.Token) != 0 {
 				t.Fatal("failed known login published a session or token")
 			}
 			if stage == "token" && effects != 0 || stage == "storage" && effects != 1 {

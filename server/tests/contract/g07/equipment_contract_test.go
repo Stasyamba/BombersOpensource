@@ -25,7 +25,7 @@ func TestEquipmentPublicContract(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Use(dynamite): %v", err)
 	}
-	if want := (equipment.Result{ActionID: "external-dynamite", Item: equipment.Dynamite, Kind: equipment.PreparedDynamite, Dynamite: equipment.DynamiteResult{Damage: 15, BaseRangeCells: 5, FuseUS: 2_000_000, FireDurationUS: 1_500_000}}); !reflect.DeepEqual(dynamite, want) {
+	if want := (equipment.Result{ActionID: "external-dynamite", Item: equipment.Dynamite, Kind: equipment.PreparedDynamite, Dynamite: equipment.DynamiteResult{Damage: 15, BaseRangeCells: 7, FuseUS: 2_000_000, FireDurationUS: 1_500_000}}); !reflect.DeepEqual(dynamite, want) {
 		t.Fatalf("dynamite result = %#v, want %#v", dynamite, want)
 	}
 	if placed.Hero != (equipment.Hero{Health: 20, MaxHealth: 20, Alive: true}) || placed.OrdinaryBombCapacity != 1 || placed.AvailableOrdinaryBombs != 1 || placed.BaseBombRangeCells != 1 || placed.SpeedMilliCellsPerSecond != 2500 || len(placed.RemainingUses) != 2 || placed.RemainingUses[0].Uses != 0 {

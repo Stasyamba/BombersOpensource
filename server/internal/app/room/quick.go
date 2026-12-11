@@ -19,8 +19,18 @@ import (
 	"github.com/Stasyamba/BombersOpensource/server/internal/catalog"
 	domainprofile "github.com/Stasyamba/BombersOpensource/server/internal/profile"
 	"github.com/Stasyamba/BombersOpensource/server/internal/storage/operation"
+	"github.com/Stasyamba/BombersOpensource/server/internal/storage/quicksearch"
 	"github.com/google/uuid"
 )
+
+var errNoQuickBot = errors.New("no eligible quick bot available")
+
+const maxQuickReserveAborts = 64
+
+type quickReserveAbort struct {
+	intent quicksearch.ReserveIntent
+	reason string
+}
 
 type quickSearch struct {
 	protected                   bool
@@ -38,20 +48,13 @@ type quickRoom struct {
 	protected       bool
 	openedAt        time.Time
 	nextBotAt       time.Time
-	backupProfileID string
+	shortfallSeen   bool
 	assigned        int
 	failures        int
 	target          matchmaking.Strength
-	reason          string
 	failureMessage  string
 	botsUnavailable bool
 	readyFailures   int
-}
-
-type quickArenaChoice struct {
-	arena      catalog.Arena
-	botID      string
-	qualityGap bool
 }
 
 func quickArenaIndex(searchID string, count int) int {
@@ -80,6 +83,24 @@ func (a *Coordinator) quickLocations(profile domainprofile.Snapshot, requested s
 		return nil, app.ErrRoomUnavailable
 	}
 	return available, nil
+}
+
+// New unscoped searches prefer locations supported by the configured bot
+// roster. This compatibility preference does not inspect live bot capacity.
+func (a *Coordinator) quickArenas(locations []catalog.Location, requested string) []catalog.Arena {
+	maxBotLevel := 0
+	if requested == "" {
+		for _, bot := range a.botProfiles {
+			maxBotLevel = max(maxBotLevel, int(bot.Level))
+		}
+	}
+	arenas := make([]catalog.Arena, 0, len(a.release.Maps()))
+	for _, location := range locations {
+		if maxBotLevel == 0 || location.RequiredLevel <= maxBotLevel {
+			arenas = append(arenas, a.release.MapsForLocation(location.Code)...)
+		}
+	}
+	return arenas
 }
 
 type botAssignment struct {
@@ -130,18 +151,25 @@ func (a *Coordinator) StartQuick(ctx context.Context, token []byte, command app.
 	}
 	if command.SearchID == "" {
 		command.SearchID = uuid.NewString()
-	}
-	if uuid.Validate(command.SearchID) != nil {
-		return app.ErrRoomInvalid
+	} else {
+		id, err := uuid.Parse(command.SearchID)
+		if err != nil {
+			return app.ErrRoomInvalid
+		}
+		command.SearchID = id.String()
 	}
 	if !a.LockLobby(ctx) {
 		return app.ErrBusy
 	}
 	defer a.mu.Unlock()
-	if _, used := a.quickUsed[login.Profile.ID][command.SearchID]; used {
-		return app.ErrQuickStale
+	if _, err := a.sessions.ResumeIdentity(ctx, login.Token); err != nil {
+		return app.SessionFailure(err)
 	}
-	if active := a.quickByProfile[login.Profile.ID]; active != nil {
+	if a.quickAttempts == nil {
+		return app.ErrRoomUnavailable
+	}
+	active := a.quickByProfile[login.Profile.ID]
+	if active != nil {
 		if active.terminalPending != "" {
 			return app.ErrBusy
 		}
@@ -154,40 +182,69 @@ func (a *Coordinator) StartQuick(ctx context.Context, token []byte, command app.
 			}
 			return nil
 		}
-		if active.status != "failed" {
-			return app.ErrRoomSessionActive
+	}
+	for _, pending := range a.quickReserveAborts {
+		if pending.intent.ProfileID == login.Profile.ID && pending.intent.SearchID == command.SearchID {
+			return app.ErrQuickStale
 		}
-		a.rememberQuickIDLocked(login.Profile.ID, active.id)
-		delete(a.quickByProfile, login.Profile.ID)
 	}
-	if _, occupied := a.rooms.Current(login.Profile.ID); occupied {
-		return app.ErrRoomSessionActive
-	}
-	durableOwned := false
-	if a.quickAttempts != nil {
-		created, err := a.quickAttempts.Reserve(ctx, login.Profile.ID, command.SearchID, a.owner.Snapshot().Generation, a.clock.Now().UTC())
+	if _, occupied := a.rooms.Current(login.Profile.ID); occupied || active != nil && active.status != "failed" {
+		used, err := a.quickAttempts.Used(ctx, login.Profile.ID, command.SearchID)
 		if err != nil {
 			return app.ErrRoomUnavailable
 		}
-		if !created {
+		if used {
 			return app.ErrQuickStale
 		}
-		defer func() {
-			if outErr != nil && !durableOwned {
-				finishCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 2*time.Second)
-				defer cancel()
-				_ = a.quickAttempts.Finish(finishCtx, login.Profile.ID, command.SearchID, "failed", quickFailureReason(outErr), a.clock.Now().UTC())
-			}
-		}()
+		return app.ErrRoomSessionActive
 	}
+	if len(a.quickReserveAborts) >= maxQuickReserveAborts {
+		return app.ErrBusy
+	}
+	// The durable primary key fences cancelled and finished IDs, including
+	// cancel-before-start, across process lifetimes with no in-memory history.
+	intent := quicksearch.ReserveIntent{
+		ProfileID: login.Profile.ID, SearchID: command.SearchID,
+		Generation: a.owner.Snapshot().Generation, StartedAt: a.clock.Now().UTC(),
+	}
+	created, err := a.quickAttempts.Reserve(
+		ctx, intent.ProfileID, intent.SearchID, intent.Generation, intent.StartedAt,
+	)
+	if err != nil {
+		if errors.Is(err, quicksearch.ErrReserveOutcomeUnknown) {
+			a.enqueueQuickReserveAbortLocked(intent, quickFailureReason(err))
+		}
+		return app.ErrRoomUnavailable
+	}
+	if !created {
+		return app.ErrQuickStale
+	}
+	delete(a.quickByProfile, login.Profile.ID)
+	durableOwned := false
+	defer func() {
+		if outErr != nil && !durableOwned {
+			finishCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 2*time.Second)
+			defer cancel()
+			reason := quickFailureReason(outErr)
+			if err := a.quickAttempts.Finish(
+				finishCtx, intent.ProfileID, intent.SearchID, "failed", reason, a.clock.Now().UTC(),
+			); err != nil {
+				a.enqueueQuickReserveAbortLocked(intent, reason)
+			}
+		}
+	}()
 
 	var candidates []matchmaking.Candidate
 	for _, location := range locations {
 		for _, v := range a.rooms.QuickRooms(location.Code) {
-			if qr := a.quickRooms[v.ID]; qr == nil || qr.protected != protected {
+			qr := a.quickRooms[v.ID]
+			if qr == nil || qr.protected != protected {
 				continue
 			}
 			attempt := a.attemptLocked(v.ID)
+			if attempt.pendingStart != nil {
+				continue
+			}
 			low, high, readyCount := int(login.Profile.Level), int(login.Profile.Level), 0
 			for _, member := range v.Members {
 				if ready, ok := attempt.ready[member.ProfileID]; ok {
@@ -201,10 +258,6 @@ func (a *Coordinator) StartQuick(ctx context.Context, token []byte, command app.
 					}
 				}
 			}
-			openedAt := time.Time{}
-			if qr := a.quickRooms[v.ID]; qr != nil {
-				openedAt = qr.openedAt
-			}
 			strengths := make([]matchmaking.Strength, 0, len(v.Members))
 			for _, member := range v.Members {
 				if ready, ok := attempt.ready[member.ProfileID]; ok {
@@ -215,79 +268,39 @@ func (a *Coordinator) StartQuick(ctx context.Context, token []byte, command app.
 					}
 				}
 			}
-			candidates = append(candidates, matchmaking.Candidate{ID: v.ID, ReadyParticipants: readyCount, Members: len(v.Members), Capacity: v.Capacity, LowestLevel: low, HighestLevel: high, Waiting: attempt.phase == "lobby" || attempt.phase == "gathering", OpenedAt: openedAt, Strengths: strengths})
+			candidates = append(candidates, matchmaking.Candidate{ID: v.ID, ReadyParticipants: readyCount, Members: len(v.Members), Capacity: v.Capacity, LowestLevel: low, HighestLevel: high, Waiting: attempt.phase == "lobby" || attempt.phase == "gathering", OpenedAt: qr.openedAt, Strengths: strengths})
 		}
 	}
 	roomID, found := matchmaking.ChooseSuitable(candidates, entrant)
 	var roomView lobbyroom.RoomView
-	var preselectedBot string
-	var preselectedGap bool
 	if found {
 		roomView, err = a.rooms.JoinQuick(ctx, login.Token, roomID)
 	} else {
 		if a.bots == nil && command.LocationCode == "" {
 			return app.ErrRoomUnavailable
 		}
-		choices := make([]quickArenaChoice, 0, len(a.release.Maps()))
-		var selectionErr error
-		for _, location := range locations {
-			botID, gap := "", false
-			if a.bots != nil {
-				botID, gap, err = a.availableBotLocked(ctx, entrant, location.Code)
-				if err != nil {
-					selectionErr = errors.Join(selectionErr, err)
-					continue
-				}
-			}
-			for _, arena := range a.release.MapsForLocation(location.Code) {
-				choices = append(choices, quickArenaChoice{arena: arena, botID: botID, qualityGap: gap})
-			}
-		}
-		if len(choices) == 0 {
-			if selectionErr != nil {
-				return selectionErr
-			}
+		arenas := a.quickArenas(locations, command.LocationCode)
+		if len(arenas) == 0 {
 			return app.ErrRoomUnavailable
 		}
-		choice := choices[quickArenaIndex(command.SearchID, len(choices))]
-		roomView, err = a.rooms.Create(ctx, login.Token, lobbyroom.CreateRequest{LocationCode: choice.arena.LocationCode, Capacity: 4, Kind: "quick"})
+		arena := arenas[quickArenaIndex(command.SearchID, len(arenas))]
+		roomView, err = a.rooms.Create(ctx, login.Token, lobbyroom.CreateRequest{
+			LocationCode: arena.LocationCode, Capacity: 4, Kind: "quick",
+		})
 		roomID = roomView.ID
 		if err == nil {
-			a.attemptLocked(roomID).arenaCode = choice.arena.Code
-			preselectedBot, preselectedGap = choice.botID, choice.qualityGap
+			a.attemptLocked(roomID).arenaCode = arena.Code
 		}
 	}
 	if err != nil {
 		return app.RoomFailure(err)
 	}
-	qr := a.quickRooms[roomID]
-	if qr == nil {
+	if a.quickRooms[roomID] == nil {
 		openedAt := a.clock.Now()
-		qr = &quickRoom{protected: protected, openedAt: openedAt, nextBotAt: openedAt.Add(a.quickPolicy.FirstBotDelay), target: entrant, reason: "staggered_shortfall"}
-		a.quickRooms[roomID] = qr
-	}
-	if preselectedBot != "" && len(roomView.Members) == 1 {
-		qr.backupProfileID = preselectedBot
-		a.botHeld[preselectedBot] = roomID
-		if preselectedGap {
-			qr.reason = "fallback_quality_gap"
+		a.quickRooms[roomID] = &quickRoom{
+			protected: protected, openedAt: openedAt,
+			nextBotAt: openedAt.Add(a.quickPolicy.FirstBotDelay), target: entrant,
 		}
-	}
-	// Keep one feasible bot account for a room that may have only one human.
-	if a.bots != nil && qr.backupProfileID == "" && qr.assigned == 0 && len(roomView.Members) == 1 {
-		backup, qualityGap, backupErr := a.availableBotLocked(ctx, qr.target, roomView.LocationCode)
-		if backupErr != nil {
-			a.rooms.LeaveProfile(login.Profile.ID)
-			if len(roomView.Members) == 1 {
-				delete(a.quickRooms, roomID)
-			}
-			return backupErr
-		}
-		qr.backupProfileID = backup
-		if qualityGap {
-			qr.reason = "fallback_quality_gap"
-		}
-		a.botHeld[backup] = roomID
 	}
 	a.membershipChangedLocked(roomID)
 	profile, err := a.readProfile(ctx, login.Profile.ID)
@@ -299,30 +312,56 @@ func (a *Coordinator) StartQuick(ctx context.Context, token []byte, command app.
 		a.rooms.LeaveProfile(login.Profile.ID)
 		a.membershipChangedLocked(roomID)
 		if view, ok := a.rooms.Room(roomID); !ok || len(view.Members) == 0 {
-			if qr.backupProfileID != "" {
-				delete(a.botHeld, qr.backupProfileID)
-			}
 			delete(a.quickRooms, roomID)
 		}
 		return app.ReadyFailure(err)
 	}
-	q := &quickSearch{protected: protected, id: command.SearchID, roomID: roomID, locationCode: roomView.LocationCode, requestedLocationCode: command.LocationCode, status: "searching", startedAt: a.clock.Now(), strength: entrant}
+	q := &quickSearch{protected: protected, id: command.SearchID, roomID: roomID, locationCode: roomView.LocationCode, requestedLocationCode: command.LocationCode, status: "searching", startedAt: intent.StartedAt, strength: entrant}
 	a.quickByProfile[login.Profile.ID] = q
 	durableOwned = true
-	if a.quickAttempts != nil {
-		if err := a.quickAttempts.Link(ctx, login.Profile.ID, command.SearchID, roomID, a.attemptLocked(roomID).matchID, a.clock.Now().UTC()); err != nil {
-			q.linkPending = true
-			return app.ErrBusy
-		}
-	}
-	if qr.backupProfileID != "" && len(roomView.Members) >= 2 {
-		delete(a.botHeld, qr.backupProfileID)
-		qr.backupProfileID = ""
+	if err := a.quickAttempts.Link(
+		ctx, login.Profile.ID, command.SearchID, roomID, a.attemptLocked(roomID).matchID, a.clock.Now().UTC(),
+	); err != nil {
+		q.linkPending = true
+		return app.ErrBusy
 	}
 	if readyPending {
 		return app.ErrBusy
 	}
 	return nil
+}
+
+func (a *Coordinator) enqueueQuickReserveAbortLocked(intent quicksearch.ReserveIntent, reason string) {
+	a.quickReserveAborts = append(a.quickReserveAborts, quickReserveAbort{intent: intent, reason: reason})
+	a.retryQuickReserveAbortLocked(a.clock.Now())
+}
+
+func (a *Coordinator) retryQuickReserveAbortLocked(now time.Time) {
+	if a.stopping || len(a.quickReserveAborts) == 0 || a.quickReserveAbortLive || now.Before(a.quickReserveRetryAt) {
+		return
+	}
+	pending := a.quickReserveAborts[0]
+	store := a.quickAttempts
+	a.quickReserveAbortLive = true
+	a.startLifecycleLocked(func() {
+		ctx, cancel := context.WithTimeout(context.Background(), 1500*time.Millisecond)
+		err := store.AbortUnlinked(ctx, pending.intent, pending.reason, a.clock.Now().UTC())
+		cancel()
+
+		a.mu.Lock()
+		defer a.mu.Unlock()
+		a.quickReserveAbortLive = false
+		last := len(a.quickReserveAborts) - 1
+		copy(a.quickReserveAborts, a.quickReserveAborts[1:])
+		if err != nil {
+			a.quickReserveAborts[last] = pending
+			a.quickReserveRetryAt = a.clock.Now().Add(time.Second)
+			return
+		}
+		a.quickReserveAborts[last] = quickReserveAbort{}
+		a.quickReserveAborts = a.quickReserveAborts[:last]
+		a.quickReserveRetryAt = time.Time{}
+	})
 }
 
 func (a *Coordinator) profileStrength(ctx context.Context, p domainprofile.Snapshot) (matchmaking.Strength, error) {
@@ -339,10 +378,10 @@ func (a *Coordinator) profileStrength(ctx context.Context, p domainprofile.Snaps
 	return matchmaking.Estimate(p, record, a.release.Manifest()), nil
 }
 
-func (a *Coordinator) availableBotLocked(ctx context.Context, target matchmaking.Strength, locationCode string) (string, bool, error) {
+func (a *Coordinator) availableBotLocked(ctx context.Context, target matchmaking.Strength, locationCode string) (domainprofile.Snapshot, bool, error) {
 	location, available := a.release.Location(locationCode)
 	if !available {
-		return "", false, app.ErrRoomUnavailable
+		return domainprofile.Snapshot{}, false, app.ErrRoomUnavailable
 	}
 	if reader, ok := a.profileReader.(interface {
 		QuickCandidates(context.Context, []string) ([]domainprofile.QuickCandidate, error)
@@ -358,28 +397,29 @@ func (a *Coordinator) availableBotLocked(ctx context.Context, target matchmaking
 		}
 		candidates, err := reader.QuickCandidates(ctx, ids)
 		if err != nil {
-			return "", false, fmt.Errorf("%w: %w", app.ErrRoomUnavailable, err)
+			return domainprofile.Snapshot{}, false, fmt.Errorf("%w: %w", app.ErrRoomUnavailable, err)
 		}
 		// Recheck only a selected account through the complete ordinary reader.
 		// A concurrent durable eligibility change may invalidate a candidate;
 		// bounded retries avoid turning that race back into an unbounded scan.
+		at := a.clock.Now()
 		for retry := 0; retry < 3; retry++ {
-			index, fits := quickCandidateIndex(target, candidates, location.RequiredLevel, a.release.Manifest())
+			index, fits := quickCandidateIndex(target, candidates, location.RequiredLevel, a.release.Manifest(), at)
 			if index < 0 {
-				return "", false, app.ErrRoomUnavailable
+				return domainprofile.Snapshot{}, false, errNoQuickBot
 			}
 			fresh, err := a.readProfile(ctx, candidates[index].Profile.ID)
 			if err != nil {
-				return "", false, fmt.Errorf("%w: %w", app.ErrRoomUnavailable, err)
+				return domainprofile.Snapshot{}, false, fmt.Errorf("%w: %w", app.ErrRoomUnavailable, err)
 			}
-			if quickBotEligible(fresh, location.RequiredLevel) {
-				return fresh.ID, !fits, nil
+			if quickBotEligible(fresh, location.RequiredLevel, a.clock.Now()) {
+				return fresh, !fits, nil
 			}
 			candidates = append(candidates[:index], candidates[index+1:]...)
 		}
-		return "", false, app.ErrBusy
+		return domainprofile.Snapshot{}, false, errNoQuickBot
 	}
-	bestID := ""
+	var best domainprofile.Snapshot
 	bestDistance := math.MaxFloat64
 	bestFits := false
 	for _, p := range a.botProfiles {
@@ -391,17 +431,17 @@ func (a *Coordinator) availableBotLocked(ctx context.Context, target matchmaking
 		}
 		fresh, err := a.readProfile(ctx, p.ID)
 		if err != nil {
-			return "", false, app.ErrRoomUnavailable
+			return domainprofile.Snapshot{}, false, app.ErrRoomUnavailable
 		}
-		if fresh.IsBot && int(fresh.Level) >= location.RequiredLevel && fresh.Energy.Units-int64(fresh.Energy.ReservedUses) >= 3 {
+		if quickBotEligible(fresh, location.RequiredLevel, a.clock.Now()) {
 			strength, err := a.profileStrength(ctx, fresh)
 			if err != nil {
-				return "", false, app.ErrRoomUnavailable
+				return domainprofile.Snapshot{}, false, app.ErrRoomUnavailable
 			}
 			fits := matchmaking.Compatible(target, strength)
 			distance := matchmaking.Distance(target, strength)
-			if bestID == "" || fits && !bestFits || fits == bestFits && distance < bestDistance {
-				bestID = p.ID
+			if best.ID == "" || fits && !bestFits || fits == bestFits && distance < bestDistance {
+				best = fresh
 				bestFits = fits
 				bestDistance = distance
 			}
@@ -410,20 +450,22 @@ func (a *Coordinator) availableBotLocked(ctx context.Context, target matchmaking
 			}
 		}
 	}
-	if bestID == "" {
-		return "", false, app.ErrRoomUnavailable
+	if best.ID == "" {
+		return domainprofile.Snapshot{}, false, errNoQuickBot
 	}
-	return bestID, !bestFits, nil
+	return best, !bestFits, nil
 }
 
-func quickBotEligible(profile domainprofile.Snapshot, requiredLevel int) bool {
-	return profile.IsBot && int(profile.Level) >= requiredLevel && profile.Energy.Units-int64(profile.Energy.ReservedUses) >= 3
+func quickBotEligible(profile domainprofile.Snapshot, requiredLevel int, at time.Time) bool {
+	return profile.IsBot && int(profile.Level) >= requiredLevel && profile.Energy.HasEntryEnergy(at)
 }
 
-func quickCandidateIndex(target matchmaking.Strength, candidates []domainprofile.QuickCandidate, requiredLevel int, manifest catalog.Manifest) (int, bool) {
+func quickCandidateIndex(
+	target matchmaking.Strength, candidates []domainprofile.QuickCandidate, requiredLevel int, manifest catalog.Manifest, at time.Time,
+) (int, bool) {
 	best, distance, fits := -1, math.MaxFloat64, false
 	for index, candidate := range candidates {
-		if !quickBotEligible(candidate.Profile, requiredLevel) {
+		if !quickBotEligible(candidate.Profile, requiredLevel, at) {
 			continue
 		}
 		strength := matchmaking.Estimate(candidate.Profile, matchmaking.Record{Played: candidate.Played, Wins: candidate.Wins}, manifest)
@@ -476,18 +518,6 @@ func (a *Coordinator) retireBotAssignmentLocked(id string, assigned *botAssignme
 	a.recordAssignmentStatus(id, status)
 }
 
-func (a *Coordinator) rememberQuickIDLocked(profileID, id string) {
-	if id == "" {
-		return
-	}
-	ids := a.quickUsed[profileID]
-	if ids == nil {
-		ids = map[string]struct{}{}
-		a.quickUsed[profileID] = ids
-	}
-	ids[id] = struct{}{}
-}
-
 // terminalQuickProfileLocked fences the old search independently of registry
 // membership. A failed durable write retains ownership for lifecycle retry.
 func (a *Coordinator) terminalQuickProfileLocked(profileID, status string) {
@@ -495,19 +525,16 @@ func (a *Coordinator) terminalQuickProfileLocked(profileID, status string) {
 	if q == nil {
 		return
 	}
-	if a.quickAttempts != nil {
-		ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
-		err := a.quickAttempts.Finish(ctx, profileID, q.id, status, "", a.clock.Now().UTC())
-		cancel()
-		if err != nil {
-			q.terminalPending = status
-			q.roomID = ""
-			q.status = "failed"
-			q.failure = "Завершаем предыдущий поиск."
-			return
-		}
+	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+	err := a.quickAttempts.Finish(ctx, profileID, q.id, status, "", a.clock.Now().UTC())
+	cancel()
+	if err != nil {
+		q.terminalPending = status
+		q.roomID = ""
+		q.status = "failed"
+		q.failure = "Завершаем предыдущий поиск."
+		return
 	}
-	a.rememberQuickIDLocked(profileID, q.id)
 	delete(a.quickByProfile, profileID)
 }
 
@@ -516,65 +543,61 @@ func (a *Coordinator) CancelQuick(ctx context.Context, token []byte, searchID st
 	if err != nil {
 		return app.SessionFailure(err)
 	}
+	if searchID != "" {
+		id, err := uuid.Parse(searchID)
+		if err != nil {
+			return app.ErrRoomInvalid
+		}
+		searchID = id.String()
+	}
 	if !a.LockLobby(ctx) {
 		return app.ErrBusy
 	}
-	q := a.quickByProfile[login.Profile.ID]
-	if q == nil {
-		if searchID != "" && a.quickAttempts != nil {
-			if err := a.quickAttempts.Cancel(ctx, login.Profile.ID, searchID, a.owner.Snapshot().Generation, a.clock.Now().UTC()); err != nil {
-				a.mu.Unlock()
-				return app.ErrRoomUnavailable
-			}
-		}
-		if searchID != "" {
-			a.rememberQuickIDLocked(login.Profile.ID, searchID)
-		}
-		a.mu.Unlock()
-		return nil
+	defer a.mu.Unlock()
+	if _, err := a.sessions.ResumeIdentity(ctx, login.Token); err != nil {
+		return app.SessionFailure(err)
 	}
-	if searchID != "" && q.id != searchID {
-		if a.quickAttempts != nil {
-			if err := a.quickAttempts.Cancel(ctx, login.Profile.ID, searchID, a.owner.Snapshot().Generation, a.clock.Now().UTC()); err != nil {
-				a.mu.Unlock()
+	if a.quickAttempts == nil {
+		return app.ErrRoomUnavailable
+	}
+	q := a.quickByProfile[login.Profile.ID]
+	if q == nil || searchID != "" && q.id != searchID {
+		if searchID != "" {
+			if err := a.quickAttempts.Cancel(
+				ctx, login.Profile.ID, searchID, a.owner.Snapshot().Generation, a.clock.Now().UTC(),
+			); err != nil {
 				return app.ErrRoomUnavailable
 			}
 		}
-		a.rememberQuickIDLocked(login.Profile.ID, searchID)
-		a.mu.Unlock()
 		return nil
 	}
 	if q.terminalPending != "" {
 		a.terminalQuickProfileLocked(login.Profile.ID, q.terminalPending)
-		pending := a.quickByProfile[login.Profile.ID] != nil
-		a.mu.Unlock()
-		if pending {
+		if a.quickByProfile[login.Profile.ID] != nil {
 			return app.ErrBusy
 		}
 		return nil
 	}
 	if q.status == "playing" {
-		a.mu.Unlock()
 		return app.ErrForfeitRequired
 	}
-	if a.quickAttempts != nil {
-		if err := a.quickAttempts.Cancel(ctx, login.Profile.ID, q.id, a.owner.Snapshot().Generation, a.clock.Now().UTC()); err != nil {
-			a.mu.Unlock()
-			return app.ErrRoomUnavailable
-		}
+	if attempt := a.attempts[q.roomID]; attempt != nil && attempt.pendingStart != nil {
+		return app.ErrBusy
+	}
+	if err := a.quickAttempts.Cancel(
+		ctx, login.Profile.ID, q.id, a.owner.Snapshot().Generation, a.clock.Now().UTC(),
+	); err != nil {
+		return app.ErrRoomUnavailable
 	}
 	if q.roomID != "" {
 		if err := a.releaseBeforeLeaveLocked(ctx, q.roomID, login.Profile.ID); err != nil {
-			a.mu.Unlock()
 			return app.ReadyFailure(err)
 		}
 		a.rooms.LeaveProfile(login.Profile.ID)
 		a.membershipChangedLocked(q.roomID)
 		a.dropEmptyQuickRoomLocked(q.roomID)
 	}
-	a.rememberQuickIDLocked(login.Profile.ID, q.id)
 	delete(a.quickByProfile, login.Profile.ID)
-	a.mu.Unlock()
 	return nil
 }
 
@@ -608,12 +631,7 @@ func (a *Coordinator) dropEmptyQuickRoomLocked(roomID string) {
 			_ = a.bots.Cancel(ctx, id)
 		})
 	}
-	if qr := a.quickRooms[roomID]; qr != nil {
-		if qr.backupProfileID != "" {
-			delete(a.botHeld, qr.backupProfileID)
-		}
-		delete(a.quickRooms, roomID)
-	}
+	delete(a.quickRooms, roomID)
 	if ok {
 		for _, m := range v.Members {
 			a.rooms.LeaveProfile(m.ProfileID)
@@ -710,9 +728,12 @@ func (a *Coordinator) AdmitBotCatalog(ctx context.Context, assignmentID, ticket 
 	if v.Started || len(v.Members) >= v.Capacity {
 		return nil, app.ErrRoomKind
 	}
+	if attempt := a.attempts[v.ID]; attempt != nil && attempt.pendingStart != nil {
+		return nil, app.ErrBusy
+	}
 	profile, err := a.readProfile(ctx, assigned.value.ProfileID)
 	location, available := a.release.Location(v.LocationCode)
-	if err != nil || !available || !profile.IsBot || int(profile.Level) < location.RequiredLevel || profile.Energy.Units-int64(profile.Energy.ReservedUses) < 3 {
+	if err != nil || !available || !quickBotEligible(profile, location.RequiredLevel, a.clock.Now()) {
 		return nil, app.ErrRoomUnavailable
 	}
 	login, err := a.sessions.LoginBot(ctx, profile.ID)
@@ -793,6 +814,7 @@ func (a *Coordinator) advanceQuick() {
 		return
 	}
 	now := a.clock.Now()
+	a.retryQuickReserveAbortLocked(now)
 	for profileID, q := range a.quickByProfile {
 		if q.terminalPending != "" {
 			a.terminalQuickProfileLocked(profileID, q.terminalPending)
@@ -868,7 +890,7 @@ func (a *Coordinator) advanceQuick() {
 		}
 	}
 	for roomID, qr := range a.quickRooms {
-		if attempt := a.attempts[roomID]; attempt != nil && attempt.phase == "playing" {
+		if attempt := a.attempts[roomID]; attempt != nil && (attempt.phase == "playing" || attempt.pendingStart != nil) {
 			continue
 		}
 		v, ok := a.rooms.Room(roomID)
@@ -887,8 +909,8 @@ func (a *Coordinator) advanceQuick() {
 			a.dropEmptyQuickRoomLocked(roomID)
 			continue
 		}
-		if len(v.Members) == 1 && !now.Before(qr.openedAt.Add(a.quickPolicy.FallbackWait+10*time.Second)) {
-			qr.failureMessage = "Не удалось найти доступного соперника."
+		if a.bots == nil && len(v.Members) == 1 && !now.Before(qr.openedAt.Add(a.quickPolicy.FallbackWait+10*time.Second)) {
+			qr.failureMessage = "Сервис соперников временно недоступен."
 		}
 		if qr.failureMessage != "" {
 			a.failQuickRoomLocked(roomID, qr.failureMessage)
@@ -898,7 +920,7 @@ func (a *Coordinator) advanceQuick() {
 		linkPending := false
 		for _, member := range v.Members {
 			if q := a.quickByProfile[member.ProfileID]; q != nil && q.status == "searching" {
-				if q.linkPending && a.quickAttempts != nil {
+				if q.linkPending {
 					linkCtx, linkCancel := context.WithTimeout(context.Background(), 1500*time.Millisecond)
 					linkErr := a.quickAttempts.Link(linkCtx, member.ProfileID, q.id, roomID, attempt.matchID, a.clock.Now().UTC())
 					linkCancel()
@@ -946,29 +968,32 @@ func (a *Coordinator) advanceQuick() {
 		if a.bots == nil || qr.botsUnavailable || linkPending || len(attempt.pendingReady) > 0 || len(attempt.ready) == 0 || attempt.phase != "lobby" || matchmaking.DueBots(now, qr.nextBotAt, qr.assigned, len(v.Members)) == 0 {
 			continue
 		}
-		profileID := qr.backupProfileID
-		if profileID == "" {
-			var err error
-			var gap bool
-			selectCtx, selectCancel := context.WithTimeout(context.Background(), 1500*time.Millisecond)
-			profileID, gap, err = a.availableBotLocked(selectCtx, qr.target, v.LocationCode)
-			selectCancel()
-			if err != nil {
-				qr.failures++
-				qr.nextBotAt = now.Add(a.quickPolicy.NextBotInterval)
-				a.handleBotFailureLocked(roomID)
-				continue
+		selectCtx, selectCancel := context.WithTimeout(context.Background(), 1500*time.Millisecond)
+		profile, gap, err := a.availableBotLocked(selectCtx, qr.target, v.LocationCode)
+		selectCancel()
+		selectedAt := a.clock.Now()
+		qr.nextBotAt = selectedAt.Add(a.quickPolicy.NextBotInterval)
+		switch {
+		case errors.Is(err, errNoQuickBot):
+			if !qr.shortfallSeen {
+				qr.shortfallSeen = true
+				a.quickBotShortfalls.Add(1)
 			}
-			if gap {
-				qr.reason = "fallback_quality_gap"
-			}
-			a.botHeld[profileID] = roomID
-		} else {
-			qr.backupProfileID = ""
+			continue
+		case err != nil:
+			qr.failures++
+			a.handleBotFailureLocked(roomID)
+			continue
 		}
 		ticket, err := newBotTicket()
 		if err != nil {
+			qr.failures++
+			a.handleBotFailureLocked(roomID)
 			continue
+		}
+		reason := "staggered_shortfall"
+		if gap {
+			reason = "fallback_quality_gap"
 		}
 		id := uuid.NewString()
 		searchID := ""
@@ -978,30 +1003,30 @@ func (a *Coordinator) advanceQuick() {
 				break
 			}
 		}
-		value := botcontrol.Assignment{ID: id, Generation: a.owner.Snapshot().Generation, ProfileID: profileID, RoomID: roomID, SearchID: searchID, MatchID: attempt.matchID, NotBefore: now, Deadline: now.Add(8 * time.Second), LeaseUntil: now.Add(10 * time.Second), Behavior: botcontrol.BehaviorGreedyV1, Ticket: ticket, Reason: qr.reason}
+		value := botcontrol.Assignment{
+			ID: id, Generation: a.owner.Snapshot().Generation, ProfileID: profile.ID,
+			RoomID: roomID, SearchID: searchID, MatchID: attempt.matchID,
+			NotBefore: selectedAt, Deadline: selectedAt.Add(8 * time.Second), LeaseUntil: selectedAt.Add(10 * time.Second),
+			Behavior: botcontrol.BehaviorGreedyV1, Ticket: ticket, Reason: reason,
+		}
 		if a.botCatalog != nil {
 			slot := 0
-			for _, profile := range a.botProfiles {
-				if profile.ID == profileID && profile.BotSlot != nil {
-					slot = int(*profile.BotSlot)
-					break
-				}
+			if profile.BotSlot != nil {
+				slot = int(*profile.BotSlot)
 			}
 			binding, bindingErr := a.botCatalog.Binding(slot, qr.protected)
 			if bindingErr != nil {
-				delete(a.botHeld, profileID)
 				qr.failures++
-				qr.nextBotAt = now.Add(a.quickPolicy.NextBotInterval)
 				a.handleBotFailureLocked(roomID)
 				continue
 			}
 			value.Behavior = botcontrol.BehaviorCatalog
 			value.Catalog = &binding
 		}
-		value.PostMatchPurchase = a.botPostMatchPurchase(profileID, id)
-		a.botAssignments[id] = &botAssignment{value: value, renewAt: now.Add(3 * time.Second)}
+		value.PostMatchPurchase = a.botPostMatchPurchase(profile, id)
+		a.botHeld[profile.ID] = roomID
+		a.botAssignments[id] = &botAssignment{value: value, renewAt: selectedAt.Add(3 * time.Second)}
 		qr.assigned++
-		qr.nextBotAt = now.Add(a.quickPolicy.NextBotInterval)
 		dispatch = append(dispatch, value)
 	}
 	a.mu.Unlock()
@@ -1021,11 +1046,8 @@ func (a *Coordinator) advanceQuick() {
 // The game, not the executor, selects a bounded ordinary API purchase for a
 // future match. No currency is granted and the current frozen loadout is not
 // altered. One operation ID stays stable across assignment delivery retries.
-func (a *Coordinator) botPostMatchPurchase(profileID, assignmentID string) *botcontrol.Purchase {
-	ctx, cancel := context.WithTimeout(context.Background(), 1500*time.Millisecond)
-	defer cancel()
-	profile, err := a.readProfile(ctx, profileID)
-	if err != nil || !profile.IsBot {
+func (a *Coordinator) botPostMatchPurchase(profile domainprofile.Snapshot, assignmentID string) *botcontrol.Purchase {
+	if !profile.IsBot {
 		return nil
 	}
 	for _, owned := range profile.OwnedItems {
@@ -1123,13 +1145,11 @@ func (a *Coordinator) failQuickRoomLocked(roomID, message string) bool {
 	}
 	for _, m := range v.Members {
 		if q := a.quickByProfile[m.ProfileID]; q != nil {
-			if a.quickAttempts != nil {
-				finishCtx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
-				err := a.quickAttempts.Finish(finishCtx, m.ProfileID, q.id, "failed", message, a.clock.Now().UTC())
-				cancel()
-				if err != nil {
-					return false
-				}
+			finishCtx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+			err := a.quickAttempts.Finish(finishCtx, m.ProfileID, q.id, "failed", message, a.clock.Now().UTC())
+			cancel()
+			if err != nil {
+				return false
 			}
 		}
 	}

@@ -77,6 +77,7 @@ func (a *Coordinator) LobbyState(ctx context.Context, token []byte) (app.LobbySn
 	result.MatchID = attempt.matchID
 	room := a.roomPublicProjection(current, attempt.arenaCode)
 	result.Room, result.ArenaCode, result.Phase = &room, attempt.arenaCode, attempt.phase
+	result.RoomInviteToken = a.rooms.InvitationForMember(login.Profile.ID)
 	switch result.Phase {
 	case "lobby":
 		result.Message = "Нужен ещё один готовый игрок."

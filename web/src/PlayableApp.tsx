@@ -6,6 +6,7 @@ import './quickplay/quick-loop.css'
 import { participantName, participantTypeSuffix } from './ui/participantName'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type FormEvent } from 'react'
 import { RoomBrowser, RoomPreparation, useRemaining, type Room, type Member } from './PlayableRooms'
+import { readRoomInvitation } from './RoomInvitation'
 import { InputControls } from './input/InputControls'
 import { PlayableContent, itemNames, type Catalog, type ContentProfile } from './PlayableContent'
 import { ResultsScreen, RewardDetails, type SavedResult, type ProfileProgress } from './PlayableResults'
@@ -30,10 +31,14 @@ import { NotificationCenter } from './notifications/NotificationCenter'
 import { mvpPresentation } from './ui/presentation'
 import { useQuickSearch, type QuickSearch } from './quickplay/useQuickSearch'
 import { QuickSearchDialog } from './quickplay/QuickSearchDialog'
+import type { Distribution } from './distribution/types'
+import { providerRequest } from './distribution/wire'
+import { useCrystalCheckout } from './distribution/useCrystalCheckout'
 import { decodeSnapshot, sendBounded, reconnectDelay, WireError, WIRE_VERSION, retryAfterDelay, type Snapshot } from './network/playableTransport'
 
 type Profile = ContentProfile & { version?: string; nickname: string; energy: number; energy_recovery?: EnergyRecovery; ready: boolean; gold: number; experience: number; level: number; progress?: ProfileProgress }
-type Lobby = { match_id?: string; protocol_version?: number; profile: Profile; phase: string; price: number; players: Member[]; room: Room | null; rooms: Room[]; quick_search?: QuickSearch | null; auto_ready_remaining_ms?: number | null; countdown_remaining_ms?: number | null; preview?: Snapshot | null; message: string; last_result?: SavedResult | null; arena_code: string; arena_locked: boolean }
+type InvitationPreview = { title: string; short_code: string; location_code: string }
+type Lobby = { match_id?: string; protocol_version?: number; profile: Profile; phase: string; price: number; players: Member[]; room: Room | null; room_invite_token?: string; rooms: Room[]; quick_search?: QuickSearch | null; auto_ready_remaining_ms?: number | null; countdown_remaining_ms?: number | null; preview?: Snapshot | null; message: string; last_result?: SavedResult | null; arena_code: string; arena_locked: boolean }
 class HttpError extends Error { constructor(readonly status: number, message: string, readonly code?: string) { super(message) } }
 const retryAfterByRoute = new Map<string, { until: number; error: HttpError }>()
 const tabContextKey = 'bombers-playable-tab-context'
@@ -90,11 +95,20 @@ async function api<T>(path: string, init?: RequestInit): Promise<T> {
     throw error
   } finally { window.clearTimeout(timer) }
 }
-export function PlayableApp() {
+export function PlayableApp({ distribution }: { distribution: Distribution }) {
   const matchArtwork = useRef(new Map<string, ArtMode>())
   useEffect(() => { void prepareArtwork() }, [])
   const previousLobbyPhase = useRef<string | undefined>(undefined)
   const [nickname, setNickname] = useState('')
+  const [loginBusy, setLoginBusy] = useState(false)
+  const loginInFlight = useRef(false)
+  const [pendingInvite, setPendingInvite] = useState(readRoomInvitation)
+  const [inviteError, setInviteError] = useState('')
+  const [invitePreview, setInvitePreview] = useState<InvitationPreview>()
+  const [invitePreviewError, setInvitePreviewError] = useState('')
+  const [invitePreviewRetry, retryInvitePreview] = useState(0)
+  const inviteRequest = useRef<string | null>(null)
+  const inviteGeneration = useRef(0)
   const [lobby, setLobby] = useState<Lobby | null>(null)
   const [resultTarget, setResultTarget] = useState('')
   const [addressedResult, setAddressedResult] = useState<SavedResult | null>(null)
@@ -162,6 +176,9 @@ export function PlayableApp() {
 
   const endSession = useCallback(() => {
     ++accountEpoch.current
+    ++inviteGeneration.current
+    inviteRequest.current = null
+    setInviteError('')
     finishTelemetry()
     ++refreshSequence.current; refreshRequest.current?.abort(); refreshRequest.current = null
     const ws = socket.current; socket.current = null; ws?.close()
@@ -172,7 +189,8 @@ export function PlayableApp() {
     setResultTarget(''); setAddressedResult(null); setLobby(null); setFrame(null); setError(''); setHTTPUnavailable(false); setConnection('connecting')
   }, [])
   const refresh = useCallback(async (replace = true) => {
-    if (!navigator.onLine || (!replace && refreshRequest.current)) return
+    if (distribution.auth.kind === 'provider' && !hadSession.current) return
+    if (loginInFlight.current || !navigator.onLine || (!replace && refreshRequest.current)) return
     refreshRequest.current?.abort()
     const request = new AbortController()
     refreshRequest.current = request
@@ -200,7 +218,99 @@ export function PlayableApp() {
     } finally {
       if (refreshRequest.current === request) refreshRequest.current = null
     }
-  }, [endSession])
+  }, [distribution.auth.kind, endSession])
+  const clearInvitation = useCallback(() => {
+    ++inviteGeneration.current
+    inviteRequest.current = null
+    setPendingInvite(null)
+    setInviteError('')
+    setInvitePreview(undefined)
+    setInvitePreviewError('')
+    if (readRoomInvitation() !== null) {
+      const url = new URL(window.location.href)
+      url.hash = ''
+      history.replaceState(history.state, '', url)
+    }
+  }, [])
+  useEffect(() => {
+    const read = () => {
+      ++inviteGeneration.current
+      inviteRequest.current = null
+      setInviteError('')
+      setInvitePreview(undefined)
+      setInvitePreviewError('')
+      setPendingInvite(readRoomInvitation())
+    }
+    window.addEventListener('hashchange', read)
+    return () => window.removeEventListener('hashchange', read)
+  }, [])
+  useEffect(() => {
+    if (lobby || pendingInvite === null || !online) return
+    setInvitePreviewError('')
+    if (!/^[A-Za-z0-9_-]{43}$/.test(pendingInvite)) {
+      setInvitePreviewError('Ссылка на комнату недействительна.')
+      return
+    }
+    const request = new AbortController()
+    void api<InvitationPreview>('/api/rooms/invitation', {
+      method: 'POST',
+      body: JSON.stringify({ invite_token: pendingInvite }),
+      signal: request.signal,
+    }).then(preview => { if (!request.signal.aborted) setInvitePreview(preview) }).catch(e => {
+      if (request.signal.aborted) return
+      setInvitePreviewError(e instanceof HttpError && e.status === 404
+        ? 'Комната закрыта или ссылка недействительна.'
+        : e instanceof Error ? e.message : 'Не удалось открыть приглашение.')
+    })
+    return () => request.abort()
+  }, [!!lobby, online, pendingInvite, invitePreviewRetry])
+  const inviteProfile = lobby?.profile.profile_id ?? lobby?.profile.nickname
+  const authoritativeLobbyReady = !!lobby && hadSession.current
+  const inviteJoined = pendingInvite !== null && lobby?.room_invite_token === pendingInvite
+  useEffect(() => {
+    if (readRoomInvitation() !== pendingInvite) return
+    if (inviteJoined) {
+      const profile = lobby?.profile
+      if (inviteRequest.current === pendingInvite && profile) {
+        // An old personal result is still saved, but should not obscure an admitted room.
+        sessionStorage.removeItem(`bombers-result-target:${profile.nickname}`)
+        sessionStorage.removeItem(`bombers-result-origin:${profile.profile_id ?? profile.nickname}`)
+        setResultTarget('')
+        setAddressedResult(null)
+      }
+      setHomeView('rooms')
+      clearInvitation()
+      return
+    }
+    if (pendingInvite === null || !inviteProfile || !authoritativeLobbyReady || !online || httpUnavailable ||
+      connection === 'incompatible' || connection === 'conflict' || roomBusy ||
+      inviteError || inviteRequest.current === pendingInvite) return
+    if (!/^[A-Za-z0-9_-]{43}$/.test(pendingInvite)) {
+      setInviteError('Ссылка на комнату недействительна.')
+      return
+    }
+    const generation = inviteGeneration.current
+    inviteRequest.current = pendingInvite
+    const join = async () => {
+      try {
+        await api('/api/rooms/join', { method: 'POST', body: JSON.stringify({ invite_token: pendingInvite }) })
+        if (generation === inviteGeneration.current) await refresh()
+      } catch (e) {
+        if (generation !== inviteGeneration.current) return
+        inviteRequest.current = null
+        if (e instanceof HttpError && e.status === 401) {
+          endSession()
+          return
+        }
+        if (e instanceof HttpError && e.status === 404) {
+          setInviteError('Комната закрыта или ссылка недействительна.')
+          return
+        }
+        setInviteError(e instanceof Error ? e.message : 'Не удалось войти в комнату.')
+      }
+    }
+    void join()
+  }, [authoritativeLobbyReady, clearInvitation, connection, endSession, httpUnavailable, inviteError, inviteJoined, inviteProfile, lobby?.profile.nickname, lobby?.profile.profile_id, online, pendingInvite, refresh, roomBusy])
   const quick = useQuickSearch({ nickname: lobby?.profile.nickname, search: lobby?.quick_search, phase: lobby?.phase,
     online: online && connection !== 'incompatible' && connection !== 'conflict', api, refresh })
   const profileName = lobby?.profile.nickname ?? ''
@@ -235,17 +345,28 @@ export function PlayableApp() {
       await refresh()
     },
   })
-  const focusedMatch = resultTarget || (profileName ? sessionStorage.getItem(`bombers-result-target:${profileName}`)??'' : '')
-  const resultOriginKey=`bombers-result-origin:${lobby?.profile.profile_id??profileName}`
-  let focusedKind=''
-  try{const saved=JSON.parse(sessionStorage.getItem(resultOriginKey)??'null');if(saved?.match_id===focusedMatch&&(saved.kind==='quick'||saved.kind==='friend'))focusedKind=saved.kind}catch{/* An unknown origin never offers quick replay. */}
-  useEffect(()=>{
-    const matchID=lobby?.match_id
-    if(matchID&&['playing','countdown'].includes(lobby?.phase??'')&&!releasedMatches.current.ids.has(matchID)){
-      setResultTarget(matchID);sessionStorage.setItem(`bombers-result-target:${profileName}`,matchID)
-      if(lobby?.room?.kind==='quick'||lobby?.room?.kind==='friend')sessionStorage.setItem(resultOriginKey,JSON.stringify({match_id:matchID,kind:lobby.room.kind}))
+  const targetMatch = resultTarget || (profileName ? sessionStorage.getItem(`bombers-result-target:${profileName}`) ?? '' : '')
+  const resultOriginKey = `bombers-result-origin:${lobby?.profile.profile_id ?? profileName}`
+  let focusedKind = ''
+  let targetStarted = false
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(resultOriginKey) ?? 'null')
+    if (saved?.match_id === targetMatch) {
+      targetStarted = saved.started === true
+      if (saved.kind === 'quick' || saved.kind === 'friend') focusedKind = saved.kind
     }
-  },[lobby?.match_id,lobby?.phase,lobby?.room?.kind,profileName,resultOriginKey])
+  } catch { /* An unknown origin never offers quick replay. */ }
+  // Preview and older targets can recover a confirmed result after a gap.
+  // Only an observed start warrants waiting for a result that is still absent.
+  const focusedMatch = targetStarted || lobby?.last_result?.match_id === targetMatch ? targetMatch : ''
+  useEffect(() => {
+    const matchID = lobby?.match_id
+    const phase = lobby?.phase
+    if (!matchID || (phase !== 'playing' && phase !== 'countdown') || releasedMatches.current.ids.has(matchID)) return
+    setResultTarget(matchID)
+    sessionStorage.setItem(`bombers-result-target:${profileName}`, matchID)
+    sessionStorage.setItem(resultOriginKey, JSON.stringify({ match_id: matchID, kind: lobby.room?.kind, started: phase === 'playing' }))
+  }, [lobby?.match_id, lobby?.phase, lobby?.room?.kind, profileName, resultOriginKey])
   useEffect(()=>{
     if(!focusedMatch||!profileName||quick.visible||['playing','countdown','gathering'].includes(lobby?.phase??''))return
     let canceled=false;let timer:ReturnType<typeof setTimeout>|undefined
@@ -318,6 +439,12 @@ export function PlayableApp() {
     return () => { window.removeEventListener('offline', offline); window.removeEventListener('online', onlineAgain); refreshRequest.current?.abort() }
   }, [refresh])
   useEffect(() => { setActionError('') }, [lobby?.room?.id])
+  const lobbyPhase = lobby?.phase
+  useEffect(() => {
+    if (lobbyPhase && lobbyPhase !== 'playing' && connection === 'conflict') {
+      setConnection(current => current === 'conflict' ? 'connecting' : current)
+    }
+  }, [lobbyPhase, connection])
   useEffect(() => {
     const oldPhase = previousLobbyPhase.current
     previousLobbyPhase.current = lobby?.phase
@@ -518,18 +645,49 @@ export function PlayableApp() {
       event.preventDefault();entry.enter(quick.locationCode,{room_id:lobby.room.id,match_id:confirmedFrame.match_id})
   }
   useEffect(()=>{const listener=(event:KeyboardEvent)=>quickShortcut.current(event);window.addEventListener('keydown',listener);return()=>window.removeEventListener('keydown',listener)},[])
+  const sessionEpoch = accountEpoch.current
+  const profileID = lobby?.profile.profile_id
+  const checkout = useCrystalCheckout({
+    adapter: distribution.payments,
+    provider: distribution.paymentsProvider,
+    owner: profileID ? `${sessionEpoch}:${profileID}` : undefined,
+    online: online && !httpUnavailable && connection !== 'incompatible',
+    isCurrentSession: () => hadSession.current && accountEpoch.current === sessionEpoch,
+    api,
+    refresh,
+  })
+
   const login = async (event: FormEvent) => {
-    ++accountEpoch.current
     event.preventDefault()
-    if (incompatibleWire.current) return
+    if (incompatibleWire.current || loginInFlight.current) return
+    ++accountEpoch.current
+    loginInFlight.current = true
+    setLoginBusy(true)
     ++refreshSequence.current; refreshRequest.current?.abort(); refreshRequest.current = null
     try {
-      const profile = await api<Profile>('/api/login', { method: 'POST', body: JSON.stringify({ nickname }) })
+      let profile: Profile
+      if (distribution.auth.kind === 'nickname') {
+        profile = await api<Profile>('/api/login', { method: 'POST', body: JSON.stringify({ nickname }) })
+      } else {
+        const proof = await distribution.auth.requestProof()
+        if (proof === null) return
+        profile = await api<Profile>('/api/login/provider', providerRequest(distribution.authProvider, proof))
+      }
+      loginInFlight.current = false
       hadSession.current = true; setHTTPUnavailable(false); setConnection('connecting')
       setHomeView('world')
-      setLobby({ profile, phase: 'rooms', price: 3, players: [], room: null, rooms: [], message: '', arena_code: 'fields-1', arena_locked: false }); setNotice('')
+      if (pendingInvite === null) setLobby({ profile, phase: 'rooms', price: 3, players: [], room: null, rooms: [], message: '', arena_code: 'fields-1', arena_locked: false }); setNotice('')
       await refresh()
-    } catch (e) { setError(e instanceof HttpError && e.status === 400 ? 'Имя: 2–24 символа — латиница, кириллица, цифры, пробел, дефис или _.' : e instanceof Error ? e.message : 'Ошибка входа') }
+    } catch (e) {
+      if (distribution.auth.kind === 'nickname') {
+        setError(e instanceof HttpError && e.status === 400 ? 'Имя: 2–24 символа — латиница, кириллица, цифры, пробел, дефис или _.' : e instanceof Error ? e.message : 'Ошибка входа')
+      } else {
+        setError('Вход через площадку не подтверждён. Можно попробовать снова.')
+      }
+    } finally {
+      loginInFlight.current = false
+      setLoginBusy(false)
+    }
   }
   const roomAction = async (path: string, body: object = {}, onAccepted?: () => void) => {
     if (roomBusy || !online || connection === 'conflict') return false
@@ -574,27 +732,47 @@ export function PlayableApp() {
         ? 'Восстанавливаем связь с матчем. На поле последнее полученное состояние. Ожидаем ответ сервера.'
         : httpUnavailable ? 'Сервер временно недоступен. Повторяем подключение; профиль сохранён.' : ''
   const connectionBanner = connectionNotice && <div className="connection-banner" role="status" aria-label="Состояние соединения"><span>{connectionNotice}</span>{connection === 'incompatible' && <button className="secondary" onClick={() => window.location.reload()}>Обновить игру</button>}{online && connection === 'conflict' && <button className="secondary" onClick={() => setSocketEpoch(value => value + 1)}>Подключиться здесь</button>}</div>
-  if (!lobby) return <main className="login original-login menu-polish"><div className="login-layout"><section className="login-card">
-    <Brand/><h1>Вход в игру</h1><p className="arena-login-note">2–4 игрока · каждый за себя</p>
+  const inviteBanner = pendingInvite !== null && !inviteJoined && <section className="invite-entry-status" aria-label="Приглашение в комнату">
+    {inviteError ? <p role="alert">{inviteError}</p> : <p role="status">Входим в комнату по приглашению…</p>}
+    {inviteError && <button type="button" onClick={() => setInviteError('')}>Повторить</button>}
+    {(inviteError || !inviteRequest.current) && <button type="button" onClick={clearInvitation}>Закрыть приглашение</button>}
+  </section>
+  if (!lobby) return <main className="login original-login menu-polish app-frame"><div className="login-layout"><section className="login-card">
+    <Brand/><h1>Вход в игру</h1>{pendingInvite !== null ? <div className="invite-login-context">
+      {invitePreviewError ? <><p role="alert">{invitePreviewError}</p>
+        <button type="button" onClick={() => retryInvitePreview(value => value + 1)}>Проверить ссылку</button></>
+        : <><p>Тебя пригласили сыграть с друзьями.</p>{invitePreview
+          ? <p><b>{invitePreview.title}</b><br /><small>#{invitePreview.short_code} · {invitePreview.location_code === 'castle' ? 'Замок' : 'Поля'}</small></p>
+          : <p role="status">{online ? 'Ищем комнату…' : 'Проверим ссылку, когда восстановится связь.'}</p>}</>}
+      <button type="button" onClick={clearInvitation}>На главную</button>
+    </div> : <p className="arena-login-note">2–4 игрока · каждый за себя</p>}
     {notice && <p role="status">{notice}</p>}
     {connectionBanner}
-    <form onSubmit={login}><label htmlFor="nick">Имя игрока</label><input id="nick" value={nickname} onChange={event => setNickname(event.currentTarget.value)} minLength={2} maxLength={24} autoComplete="nickname" aria-describedby={error?'nickname-hint nickname-error':'nickname-hint'} autoFocus /><p id="nickname-hint" className="field-hint">2–24 символа. Твой прогресс сохраняется под этим именем.</p>{error && <p id="nickname-error" className="error" role="alert">{error}</p>}<button disabled={connection === 'incompatible'}>Войти</button></form>
+    {(pendingInvite === null || invitePreview) && (distribution.auth.kind === 'nickname' ? <form onSubmit={login}><label htmlFor="nick">Имя игрока</label><input id="nick" value={nickname} onChange={event => setNickname(event.currentTarget.value)} minLength={2} maxLength={24} autoComplete="nickname" aria-describedby={error?'nickname-hint nickname-error':'nickname-hint'} autoFocus /><p id="nickname-hint" className="field-hint">2–24 символа. Твой прогресс сохраняется под этим именем.</p>{error && <p id="nickname-error" className="error" role="alert">{error}</p>}<button disabled={loginBusy || connection === 'incompatible'}>{loginBusy ? 'Входим…' : pendingInvite !== null ? 'Войти в комнату' : 'Войти'}</button></form>
+      : distribution.auth.available?.() === false
+      ? <p role="status">Вход через площадку недоступен.</p>
+      : <form onSubmit={login}>
+        {error && <p className="error" role="alert">{error}</p>}
+        <button disabled={loginBusy || !online || connection === 'incompatible'}>
+          {loginBusy ? 'Входим…' : distribution.auth.label}
+        </button>
+      </form>)}
   </section><figure className="login-preview"><img src="/ui/arena/fields.webp" alt="Джо и робот на арене среди стен, ящиков и бомб."/></figure></div></main>
   const activeResult = focusedMatch ? (lobby.last_result?.match_id===focusedMatch?lobby.last_result:addressedResult?.match_id===focusedMatch?addressedResult:null) : null
   const canViewResults = !entry.busy && !quick.visible && activeResult && !releasedMatches.current.ids.has(activeResult.match_id) && activeResult.participants !== undefined && !lobby.profile.ready &&
     lobby.auto_ready_remaining_ms == null && lobby.phase !== 'playing' && lobby.phase !== 'countdown' && lobby.phase !== 'gathering'
   const notifications = mvpPresentation.notifications ? <NotificationCenter key={lobby.profile.nickname} api={api} online={online} catalog={catalog} profileVersion={lobby.profile.version} refresh={refresh} /> : null
   const intro = entry.intro && <ControlsIntro first={entry.intro==='play'} busy={entry.busy} error={entry.error} onConfirm={()=>void entry.confirm()} onClose={entry.close}/>
-  if (canViewResults && activeResult && dismissedResult !== activeResult.match_id) return <>{connectionBanner}<ResultsScreen result={activeResult} profile={lobby.profile} catalog={catalog} quick={focusedKind==='quick'} inRoom={!!lobby.room && lobby.room.kind === 'friend'} price={lobby.price} busy={roomBusy || entry.busy || quick.busy || !online || connection === 'incompatible' || lobby.room?.kind === 'quick'} error={entry.error || error || actionError} onPrepare={closeResults} onReplay={() => void replayResult()} notifications={notifications} />{intro}</>
-  if(focusedMatch&&!activeResult&&!quick.visible&&!entry.busy&&!['playing','countdown','gathering'].includes(lobby.phase))return <main className="quick-results menu-polish"><h1>Сохраняем результат</h1><p role="status">Ждём подтверждения наград.</p>{connectionBanner}<button onClick={closeResults}>На главную</button></main>
-  if (lobby.phase !== 'playing' && lobby.phase !== 'result' && lobby.phase !== 'countdown') return <><QuickHome key={profileName} guidanceBlocked={!!entry.intro}
+  if (canViewResults && activeResult && dismissedResult !== activeResult.match_id) return <>{connectionBanner}{inviteBanner}<ResultsScreen result={activeResult} profile={lobby.profile} catalog={catalog} quick={focusedKind==='quick'} inRoom={!!lobby.room && lobby.room.kind === 'friend'} price={lobby.price} busy={roomBusy || entry.busy || quick.busy || !online || connection === 'incompatible' || lobby.room?.kind === 'quick'} error={entry.error || error || actionError} onPrepare={closeResults} onReplay={() => void replayResult()} notifications={notifications} />{intro}</>
+  if(focusedMatch&&!activeResult&&!quick.visible&&!entry.busy&&!['playing','countdown','gathering'].includes(lobby.phase))return <main className="quick-results menu-polish app-frame">{inviteBanner}<h1>Сохраняем результат</h1><p role="status">Ждём подтверждения наград.</p>{connectionBanner}<button onClick={closeResults}>На главную</button></main>
+  if (lobby.phase !== 'playing' && lobby.phase !== 'result' && lobby.phase !== 'countdown') return <><QuickHome key={profileName} guidanceBlocked={!!entry.intro || pendingInvite !== null}
     profile={lobby.profile} catalog={catalog} inRoom={!!lobby.room && lobby.room.kind !== 'quick'} initialView={homeView} roomTitle={lobby.room?.title} roomLocation={lobby.room?.kind === 'friend' ? lobby.room.location_code : undefined} locationCode={quick.locationCode} onLocationChange={selectQuickLocation} price={lobby.price} busy={roomBusy || entry.busy || quick.busy || quick.visible || !online || httpUnavailable || connection === 'incompatible'}
-    banner={connectionBanner} error={entry.error || actionError || error} onQuick={async location=>enterQuick(location)} onHelp={entry.help} onCharacter={async(code,operationID)=>{await api('/api/character',{method:'POST',body:JSON.stringify({character_code:code,operation_id:operationID})});await refresh()}}
+    banner={connectionBanner} inviteNotice={inviteBanner} error={entry.error || actionError || error} onQuick={async location=>enterQuick(location)} onHelp={entry.help} onCharacter={async(code,operationID)=>{await api('/api/character',{method:'POST',body:JSON.stringify({character_code:code,operation_id:operationID})});await refresh()}}
     onShopStage={async(phase,state)=>{const owner=lobby.profile.profile_id,epoch=accountEpoch.current;const saved=await api<{state:number}>('/api/profile/shop-onboarding',{method:'POST',body:JSON.stringify({phase,state})});if(saved.state!==1&&saved.state!==2)throw new Error('Ответ не подтверждён');if(epoch!==accountEpoch.current)throw new Error('Сессия изменилась');setLobby(current=>current&&current.profile.profile_id===owner?{...current,profile:{...current.profile,[phase==='intro'?'shop_intro_state':'shop_offer_state']:Math.max(current.profile[phase==='intro'?'shop_intro_state':'shop_offer_state']??0,saved.state)}}:current)}}
     notifications={notifications}
 
-    rooms={(createRequest, locationCode, onLocationChange) => lobby.room && lobby.room.kind !== 'quick' ? <RoomPreparation room={lobby.room} players={lobby.players} ownName={lobby.profile.nickname} ready={lobby.profile.ready} energy={lobby.profile.energy} recovery={lobby.profile.energy_recovery} price={lobby.price} message={lobby.message} autoReadyMS={lobby.auto_ready_remaining_ms} busy={roomBusy || connection === 'incompatible'} onReady={toggleReady} onLeave={leaveRoom} /> : <RoomBrowser playerLevel={lobby.profile.level} catalog={catalog} locationCode={locationCode} onLocationChange={onLocationChange} createRequest={createRequest} rooms={lobby.rooms} onQuick={async location=>enterQuick(location)} mutate={(path, body) => api(path, { method: 'POST', body: JSON.stringify(body) })} refresh={refresh} />}
-    content={catalog && <PlayableContent catalog={catalog} profile={lobby.profile} arenaCode={lobby.arena_code} locked={lobby.arena_locked} ready={lobby.profile.ready} inRoom={!!lobby.room} mutate={(path, body) => api(path, { method: 'POST', body: JSON.stringify(body) })} refresh={refresh} />}
+    rooms={(createRequest, locationCode, onLocationChange) => lobby.room && lobby.room.kind !== 'quick' ? <RoomPreparation key={lobby.room.id} room={lobby.room} inviteToken={lobby.room_invite_token} players={lobby.players} ownName={lobby.profile.nickname} ready={lobby.profile.ready} energy={lobby.profile.energy} recovery={lobby.profile.energy_recovery} price={lobby.price} message={lobby.message} autoReadyMS={lobby.auto_ready_remaining_ms} busy={roomBusy || connection === 'incompatible'} onReady={toggleReady} onLeave={leaveRoom} /> : <RoomBrowser playerLevel={lobby.profile.level} catalog={catalog} locationCode={locationCode} onLocationChange={onLocationChange} createRequest={createRequest} rooms={lobby.rooms} onQuick={async location=>enterQuick(location)} mutate={(path, body) => api(path, { method: 'POST', body: JSON.stringify(body) })} refresh={refresh} />}
+    content={catalog && <PlayableContent catalog={catalog} profile={lobby.profile} checkout={checkout} arenaCode={lobby.arena_code} locked={lobby.arena_locked} ready={lobby.profile.ready} inRoom={!!lobby.room} mutate={(path, body) => api(path, { method: 'POST', body: JSON.stringify(body) })} refresh={refresh} />}
   />{quick.visible && <QuickSearchDialog {...quick} online={online && !httpUnavailable && connection !== 'incompatible' && connection !== 'conflict'} onCancel={() => void quick.cancel()} onRetry={() => void quick.start()} />}{intro}</>
   const preparing = lobby.phase === 'countdown'
   const displayFrame = preparing ? lobby.preview : confirmedFrame
@@ -612,7 +790,7 @@ export function PlayableApp() {
   const saved = lobby.last_result?.match_id === displayFrame?.match_id ? lobby.last_result : undefined
   const canAct = online && connection === 'connected' && !!own?.alive && displayFrame?.phase === 'playing'
   const canControl = canAct && !battlePanelOpen
-  return <main className={`game original-game ${preparing ? 'game-preparing' : ''}`} data-phase={lobby.phase} data-connection={online ? connection : 'offline'} ref={controls}>
+  return <main className={`game original-game app-frame ${preparing ? 'game-preparing' : ''}`} data-phase={lobby.phase} data-connection={online ? connection : 'offline'} ref={controls}>{inviteError && inviteBanner}
     <ArtModeContext.Provider value={matchArtMode}><OriginalBattle frame={displayFrame} profile={lobby.profile} catalog={catalog} preparing={preparing} countdown={countdown} canControl={canControl}
       requeue={quickSpectating?<section className="quick-spectator">{!entryReason&&!entry.busy&&!quick.busy&&!roomBusy&&<p className="quick-enter-prompt">Enter — начать новый матч.</p>}<p>Итоговые награды начисляются после завершения боя.</p><QuickEntryButton energy={lobby.profile.energy} recovery={lobby.profile.energy_recovery} price={lobby.price} busy={entry.busy||quick.busy||quick.visible||roomBusy} reason={entryAvailable<lobby.price?undefined:entryReason} label="Новый матч" onPlay={()=>releaseCurrent(true)}/>{entry.error&&<p role="alert" className="error">{entry.error}</p>}</section>:undefined} onPanelChange={setBattlePanelOpen} onLeave={leaveRoom} busy={roomBusy || !online || connection === 'conflict'} warning={connectionBanner} error={entry.error || actionError || error}
       arena={<div className={`arena arena-${theme}`} data-art-mode={matchArtMode} data-art-ready={artworkReady()} style={arenaArtwork} aria-label="Игровая арена" ref={arena}>

@@ -27,6 +27,13 @@ import type {
   WireMovementState,
 } from './protocol'
 
+function renderClocks(frameTimestampMS: number, callbackStartedMS: number, renderedAtMS: number) {
+  return {
+    raf_frame_timestamp_ms: frameTimestampMS, animation_timeline_ms: frameTimestampMS,
+    raf_callback_started_ms: callbackStartedMS, rendered_at_ms: renderedAtMS,
+  }
+}
+
 describe('L01 independent evidence validator controls', () => {
   it.each(['receive-time-experiment', 'interval-cursor-experiment'] as const)('accepts complete %s evidence', (policy) => {
     const value = nominal(policy, `${policy}-run-0`)
@@ -287,6 +294,8 @@ describe('L01 independent evidence validator controls', () => {
     inputEvent.input_at_ms -= 600
     inputEvent.handler_started_ms -= 600
     inputEvent.raf_frame_timestamp_ms -= 600
+    inputEvent.animation_timeline_ms -= 600
+    inputEvent.raf_callback_started_ms -= 600
     inputEvent.first_raf_handoff_ms -= 600
     expect(validate(value)).toEqual(expect.arrayContaining(['input-raf-channel', 'constant-rtt-native-causality:c-reverse-left']))
 
@@ -296,59 +305,88 @@ describe('L01 independent evidence validator controls', () => {
   })
 
   it('T7 keeps the earlier frame timestamp separate from actual rAF handoff', () => {
-    const captured = timingEvidence.captured_ms
+    // CI measured a +415µs frame label relative to callback entry. Use that offset in a synthetic clock pair.
     const valid = {
-      inputAtMS: captured.input_event,
-      handlerStartedMS: captured.handler_started,
-      frameTimestampMS: captured.raf_frame_timestamp,
-      handoffMS: captured.raf_callback_handoff,
+      input_at_ms: 99,
+      handler_started_ms: 99.5,
+      raf_frame_timestamp_ms: 100.415,
+      animation_timeline_ms: 100.415,
+      raf_callback_started_ms: 100,
+      first_raf_handoff_ms: 100.1,
     }
-    expect(validateRafTiming(valid)).toEqual(timingEvidence.expected.captured_errors)
-    expect(validateRafTiming({ ...valid, handoffMS: captured.raf_frame_timestamp }))
-      .toEqual(timingEvidence.expected.frame_timestamp_substituted_for_handoff_errors)
+    expect(Math.round((valid.raf_frame_timestamp_ms - valid.raf_callback_started_ms) * 1000)).toBe(415)
+    const before = structuredClone(valid)
+    expect(validateRafTiming(valid)).toEqual([])
+    expect(valid).toEqual(before)
+    expect(validateRafTiming({ ...valid, input_at_ms: 99.501 })).toContain('raf-handler-before-input')
+    expect(validateRafTiming({ ...valid, handler_started_ms: 100.001 })).toContain('raf-callback-before-handler')
+    expect(validateRafTiming({ ...valid, first_raf_handoff_ms: 99.999 })).toContain('raf-render-before-callback')
   })
 
-  it('T10 preserves raw clocks while accepting captured representation uncertainty', () => {
-    const captured = {
-      frameTimestampMS: renderClockEvidence.captured.raf_frame_timestamp_ms,
-      handoffMS: renderClockEvidence.captured.rendered_at_ms,
+  it('T10 preserves archived clocks and rejects missing timeline and callback evidence', () => {
+    const captured = timingEvidence.captured_ms
+    const archivedInput = {
+      input_at_ms: captured.input_event,
+      handler_started_ms: captured.handler_started,
+      raf_frame_timestamp_ms: captured.raf_frame_timestamp,
+      first_raf_handoff_ms: captured.raf_callback_handoff,
     }
-    const before = structuredClone(captured)
+    expect(validateRafTiming(archivedInput as Parameters<typeof validateRafTiming>[0])).toContain('render-clock-nonfinite')
+    const archivedRender = renderClockEvidence.captured
+    const before = structuredClone(archivedRender)
     expect(RAF_FRAME_REPRESENTATION_UNCERTAINTY_MS).toBe(renderClockEvidence.representation_uncertainty_ms)
-    expect(validateRenderTiming(captured)).toEqual(renderClockEvidence.captured.expected_errors)
-    expect(captured).toEqual(before)
-    expect(captured.frameTimestampMS - captured.handoffMS).toBe(renderClockEvidence.captured.computed_js_difference_ms)
+    expect(validateRenderTiming(archivedRender as Parameters<typeof validateRenderTiming>[0])).toEqual(['render-clock-nonfinite'])
+    expect(archivedRender).toEqual(before)
   })
 
   it('T10 rejects meaningful cross-clock and raw-cadence false measurements', () => {
-    const falseMeasurement = renderClockEvidence.meaningful_false_measurement
-    expect(validateRenderTiming({
-      frameTimestampMS: falseMeasurement.raf_frame_timestamp_ms,
-      handoffMS: falseMeasurement.rendered_at_ms,
-    })).toEqual(falseMeasurement.expected_errors)
-    expect(validateRenderTiming({ frameTimestampMS: Number.NaN, handoffMS: 1 })).toEqual(['render-clock-nonfinite'])
+    const nominal = renderClocks(815.2, 815.3, 815.4)
+    expect(validateRenderTiming({ ...nominal, animation_timeline_ms: Number.NaN })).toEqual(['render-clock-nonfinite'])
+    expect(validateRenderTiming({ ...nominal, raf_frame_timestamp_ms: nominal.animation_timeline_ms + 1 })).toEqual(['raf-timeline-mismatch'])
 
     const futureFrame = mutableNominal('receive-time-experiment')
-    futureFrame.clients[0]!.browser.renders[1]!.raf_frame_timestamp_ms
-      = futureFrame.clients[0]!.browser.renders[1]!.rendered_at_ms + 1
+    const future = futureFrame.clients[0]!.browser.renders[1]!
+    future.raf_frame_timestamp_ms = future.animation_timeline_ms + 1
     expect(validate(futureFrame)).toContain('render-frame-clock')
 
     const backwards = mutableNominal('receive-time-experiment')
     const renders = backwards.clients[0]!.browser.renders
     renders[1]!.raf_frame_timestamp_ms = renders[0]!.raf_frame_timestamp_ms - 1
+    renders[1]!.animation_timeline_ms = renders[1]!.raf_frame_timestamp_ms
     expect(validate(backwards)).toContain(renderClockEvidence.backwards_cadence.expected_error)
+    expect(validate(backwards)).not.toContain('render-frame-clock')
+
+    const overlapping = mutableNominal('receive-time-experiment')
+    const sequence = overlapping.clients[0]!.browser.renders
+    sequence[1]!.raf_callback_started_ms = sequence[0]!.rendered_at_ms - 0.001
+    expect(validate(overlapping)).toContain('render-callback-order')
   })
 
   it('retains the captured 100us clock boundary without accepting a 101us reversal', () => {
-    const captured = { frameTimestampMS: 390, handoffMS: 389.8999996185303 }
-    const before = structuredClone(captured)
-    expect(validateRenderTiming(captured)).toEqual([])
-    expect(validateRafTiming({ ...captured, inputAtMS: 389, handlerStartedMS: 389.5 })).toEqual([])
-    expect(captured).toEqual(before)
-    expect(validateRenderTiming({ frameTimestampMS: 390, handoffMS: 389.899 }))
-      .toEqual(['raf-frame-after-handoff'])
-    expect(validateRafTiming({ frameTimestampMS: 390, handoffMS: 389.899, inputAtMS: 389, handlerStartedMS: 389.5 }))
-      .toEqual(['raf-frame-after-handoff'])
+    const raw = { ...renderClocks(390, 390.1, 390.2), animation_timeline_ms: 389.8999996185303 }
+    const before = structuredClone(raw)
+    expect(validateRenderTiming(raw)).toEqual([])
+    expect(raw).toEqual(before)
+    expect(validateRenderTiming({ ...raw, animation_timeline_ms: 389.899 })).toEqual(['raf-timeline-mismatch'])
+    expect(validateRenderTiming({ ...raw, animation_timeline_ms: 390.101 })).toEqual(['raf-timeline-mismatch'])
+  })
+
+  it('links each native input and its actual handoff to the matching captured frame', () => {
+    const missing = mutableNominal('receive-time-experiment')
+    const missingBrowser = missing.clients[0]!.browser
+    missingBrowser.renders = missingBrowser.renders.filter(({ update_id }) => update_id !== missingBrowser.inputs[0]!.reaction.render_update_id)
+    expect(validate(missing)).toContain('input-reaction-provenance:constant-start-right')
+
+    const foreign = mutableNominal('receive-time-experiment')
+    const foreignInputs = foreign.clients[0]!.browser.inputs
+    foreignInputs[0]!.reaction.render_update_id = foreignInputs[1]!.reaction.render_update_id
+    expect(validate(foreign)).toContain('input-reaction-provenance:constant-start-right')
+
+    const detachedHandoff = mutableNominal('receive-time-experiment')
+    const detachedInput = detachedHandoff.clients[0]!.browser.inputs[0]!
+    detachedInput.first_raf_handoff_ms += 1
+    expect(validateRafTiming(detachedInput)).toEqual([])
+    expect(validate(detachedHandoff)).toContain('input-reaction-provenance:constant-start-right')
   })
 
   it('T8 emits valid W09 polarity for zero and actual visible corrections', () => {
@@ -524,10 +562,10 @@ function nominal(policy: ExperimentVariant['input_policy'], runID: string): RunE
       messages: [],
       inputs: [],
       renders: [
-        { update_id: 'interpolate', kind: 'opponent', mode: 'interpolate', rendered_at_ms: 40, raf_frame_timestamp_ms: 39, from: { x: '0', y: '0' }, to: { x: '1000', y: '0' } },
-        { update_id: 'extrapolate', kind: 'opponent', mode: 'extrapolate', rendered_at_ms: 55, raf_frame_timestamp_ms: 54, from: { x: '1000', y: '0' }, to: { x: '2000', y: '0' } },
-        { update_id: 'hold', kind: 'opponent', mode: 'hold', rendered_at_ms: 70, raf_frame_timestamp_ms: 69, from: { x: '2000', y: '0' }, to: { x: '2000', y: '0' } },
-        { update_id: 'recovery', kind: 'opponent', mode: 'recovery', rendered_at_ms: 85, raf_frame_timestamp_ms: 84, from: { x: '2000', y: '0' }, to: { x: '2500', y: '0' } },
+        { update_id: 'interpolate', kind: 'opponent', mode: 'interpolate', ...renderClocks(39, 39.5, 40), from: { x: '0', y: '0' }, to: { x: '1000', y: '0' } },
+        { update_id: 'extrapolate', kind: 'opponent', mode: 'extrapolate', ...renderClocks(54, 54.5, 55), from: { x: '1000', y: '0' }, to: { x: '2000', y: '0' } },
+        { update_id: 'hold', kind: 'opponent', mode: 'hold', ...renderClocks(69, 69.5, 70), from: { x: '2000', y: '0' }, to: { x: '2000', y: '0' } },
+        { update_id: 'recovery', kind: 'opponent', mode: 'recovery', ...renderClocks(84, 84.5, 85), from: { x: '2000', y: '0' }, to: { x: '2500', y: '0' } },
       ],
       turn_comparisons: [],
     },
@@ -607,6 +645,7 @@ function nominalControllerSequence(
     const fromAtUS = index === 0 ? '0' : l01Expected.baseline.samples[index]!.at_us
     const targetAtUS = l01Expected.baseline.samples[index + 1]!.at_us
     const updateID = `local-input-${interval.id}`
+    const { rendered_at_ms: handoffMS, ...clocks } = renderClocks(delivery.requested_at_ms - 3, delivery.requested_at_ms + 9, delivery.requested_at_ms + 10)
     return {
       run_id: runID,
       input_event_id: delivery.input_event_id!,
@@ -620,8 +659,8 @@ function nominalControllerSequence(
       logical_at_ms: configured.logical_at_ms!,
       input_at_ms: delivery.requested_at_ms,
       handler_started_ms: delivery.requested_at_ms + 1,
-      raf_frame_timestamp_ms: delivery.requested_at_ms - 3,
-      first_raf_handoff_ms: delivery.requested_at_ms + 10,
+      ...clocks,
+      first_raf_handoff_ms: handoffMS,
       rendered_position: clone(step.after.position),
       reaction: {
         source: step.source,
@@ -642,8 +681,8 @@ function nominalControllerSequence(
     const rebase = rebaseSteps[index]!
     const rebaseMoved = !same(rebase.before.position, rebase.after.position)
     return [
-      { update_id: `local-input-${interval.id}`, kind: 'own' as const, mode: 'prediction' as const, rendered_at_ms: localTime, raf_frame_timestamp_ms: localTime - 1, from: clone(step.before.position), to: clone(step.after.position) },
-      { update_id: `rebase-${index}`, kind: 'own' as const, mode: rebaseMoved ? 'correction' as const : 'reconcile' as const, rendered_at_ms: rebaseTime, raf_frame_timestamp_ms: rebaseTime - 1, from: clone(rebase.before.position), to: clone(rebase.after.position) },
+      { update_id: `local-input-${interval.id}`, kind: 'own' as const, mode: 'prediction' as const, ...renderClocks(localTime - 13, localTime - 1, localTime), from: clone(step.before.position), to: clone(step.after.position) },
+      { update_id: `rebase-${index}`, kind: 'own' as const, mode: rebaseMoved ? 'correction' as const : 'reconcile' as const, ...renderClocks(rebaseTime - 1, rebaseTime - 0.5, rebaseTime), from: clone(rebase.before.position), to: clone(rebase.after.position) },
     ]
   })
   const rebases: TurnComparisonObservation['rebase'][] = rebaseSteps.map((step, index) => {

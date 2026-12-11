@@ -12,6 +12,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import urllib.error
 import urllib.request
 
 from archive import records, summarize
@@ -53,8 +54,26 @@ def run_gate(output, go_binary, keep):
         compose = ['docker', 'compose', '--env-file', str(env_file), '-f', str(ROOT / 'deploy/compose.yml')]
         command_env = {**os.environ, 'BUILDX_CONFIG': os.environ.get('BUILDX_CONFIG', str(temporary / 'buildx'))}
         started = False
+        phase = 'setup'
+
+        def record_failure(error):
+            failure = {'phase': phase, 'kind': 'validation'}
+            step = receipt['steps'][-1] if receipt['steps'] else {}
+            if step.get('name') == phase and (step.get('timed_out') or step.get('exit_code')):
+                failure['kind'] = 'timeout' if step['timed_out'] else 'command'
+            elif isinstance(error, urllib.error.HTTPError):
+                failure.update(kind='http', http_status=error.code)
+            elif isinstance(error, urllib.error.URLError):
+                failure['kind'] = 'connection'
+            elif isinstance(error, json.JSONDecodeError):
+                failure['kind'] = 'invalid-json'
+            elif isinstance(error, OSError):
+                failure['kind'] = 'io'
+            receipt.setdefault('failure', failure)
 
         def run(label, command, cwd=ROOT, env=None, timeout=600, check=True):
+            nonlocal phase
+            phase = label
             print(label, flush=True)
             before = time.monotonic()
             code, stdout, stderr, timed_out = capture(command, cwd, env or command_env, timeout)
@@ -81,6 +100,7 @@ def run_gate(output, go_binary, keep):
             run('application', compose + ['up', '-d', '--no-build', '--wait', 'app', 'bots'])
             container = run('container', compose + ['ps', '-q', 'app'])
             image_id = run('image', ['docker', 'inspect', container, '--format', '{{.Image}}'])
+            phase = 'image-identity'
             if not re.fullmatch(r'sha256:[a-f0-9]{64}', image_id):
                 raise RuntimeError('running image identity is missing or invalid')
             receipt['image_id'] = image_id
@@ -92,9 +112,13 @@ def run_gate(output, go_binary, keep):
             browser_env = {**command_env, 'PLAYABLE_BASE_URL': base, 'SMOOTHNESS_APP_CONTAINER': container,
                            'SMOOTHNESS_ARTIFACT_DIR': str(output/'browser-artifacts'), 'SMOOTHNESS_REPORT_FILE': str(output/'browser.json')}
             run('browser', ['node_modules/.bin/playwright', 'test', '--config', 'tests/smoothness/playwright.config.ts'], cwd=ROOT/'web', env=browser_env)
+            phase = 'browser-report'
             browser = browser_cases(output/'browser.json', 2)
+            receipt['browser_cases'] = browser['passed']
             run('archive-before', ['docker', 'cp', f'{container}:/app/telemetry', str(output/'archive-before')])
+            phase = 'archive-before-validation'
             before_records = list(records(output/'archive-before'))
+            receipt['stored_records_before_restart'] = len(before_records)
             if not before_records:
                 raise RuntimeError('no durable telemetry archived')
             before_digests = {json.dumps(item['manifest']['key'], sort_keys=True): item['manifest']['sha256'] for item in before_records}
@@ -103,32 +127,41 @@ def run_gate(output, go_binary, keep):
             base = 'http://' + run('address-after-restart', compose + ['port', 'app', '18102'])
             receipt['base_url_after_restart'] = base
             run('archive-after', ['docker', 'cp', f'{container}:/app/telemetry', str(output/'archive-after')])
+            phase = 'archive-after-validation'
             after_records = list(records(output/'archive-after'))
+            receipt['stored_records_after_restart'] = len(after_records)
             after_digests = {json.dumps(item['manifest']['key'], sort_keys=True): item['manifest']['sha256'] for item in after_records}
             if any(after_digests.get(key) != digest for key, digest in before_digests.items()):
                 raise RuntimeError('stored telemetry did not survive restart unchanged')
+            phase = 'metrics-http'
             request = urllib.request.Request(base+'/internal/telemetry/metrics', headers={'Authorization': 'Bearer '+token})
             with urllib.request.urlopen(request, timeout=10) as response:
                 (output/'server-metrics.prom').write_bytes(response.read(1024*1024))
+            phase = 'archive-summary'
             summary = summarize(after_records)
+            receipt.update({key: len(summary[key]) for key in ('cohorts', 'traces', 'server_windows')})
             if not summary['cohorts'] or not summary['traces'] or not summary['server_windows']:
                 raise RuntimeError('client aggregate, server timing or incident evidence missing')
             replayed = 0
+            receipt['traces_replayed'] = 0
             for item in after_records:
                 if item['manifest']['key']['kind'] != 'trace' or not item['value']['replayable']:
                     continue
                 run(f'trace-replay-{replayed}', ['node', 'tools/smoothness/replay.mjs', '--trace', str(item['payload_path']),
                                               '--output', str(output/f'trace-replay-{replayed}.json')])
                 replayed += 1
+                receipt['traces_replayed'] = replayed
+            phase = 'replay-report'
             if not replayed:
                 raise RuntimeError('no complete recorded event stream was replayed')
             (output/'summary.json').write_text(json.dumps(summary, indent=2)+'\n')
+            phase = 'source-verification'
             if source_version() != (revision, build_version, source_digest):
                 raise RuntimeError('source changed during smoothness gate')
-            receipt.update({'status': 'PASS', 'browser_cases': browser['passed'], 'stored_records_before_restart': len(before_records),
-                            'stored_records_after_restart': len(after_records), 'stored_bytes_verified': True, 'traces_replayed': replayed,
+            receipt.update({'status': 'PASS', 'stored_bytes_verified': True,
                             'scope': 'development contract/replay/collection/durability; injected bad scenarios must be detected'})
         except Exception as error:
+            record_failure(error)
             receipt.update({'status': 'FAIL', 'error': str(error)})
         finally:
             # The first termination request enters this bounded cleanup. A
@@ -148,6 +181,7 @@ def run_gate(output, go_binary, keep):
                         receipt['kept_project'] = project
                         receipt['note'] = 'Diagnostic secret excluded from artifacts; retained data is available from the local Docker volume.'
                 except Exception as cleanup_error:
+                    record_failure(cleanup_error)
                     receipt['cleanup_error'] = str(cleanup_error)
                     receipt['status'] = 'FAIL'
             (output/'receipt.json').write_text(json.dumps(receipt, indent=2)+'\n')

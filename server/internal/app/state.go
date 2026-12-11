@@ -19,6 +19,7 @@ type LobbySnapshot struct {
 	EntryEnergy          int
 	LastResult           *LastResult
 	Room                 *Room
+	RoomInviteToken      string
 	Rooms                []Room
 	Players              []LobbyPlayer
 	Phase                string

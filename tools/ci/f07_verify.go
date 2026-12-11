@@ -228,7 +228,7 @@ func main() {
 }
 func (r *runner) runPins(pins map[string]string, supplied []probeSpec) ([]pinReport, bool) {
 	defaults := map[string][]string{"go": {"go", "version"}, "node": {"node", "--version"}, "npm": {"npm", "--version"}, "postgres_image": {"docker", "image", "inspect", postgresImage}, "golangci_lint": {"golangci-lint", "version"}, "govulncheck": {"govulncheck", "-version"}}
-	expectedDefaults := map[string]string{"go": "1.26.8", "node": "22.20.0", "npm": "10.9.3", "postgres_image": postgresImage, "golangci_lint": "2.12.2", "govulncheck": "1.8.0"}
+	expectedDefaults := map[string]string{"go": "1.26.12", "node": "22.20.0", "npm": "10.9.3", "postgres_image": postgresImage, "golangci_lint": "2.12.2", "govulncheck": "1.8.0"}
 	by := map[string]probeSpec{}
 	for _, p := range supplied {
 		by[p.Pin] = p

@@ -22,8 +22,8 @@ func TestReplayStateContract_G03ExpiryAndDeterministicReveal(t *testing.T) {
 	if err := state.StartEffect(effect); err != nil {
 		t.Fatalf("StartEffect(first) error = %v", err)
 	}
-	if err := state.StartCrateDestruction(target, "replay-destroy"); err != nil {
-		t.Fatalf("StartCrateDestruction(first) error = %v", err)
+	if err := state.StartDestruction(target, "replay-destroy"); err != nil {
+		t.Fatalf("StartDestruction(first) error = %v", err)
 	}
 	if err := state.AdvanceTo(7_999_999); err != nil {
 		t.Fatalf("AdvanceTo(before expiry) error = %v", err)
@@ -37,13 +37,13 @@ func TestReplayStateContract_G03ExpiryAndDeterministicReveal(t *testing.T) {
 	if effects := state.PublicSnapshot().Effects; len(effects) != 0 {
 		t.Fatalf("effects at expiry = %#v, want none", effects)
 	}
-	applied, err := state.CompleteCrateDestruction(target, "replay-destroy")
+	applied, err := state.CompleteDestruction(target, "replay-destroy")
 	if err != nil || !applied {
-		t.Fatalf("CompleteCrateDestruction(first) = (%t, %v), want (true, nil)", applied, err)
+		t.Fatalf("CompleteDestruction(first) = (%t, %v), want (true, nil)", applied, err)
 	}
 	assertOneVisibleHeal(t, state, target)
-	if replayed, err := state.CompleteCrateDestruction(target, "replay-destroy"); err != nil || replayed {
-		t.Fatalf("CompleteCrateDestruction(replay) = (%t, %v), want (false, nil)", replayed, err)
+	if replayed, err := state.CompleteDestruction(target, "replay-destroy"); err != nil || replayed {
+		t.Fatalf("CompleteDestruction(replay) = (%t, %v), want (false, nil)", replayed, err)
 	}
 	assertOneVisibleHeal(t, state, target)
 
@@ -100,8 +100,8 @@ func TestResolveContract_G05K02ExpiryReplayDoesNotDuplicateReveal(t *testing.T) 
 	if err := state.StartEffect(mapstate.Effect{ID: result.Fires[0].ID, Kind: mapstate.EffectFire, Cells: result.Fires[0].Cells, EndsAtUS: result.Fires[0].ExpiresAtUS}); err != nil {
 		t.Fatalf("StartEffect(first) error = %v", err)
 	}
-	if err := state.StartCrateDestruction(destruction.Cell, destruction.ID); err != nil {
-		t.Fatalf("StartCrateDestruction(first) error = %v", err)
+	if err := state.StartDestruction(destruction.Cell, destruction.ID); err != nil {
+		t.Fatalf("StartDestruction(first) error = %v", err)
 	}
 	if err := state.AdvanceTo(destruction.ExpiresAtUS - 1); err != nil {
 		t.Fatalf("AdvanceTo(before expiry) error = %v", err)
@@ -115,13 +115,13 @@ func TestResolveContract_G05K02ExpiryReplayDoesNotDuplicateReveal(t *testing.T) 
 	if effects := state.PublicSnapshot().Effects; len(effects) != 0 {
 		t.Fatalf("effects at expiry = %#v, want none", effects)
 	}
-	applied, err := state.CompleteCrateDestruction(destruction.Cell, destruction.ID)
+	applied, err := state.CompleteDestruction(destruction.Cell, destruction.ID)
 	if err != nil || !applied {
-		t.Fatalf("CompleteCrateDestruction(first) = (%t, %v), want (true, nil)", applied, err)
+		t.Fatalf("CompleteDestruction(first) = (%t, %v), want (true, nil)", applied, err)
 	}
-	replayed, err := state.CompleteCrateDestruction(destruction.Cell, destruction.ID)
+	replayed, err := state.CompleteDestruction(destruction.Cell, destruction.ID)
 	if err != nil || replayed {
-		t.Fatalf("CompleteCrateDestruction(replay) = (%t, %v), want (false, nil)", replayed, err)
+		t.Fatalf("CompleteDestruction(replay) = (%t, %v), want (false, nil)", replayed, err)
 	}
 	opened := publicCellAt(t, state.PublicSnapshot(), destruction.Cell)
 	if opened.Kind != mapstate.CellVisibleBonus || opened.Bonus != mapstate.BonusHeal {
@@ -150,8 +150,8 @@ func TestResolveContract_G05K02ExpiryReplayDoesNotDuplicateReveal(t *testing.T) 
 	if effects := state.PublicSnapshot().Effects; len(effects) != 0 {
 		t.Fatalf("effects after replayed expiry advance = %#v, want none", effects)
 	}
-	if replayed, err := state.CompleteCrateDestruction(destruction.Cell, destruction.ID); err != nil || replayed {
-		t.Fatalf("CompleteCrateDestruction(after replayed effect) = (%t, %v), want (false, nil)", replayed, err)
+	if replayed, err := state.CompleteDestruction(destruction.Cell, destruction.ID); err != nil || replayed {
+		t.Fatalf("CompleteDestruction(after replayed effect) = (%t, %v), want (false, nil)", replayed, err)
 	}
 	if openedAgain := publicCellAt(t, state.PublicSnapshot(), destruction.Cell); openedAgain.Kind != mapstate.CellVisibleBonus || openedAgain.Bonus != mapstate.BonusHeal {
 		t.Errorf("opened crate after replay = %#v, want one unchanged visible heal bonus", openedAgain)

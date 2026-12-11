@@ -1,26 +1,54 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+ROOT_DIR=$(cd "$(dirname "$0")/../.." && pwd)
 SUITE=${1:-all}
-if [[ "$SUITE" == all ]]; then
-  for suite in shop gentle ux api p1 p2 p4 transport notifications gear hud home content visuals rooms results recovery io quick quick-recovery economy; do
-    bash "$0" "$suite"
-  done
-  exit 0
-fi
-if [[ "$SUITE" != shop && "$SUITE" != gentle && "$SUITE" != ux && "$SUITE" != api && "$SUITE" != p1 && "$SUITE" != p2 && "$SUITE" != p4 && "$SUITE" != transport && "$SUITE" != notifications && "$SUITE" != gear && "$SUITE" != hud && "$SUITE" != home && "$SUITE" != content && "$SUITE" != visuals && "$SUITE" != rooms && "$SUITE" != results && "$SUITE" != recovery && "$SUITE" != io && "$SUITE" != quick && "$SUITE" != quick-recovery && "$SUITE" != economy ]]; then
-  printf '%s\n' "usage: $0 [all|shop|gentle|ux|api|p1|p2|p4|transport|notifications|gear|hud|home|content|visuals|rooms|results|recovery|io|quick|quick-recovery|economy]" >&2
+if [[ $# != 0 ]]; then shift; fi
+PREBUILT_DIR=
+if [[ $# == 2 && "$1" == --build-dir ]]; then
+  PREBUILT_DIR=$(cd -- "$2" && pwd)
+elif [[ $# != 0 ]]; then
+  printf '%s\n' "Usage: $0 [all|SUITE] [--build-dir DIR]" >&2
   exit 2
 fi
 
-ROOT_DIR=$(cd "$(dirname "$0")/../.." && pwd)
+SUITE_MODE=$(python3 - "$ROOT_DIR/web/tests/playable/suites.json" "$SUITE" <<'PYTHON'
+import json
+from pathlib import Path
+import sys
+
+suites = json.loads(Path(sys.argv[1]).read_text())
+modes = {name: suite['mode'] for name, suite in suites.items() if 'mode' in suite}
+name = sys.argv[2]
+if name == 'all':
+    print('\n'.join(modes))
+elif name in modes:
+    print(modes[name])
+else:
+    print(f"Unknown playable suite {name!r}. Choose from: all, " + ', '.join(modes), file=sys.stderr)
+    sys.exit(2)
+PYTHON
+)
+if [[ "$SUITE" == all ]]; then
+  while IFS= read -r suite; do
+    bash "$0" "$suite" "$@"
+  done <<< "$SUITE_MODE"
+  exit 0
+fi
+
 SERVER_DIR="$ROOT_DIR/server"
 WEB_DIR="$ROOT_DIR/web"
 : "${TEST_DATABASE_URL:?TEST_DATABASE_URL must be set for isolated playable smoke}"
 unset GOROOT
 RUN_ID="$$_${RANDOM}"
 SMOKE_DB="bombers_smoke_${RUN_ID}"
-SMOKE_URL="${TEST_DATABASE_URL%/*}/${SMOKE_DB}"
+SMOKE_URL=$(SMOKE_DB="$SMOKE_DB" python3 - <<'URL'
+import os
+from urllib.parse import urlsplit
+url = urlsplit(os.environ['TEST_DATABASE_URL'])
+print(url._replace(path='/' + os.environ['SMOKE_DB']).geturl())
+URL
+)
 GO_BIN=${GO_BIN:-$(command -v go)}
 GOOSE_BIN=${GOOSE_BIN:-$(command -v goose)}
 PSQL_BIN=${PSQL_BIN:-$(command -v psql)}
@@ -34,18 +62,17 @@ BOTS_PORT=${PLAYABLE_BOTS_PORT:-18113}
 BOTS_CONTROL_TOKEN=$(python3 -c 'import secrets; print(secrets.token_hex(32))')
 BOTS_GAME_TOKEN=$(python3 -c 'import secrets; print(secrets.token_hex(32))')
 GO_APP="$RUN_DIR/playable"
+ACTIVATE_APP="$RUN_DIR/offline-activate"
 ARTIFACT_DIR="$WEB_DIR/test-results/playable-$RUN_ID"
 GO_PORT=${PLAYABLE_GO_PORT:-18112}
 WEB_PORT=${PLAYABLE_WEB_PORT:-4313}
 BROWSER_PORT=$WEB_PORT
 BUNDLED_WEB_ROOT=
 mkdir -p "$ARTIFACT_DIR"
-BOT_POOL_SIZE=24
 BOT_CAPACITY=32
 QUICK_FIRST_DELAY=5s
 QUICK_FALLBACK_WAIT=20s
 if [[ "$SUITE" == quick-recovery ]]; then
-  BOT_POOL_SIZE=1
   BOT_CAPACITY=1
   QUICK_FIRST_DELAY=2s
   QUICK_FALLBACK_WAIT=20s
@@ -71,14 +98,16 @@ stop_child() {
 cleanup() {
   local result=$?
   trap - EXIT INT TERM
+  if [[ "$result" != 0 && -n "${STARTUP_STAGE:-}" ]]; then
+    printf 'Playable startup failure: %s\n' "$STARTUP_STAGE" >&2
+  fi
   if [[ -n "${BOTS_PID:-}" ]]; then stop_child "$BOTS_PID" || result=1; fi
   if [[ -n "${GO_PID:-}" ]]; then stop_child "$GO_PID" || result=1; fi
   if [[ -n "${WEB_PID:-}" ]]; then stop_child "$WEB_PID" || result=1; fi
   [[ -f "$GO_LOG" ]] && cp "$GO_LOG" "$ARTIFACT_DIR/server.log"
   [[ -f "$BOTS_LOG" ]] && cp "$BOTS_LOG" "$ARTIFACT_DIR/bots.log"
-  [[ -f "$BOTS_APP" ]] && rm -f "$BOTS_APP"
   [[ -f "$WEB_LOG" ]] && cp "$WEB_LOG" "$ARTIFACT_DIR/vite.log"
-  [[ -f "$GO_APP" ]] && rm -f "$GO_APP"
+  rm -f "$RUN_DIR/bots" "$RUN_DIR/playable" "$RUN_DIR/offline-activate"
   if [[ "${DB_CREATED:-0}" == 1 ]]; then
     PGCONNECT_TIMEOUT=3 PGOPTIONS='-c statement_timeout=5000' "$PSQL_BIN" "$TEST_DATABASE_URL" -v ON_ERROR_STOP=1 -c "DROP DATABASE \"$SMOKE_DB\"" >/dev/null || result=1
   fi
@@ -87,35 +116,64 @@ cleanup() {
 trap cleanup EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
+STARTUP_STAGE=setup
 
-# Quick-play acceptance must exercise the same static/API wrapper as the
-# distributed image, including internal bot routes; Vite alone misses it.
-if [[ "$SUITE" == shop || "$SUITE" == gentle || "$SUITE" == ux || "$SUITE" == quick || "$SUITE" == quick-recovery || "$SUITE" == economy ]]; then
-  (cd "$WEB_DIR" && "$NODE_BIN/npm" run build) >"$RUN_DIR/web-build.log" 2>&1
-  BUNDLED_WEB_ROOT="$WEB_DIR/dist"
+if [[ -n "$PREBUILT_DIR" ]]; then
+  for binary in bots playable offline-activate; do
+    [[ -x "$PREBUILT_DIR/$binary" ]] || {
+      printf '%s\n' "Missing playable binary $PREBUILT_DIR/$binary" >&2
+      exit 1
+    }
+    # Restart scenarios expect executable paths owned by the individual suite.
+    ln -s "$PREBUILT_DIR/$binary" "$RUN_DIR/$binary"
+  done
+fi
+
+# Bundled suites use the same static/API wrapper as the distributed image.
+if [[ "$SUITE_MODE" == bundled ]]; then
+  if [[ -n "$PREBUILT_DIR" ]]; then
+    BUNDLED_WEB_ROOT="$PREBUILT_DIR/web"
+  else
+    STARTUP_STAGE=web-build
+    (cd "$WEB_DIR" && "$NODE_BIN/npm" run build) >"$RUN_DIR/web-build.log" 2>&1
+    BUNDLED_WEB_ROOT="$WEB_DIR/dist"
+  fi
+  [[ -f "$BUNDLED_WEB_ROOT/index.html" ]] || {
+    printf '%s\n' "Missing bundled application in $BUNDLED_WEB_ROOT" >&2
+    exit 1
+  }
   BROWSER_PORT=$GO_PORT
 fi
 
+STARTUP_STAGE=check-loopback-ports
 for port in "$GO_PORT" "$WEB_PORT" "$BOTS_PORT"; do
   if curl -s --max-time 1 -o /dev/null "http://127.0.0.1:$port/"; then
     printf '%s\n' "Smoke port $port is already occupied; refusing to reuse another service." >&2
     exit 1
   fi
 done
+STARTUP_STAGE=create-database
 "$PSQL_BIN" "$TEST_DATABASE_URL" -v ON_ERROR_STOP=1 -c "CREATE DATABASE \"$SMOKE_DB\"" >/dev/null
 DB_CREATED=1
+STARTUP_STAGE=migrate-database
 GOOSE_DBSTRING="$SMOKE_URL" "$GOOSE_BIN" -dir "$SERVER_DIR/db/migrations" postgres up >/dev/null
-(
-  cd "$SERVER_DIR"
-  GOPROXY=${GOPROXY:-off} GOTOOLCHAIN=local "$GO_BIN" build -o "$GO_APP" ./cmd/playable
-  GOPROXY=${GOPROXY:-off} GOTOOLCHAIN=local "$GO_BIN" build -o "$BOTS_APP" ./cmd/bots
-)
+if [[ -z "$PREBUILT_DIR" ]]; then
+  STARTUP_STAGE=build-go-binaries
+  (
+    cd "$SERVER_DIR"
+    GOPROXY=${GOPROXY:-off} GOTOOLCHAIN=local "$GO_BIN" build -o "$RUN_DIR/" \
+      ./cmd/playable ./cmd/bots ./cmd/offline-activate
+  )
+fi
+STARTUP_STAGE=offline-activation
+DATABASE_URL="$SMOKE_URL" "$ACTIVATE_APP" --interval 180 --expected-revision 0 --retire-old-pool \
+  --expected-slot-sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 >/dev/null
 
 (
   cd "$SERVER_DIR"
-  exec env DATABASE_URL="$SMOKE_URL" BOMBERS_PLAYABLE_ADDR="127.0.0.1:$GO_PORT" BOMBERS_WEB_ROOT="$BUNDLED_WEB_ROOT" BOMBERS_TEST_WORLD_SEED=1 \
+  exec env -u BOMBERS_BOT_POOL_SIZE DATABASE_URL="$SMOKE_URL" BOMBERS_PLAYABLE_ADDR="127.0.0.1:$GO_PORT" BOMBERS_WEB_ROOT="$BUNDLED_WEB_ROOT" BOMBERS_TEST_WORLD_SEED=1 \
     BOMBERS_BOTS_URL="http://127.0.0.1:$BOTS_PORT" BOMBERS_BOTS_CONTROL_TOKEN="$BOTS_CONTROL_TOKEN" BOMBERS_BOTS_GAME_TOKEN="$BOTS_GAME_TOKEN" \
-    BOMBERS_BOT_POOL_SIZE="$BOT_POOL_SIZE" BOMBERS_QUICK_FIRST_BOT_DELAY="$QUICK_FIRST_DELAY" BOMBERS_QUICK_NEXT_BOT_INTERVAL=5s BOMBERS_QUICK_FALLBACK_WAIT="$QUICK_FALLBACK_WAIT" "$GO_APP" >"$GO_LOG" 2>&1
+    BOMBERS_QUICK_FIRST_BOT_DELAY="$QUICK_FIRST_DELAY" BOMBERS_QUICK_NEXT_BOT_INTERVAL=5s BOMBERS_QUICK_FALLBACK_WAIT="$QUICK_FALLBACK_WAIT" "$GO_APP" >"$GO_LOG" 2>&1
 ) & GO_PID=$!
 (
   cd "$SERVER_DIR"
@@ -128,18 +186,22 @@ GOOSE_DBSTRING="$SMOKE_URL" "$GOOSE_BIN" -dir "$SERVER_DIR/db/migrations" postgr
 ) & WEB_PID=$!
 
 wait_ready() {
-  local child_pid=$1 service_url=$2 service_log=$3
-  for _ in {1..60}; do
+  local child_pid=$1 service_url=$2
+  local deadline=$((SECONDS + 60))
+  while (( SECONDS < deadline )); do
     if ! kill -0 "$child_pid" 2>/dev/null; then break; fi
-    if curl -fsS "$service_url" >/dev/null 2>&1; then return 0; fi
+    if curl --max-time 2 -fsS "$service_url" >/dev/null 2>&1; then return 0; fi
     sleep 0.25
   done
-  sed -n '1,120p' "$service_log" >&2
   return 1
 }
-wait_ready "$GO_PID" "http://127.0.0.1:$GO_PORT/healthz" "$GO_LOG"
-wait_ready "$BOTS_PID" "http://127.0.0.1:$BOTS_PORT/healthz" "$BOTS_LOG"
-wait_ready "$WEB_PID" "http://127.0.0.1:$WEB_PORT/" "$WEB_LOG"
+STARTUP_STAGE=app-health
+wait_ready "$GO_PID" "http://127.0.0.1:$GO_PORT/healthz"
+STARTUP_STAGE=bots-health
+wait_ready "$BOTS_PID" "http://127.0.0.1:$BOTS_PORT/healthz"
+STARTUP_STAGE=web-health
+wait_ready "$WEB_PID" "http://127.0.0.1:$WEB_PORT/"
+STARTUP_STAGE=
 printf '%s\n' "Smoke report: $ARTIFACT_DIR/results.json"
 (
   cd "$WEB_DIR"

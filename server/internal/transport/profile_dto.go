@@ -97,7 +97,7 @@ func profileFromSnapshotAt(p domainprofile.Snapshot, levels []catalog.Level, now
 		selectedItem = &code
 	}
 	view := profile{SelectedItemCode: selectedItem, ShopIntroState: p.ShopIntroState, ShopOfferState: p.ShopOfferState, ShopIntroEligible: p.ShopIntroEligible, ControlsIntroAck: p.ControlsIntroAck, Version: strconv.FormatInt(p.Version, 10), ProfileID: p.ID, Nickname: p.Nickname.Display, Energy: p.Energy.Units, Gold: p.Wallets.Gold, Experience: p.Experience, Level: p.Level, Crystals: p.Wallets.Crystal, CharacterCode: p.SelectedCharacterCode, CharacterColors: colors, QuickMatchesCompleted: p.QuickMatchesCompleted, QuickMatchCrystalAwarded: p.QuickMatchCrystalAwarded, OwnedCharacters: append([]string(nil), p.OwnedCharacters...), OwnedItems: items, Progress: progressFor(p.Experience, p.Level, levels)}
-	if state, err := domainenergy.Materialize(domainenergy.State{Units: p.Energy.Units, ReservedUnits: int(p.Energy.ReservedUses), RegenAnchorAt: p.Energy.RegenAnchorAt}, now); err == nil {
+	if state, err := p.Energy.Materialize(now); err == nil {
 		view.Energy = state.Units
 		view.EnergyRecovery = energyRecoveryFromState(state, now)
 	}
@@ -105,7 +105,7 @@ func profileFromSnapshotAt(p domainprofile.Snapshot, levels []catalog.Level, now
 }
 
 func energyRecoveryFromState(state domainenergy.State, now time.Time) *energyRecovery {
-	available := state.Units - int64(state.ReservedUnits)
+	available := state.AvailableUnits()
 	if available < 0 || state.ReservedUnits < 0 {
 		return nil
 	}

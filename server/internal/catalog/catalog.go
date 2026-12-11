@@ -482,7 +482,15 @@ func validateItem(item Item, field string) error {
 	return nil
 }
 
-// ItemPriceGold quotes the next permanent per-match use without truncating or
+// ItemUsesPerTier expands purchased tiers when a match loadout is built.
+func ItemUsesPerTier(code string) int {
+	if code == "mine" {
+		return 3
+	}
+	return 1
+}
+
+// ItemPriceGold quotes the next permanent tier without truncating or
 // changing historical releases that omit the introductory second-tier price.
 func ItemPriceGold(item Item, ownedUses int64) (int64, bool) {
 	if ownedUses < 0 || ownedUses >= int64(item.MaxUsesPerMatch) || item.PriceGold < 0 || item.PriceMultiplier < 2 || item.SecondUsePriceGold < 0 {

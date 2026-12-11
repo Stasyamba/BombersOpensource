@@ -13,33 +13,37 @@ func (a *Coordinator) ReadyProfile(ctx context.Context, token []byte) error {
 	if err != nil {
 		return app.SessionFailure(err)
 	}
-	current, ok := a.rooms.Current(login.Profile.ID)
+	current, ok := a.rooms.Membership(login.Profile.ID)
 	if !ok {
 		return app.ErrRoomRequired
-	}
-	if login.Profile.IsBot && current.Kind != "quick" {
-		return app.ErrRoomKind
-	}
-	if current.Kind == "quick" {
-		if !a.LockLobby(ctx) {
-			return app.ErrBusy
-		}
-		_, ready := a.attemptLocked(current.ID).ready[login.Profile.ID]
-		a.mu.Unlock()
-		if ready {
-			return nil
-		}
-		return app.ErrRoomKind
 	}
 	if !a.LockLobby(ctx) {
 		return app.ErrBusy
 	}
-	attempt := a.attemptLocked(current.ID)
+	defer a.mu.Unlock()
+	latest, present := a.rooms.Membership(login.Profile.ID)
+	if !present || latest != current {
+		return app.ErrRoomRequired
+	}
+	if _, err := a.sessions.ResumeIdentity(ctx, login.Token); err != nil {
+		return app.SessionFailure(err)
+	}
+	if latest.Kind == "quick" {
+		if attempt := a.attempts[latest.RoomID]; attempt != nil {
+			if _, ready := attempt.ready[login.Profile.ID]; ready {
+				return nil
+			}
+		}
+		return app.ErrRoomKind
+	}
+	if login.Profile.IsBot {
+		return app.ErrRoomKind
+	}
+	attempt := a.attemptLocked(current.RoomID)
 	profile, err := a.readProfile(ctx, login.Profile.ID)
 	if err == nil {
 		err = a.readyProfileLocked(ctx, attempt, profile)
 	}
-	a.mu.Unlock()
 	return app.ReadyFailure(err)
 }
 

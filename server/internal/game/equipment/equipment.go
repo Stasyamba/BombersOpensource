@@ -8,6 +8,7 @@ package equipment
 import (
 	"errors"
 
+	"github.com/Stasyamba/BombersOpensource/server/internal/game/blast"
 	"github.com/Stasyamba/BombersOpensource/server/internal/game/damage"
 )
 
@@ -167,7 +168,6 @@ type AdvanceRequest struct {
 
 const (
 	dynamiteDamage         = 15
-	dynamiteBaseRangeCells = 5
 	dynamiteFuseUS         = 2_000_000
 	dynamiteFireDurationUS = 1_500_000
 	chameleonDurationUS    = 15_000_000
@@ -366,7 +366,7 @@ func useItem(state *State, request UseRequest) (Result, error) {
 		result.Kind = PreparedDynamite
 		result.Dynamite = DynamiteResult{
 			Damage:         dynamiteDamage,
-			BaseRangeCells: dynamiteBaseRangeCells,
+			BaseRangeCells: blast.DynamiteRangeCells,
 			FuseUS:         dynamiteFuseUS,
 			FireDurationUS: dynamiteFireDurationUS,
 		}

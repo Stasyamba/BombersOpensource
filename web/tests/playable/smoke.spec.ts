@@ -1,9 +1,11 @@
-import { groupRoom, battle } from './rooms-helpers'
+import { expectBattleArtwork } from './artwork-helpers'
+import { groupRoom, battle, roomAPI } from './rooms-helpers'
+import { expectLoggedIn, login, submitNickname } from './ui-helpers'
 import { execFileSync } from 'node:child_process'
 import { expect, test, type Page } from '@playwright/test'
 
 type Profile = { id: string; units: number; reserved: number; gold: number; experience: number }
-type Frame = { players: { name: string; health: number }[]; bombs: { x: number; y: number }[] }
+type Frame = { match_id: string; players: { name: string; health: number }[]; bombs: { x: number; y: number }[] }
 
 function sql<T>(query: string): T {
   const url = new URL(process.env.PLAYABLE_SQL_URL ?? '')
@@ -39,14 +41,6 @@ function observe(page: Page): () => Frame | undefined {
   })
   return () => latest
 }
-async function login(page: Page, nickname: string) {
-  await page.goto('/')
-  await page.locator('#nick').fill(nickname)
-  const response = page.waitForResponse(r => r.url().endsWith('/api/login') && r.request().method() === 'POST')
-  await page.getByRole('button', { name: 'Войти', exact: true }).click()
-  expect((await response).status()).toBe(200)
-  await expect(page.locator('.profile')).toContainText(nickname)
-}
 async function move(page: Page, direction: string, durationMS: number) {
   await page.bringToFront()
   await page.keyboard.down(direction)
@@ -73,10 +67,8 @@ async function recover(page: Page) {
   process.kill(pid, 'SIGSTOP')
   try { await page.waitForTimeout(6500) } finally { process.kill(pid, 'SIGCONT') }
   await expect.poll(generation, { timeout: 12_000 }).toBeGreaterThan(before)
-  await expect(page.locator('#nick')).toBeVisible({ timeout: 12_000 })
+  await expect(page.getByLabel('Имя игрока', { exact: true })).toBeVisible({ timeout: 12_000 })
 }
-
-test.describe.configure({ mode: 'serial' })
 
 test('two ordinary tabs: assets, movement, gold pickup, normal result and saved profile', async ({ browser, baseURL }) => {
   const context = await browser.newContext({ baseURL })
@@ -94,10 +86,8 @@ test('two ordinary tabs: assets, movement, gold pickup, normal result and saved 
     const frame = observe(first)
     await login(first, 'SmokeAlpha'); await login(second, 'SmokeBravo')
     const initial = profile('SmokeAlpha')
-    await duplicate.goto('/'); await duplicate.locator('#nick').fill('SmokeAlpha')
-    const refusal = duplicate.waitForResponse(r => r.url().endsWith('/api/login'))
-    await duplicate.getByRole('button', { name: 'Войти', exact: true }).click()
-    expect((await refusal).status()).toBe(409)
+    await duplicate.goto('/')
+    expect(await submitNickname(duplicate, 'SmokeAlpha')).toBe(409)
     await expect(duplicate.getByRole('alert')).toContainText('используется в другой сессии')
     const images = ['/common/do/ordinary-bomb.png', ...['cross', 'horizontal', 'vertical', 'left', 'right', 'up', 'down'].map(name => `/common/explosions/${name}.png`),
       ...['101', '102', '103', '104', '106.1'].map(name => `/common/bonuses/${name}.png`), '/fields/background.jpg']
@@ -123,6 +113,8 @@ test('two ordinary tabs: assets, movement, gold pickup, normal result and saved 
     await expect.poll(() => profile('SmokeAlpha').reserved).toBe(3)
     await second.getByRole('button', { name: 'Готов', exact: true }).click()
     await battle(first, 2)
+    await expect.poll(() => frame()?.match_id).toBeTruthy()
+    const matchID = frame()!.match_id
     const own = first.locator('.hero', { hasText: 'SmokeAlpha' })
     const before = await own.getAttribute('style')
     await move(first, 'ArrowLeft', 150)
@@ -136,30 +128,37 @@ test('two ordinary tabs: assets, movement, gold pickup, normal result and saved 
     await explode(first)
     const bonus = first.locator('.tile-visible_bonus img')
     await expect(bonus).toHaveCount(1)
-    await expect(bonus).toHaveAttribute('src', '/common/bonuses/106.1.png')
-    expect(await bonus.evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth === 40)).toBe(true)
+    await expectBattleArtwork(first, bonus, 'world.bonus.gold', '/common/bonuses/106.1.png')
     await move(first, 'ArrowUp', 450)
     await expect(bonus).toHaveCount(0)
-    await expect.poll(() => profile('SmokeAlpha').gold).toBe(initial.gold + 1)
     await expect(first.locator('.pickup-feedback')).toContainText('Золото +1')
-    await expect(first.locator('.battle-readable-hud')).toContainText('1 золота')
+    await expect(first.locator('[data-hud=loot] b')).toHaveText('1')
+    await expect.poll(() => profile('SmokeAlpha').gold).toBe(initial.gold + 1)
     const loot = sql<{ count: number; amount: number }>(`SELECT json_build_object('count',COUNT(*),'amount',SUM(amount)) FROM loot_claims
       WHERE profile_id='${initial.id}' AND kind='resource.gold'`)
     expect(loot).toEqual({ count: 1, amount: 1 })
     await first.keyboard.press('Space')
     await expect.poll(() => frame()?.bombs.some(b => b.x === 13 && b.y === 9)).toBe(true)
-    await expect(first.locator('.result')).toContainText('SmokeBravo', { timeout: 6_000 })
-    await expect(first.locator('.lobby')).toBeVisible({ timeout: 8_000 })
+    const result = first.getByRole('region', { name: 'Итоги матча', exact: true })
+    await expect(result.getByRole('heading', { name: 'Поражение', exact: true })).toBeVisible({ timeout: 12_000 })
+    await expect(second.getByRole('heading', { name: 'Победа', exact: true })).toBeVisible({ timeout: 12_000 })
     expect(matches('SmokeAlpha')).toEqual(['finished'])
-    expect(profile('SmokeAlpha').experience).toBeGreaterThan(initial.experience)
-    await expect(first.locator('.last-result')).toContainText('Поражение')
-    await expect(first.locator('.last-result')).toContainText(`Опыт: +${profile('SmokeAlpha').experience - initial.experience}`)
-    await expect(first.locator('.last-result')).toContainText('Подобрано золота: 1')
-    expect(await first.evaluate(() => (window as unknown as { resultAudioCount: number }).resultAudioCount)).toBe(1)
+    const persisted = profile('SmokeAlpha')
+    expect(persisted.experience).toBeGreaterThan(initial.experience)
+    const xp = persisted.experience - initial.experience
+    await expect(result).toContainText(`+${xp}опыта`)
+    const outcome = await roomAPI(first, `/api/results/${matchID}`)
+    expect(outcome.status).toBe(200)
+    expect(outcome.body).toMatchObject({ state: 'finished', xp, gold_loot: 1,
+      participants: expect.arrayContaining([expect.objectContaining({ nickname: 'SmokeBravo', place_from: 1, place_to: 1 })]) })
+    await expect(result.locator('.quick-result-awards')).toContainText(`+${outcome.body.gold_total}золота`)
+    await expect.poll(() => first.evaluate(() => (window as unknown as { resultAudioCount: number }).resultAudioCount)).toBe(1)
     await first.reload()
-    await expect(first.locator('.profile')).toContainText('SmokeAlpha')
-    expect(profile('SmokeAlpha').id).toBe(initial.id)
-    await first.getByRole('button', { name: 'К подготовке', exact: true }).click()
+    await expect(result.getByRole('heading', { name: 'Поражение', exact: true })).toBeVisible()
+    expect(profile('SmokeAlpha')).toEqual(persisted)
+    expect(await first.evaluate(() => (window as unknown as { resultAudioCount: number }).resultAudioCount)).toBe(0)
+    await first.getByRole('button', { name: 'В комнату', exact: true }).click()
+    await expectLoggedIn(first, 'SmokeAlpha')
     await expect(first.getByRole('button', { name: 'Готов', exact: true })).toBeEnabled()
   } finally { await context.close() }
 })
@@ -173,22 +172,30 @@ test('three and four players: admission, owner loss and durable recovery', async
       await groupRoom(pages)
       const initial = names.map(profile)
       await Promise.all(pages.map(page => page.getByRole('button', { name: 'Готов', exact: true }).click()))
-      await battle(pages[0], count)
+      await Promise.all(pages.map(page => battle(page, count)))
       expect(names.map(name => profile(name).units)).toEqual(initial.map(p => p.units - 3))
       await recover(pages[0])
       for (let index = 0; index < count; index++) {
-        await login(pages[index], names[index])
-        const restored = profile(names[index])
+        const page = pages[index], name = names[index]
+        expect(await submitNickname(page, name)).toBe(200)
+        const restored = profile(name)
         expect(restored).toMatchObject({ id: initial[index].id, units: initial[index].units, reserved: 0, gold: initial[index].gold, experience: initial[index].experience })
-        expect(matches(names[index])).toEqual(['canceled'])
-        await expect(pages[index].locator('.last-result')).toContainText('Матч отменён')
-        await expect(pages[index].locator('.last-result')).toContainText('Опыт: +0')
-        await expect(pages[index].getByRole('table', { name: 'Участники матча' })).toBeVisible()
-        await expect(pages[index].locator('[data-result-player]')).toHaveCount(count)
-        expect(await pages[index].locator('.result-place').allTextContents()).toEqual(Array(count).fill('—'))
-        await pages[index].getByRole('button', { name: 'Выбрать комнату', exact: true }).click()
-        await expect(pages[index].locator('.hero')).toHaveCount(0)
-        await expect(pages[index].getByRole('button', { name: 'Быстрая игра', exact: true })).toBeEnabled()
+        expect(matches(name)).toEqual(['canceled'])
+        const result = page.getByRole('region', { name: 'Итоги матча', exact: true })
+        await expect(result.getByRole('heading', { name: 'Матч отменён', exact: true })).toBeVisible()
+        await expect(result).toContainText('Энергия возвращена: +3')
+        const matchID = await page.locator('[data-result-match]').getAttribute('data-result-match')
+        expect(matchID).toBeTruthy()
+        const receipt = await roomAPI(page, `/api/results/${matchID}`)
+        expect(receipt.status).toBe(200)
+        expect(receipt.body).toMatchObject({ state: 'canceled', xp: 0, energy_refunded: 3 })
+        expect(receipt.body.participants).toHaveLength(count)
+        expect(receipt.body.participants.map((player: { place_from: number | null; place_to: number | null }) =>
+          [player.place_from, player.place_to])).toEqual(Array(count).fill([null, null]))
+        await result.getByRole('button', { name: 'В меню', exact: true }).click()
+        await expectLoggedIn(page, name)
+        await expect(page.locator('.hero')).toHaveCount(0)
+        await expect(page.getByRole('button', { name: /^Быстрая игра/ })).toBeEnabled()
       }
     } finally { await context.close() }
   }

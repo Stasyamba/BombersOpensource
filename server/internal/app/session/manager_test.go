@@ -103,6 +103,7 @@ func (fixedDurable) FirstLogin(context.Context, sessionstore.FirstLoginInput) (s
 func (fixedDurable) KnownLogin(context.Context, sessionstore.KnownLoginInput) (operation.EffectReceipt, error) {
 	return operation.EffectReceipt{}, nil
 }
+func (fixedDurable) ResolveLogin(context.Context, sessionstore.LoginOutcomeKey) error { return nil }
 func (fixedDurable) Timeout(context.Context, sessionstore.TimeoutInput) (operation.EffectReceipt, error) {
 	return operation.EffectReceipt{}, nil
 }

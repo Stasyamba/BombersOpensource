@@ -1,6 +1,9 @@
 FROM node:22.20.0-alpine@sha256:dbcedd8aeab47fbc0f4dd4bffa55b7c3c729a707875968d467aaaea42d6225af AS web
 ARG BOMBERS_BUILD_VERSION=development
 ARG BOMBERS_AUDIO_SET=legacy
+ARG BOMBERS_PLATFORM=web
+ARG BOMBERS_AUTH_PROVIDER
+ARG BOMBERS_PAYMENTS_PROVIDER
 ENV VITE_BUILD_VERSION=$BOMBERS_BUILD_VERSION VITE_BOMBERS_AUDIO_SET=$BOMBERS_AUDIO_SET
 WORKDIR /build/web
 COPY web/package.json web/package-lock.json ./
@@ -13,7 +16,7 @@ COPY tools/audio/validate-build.* /build/tools/audio/
 COPY tests/fixtures/ /build/tests/fixtures/
 RUN npm run build
 
-FROM golang:1.26.8-alpine@sha256:ce864e7223ac17b1775e6fd0b4c0db580c2eb50e7953a427916379e4b92a1628 AS server
+FROM golang:1.26.12-alpine@sha256:d8fb4fff81351d1107e8cf6e1e542e556dcb78bb55e70631c65813e4a4e685dd AS server
 ARG BOMBERS_BUILD_VERSION=development
 ARG BOMBERS_GO_PROXY=https://proxy.golang.org,direct
 ENV GOTOOLCHAIN=local CGO_ENABLED=0 GOPROXY=$BOMBERS_GO_PROXY

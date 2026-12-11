@@ -59,9 +59,12 @@ func TestMatchViewPreservesNilAndEmptySliceJSON(t *testing.T) {
 
 func TestMatchProjectionRendersFireSpritesAndMineVisibility(t *testing.T) {
 	fires := matchFires([]app.MatchFireView{
-		{X: 1, Y: 1, OriginX: 1, OriginY: 1}, {X: 1, Y: 0, OriginX: 1, OriginY: 1}, {X: 1, Y: 2, OriginX: 1, OriginY: 1, Continues: true}, {X: 1, Y: 3, OriginX: 1, OriginY: 1}, {X: 0, Y: 1, OriginX: 1, OriginY: 1}, {X: 2, Y: 1, OriginX: 1, OriginY: 1, Continues: true}, {X: 3, Y: 1, OriginX: 1, OriginY: 1},
+		{X: 1, Y: 1, Center: true}, {X: 1, Y: 0, Connections: app.FireConnectDown},
+		{X: 1, Y: 2, Connections: app.FireConnectUp | app.FireConnectDown}, {X: 1, Y: 3, Connections: app.FireConnectUp},
+		{X: 0, Y: 1, Connections: app.FireConnectRight}, {X: 2, Y: 1, Connections: app.FireConnectLeft | app.FireConnectRight},
+		{X: 3, Y: 1, Connections: app.FireConnectLeft}, {X: 2, Y: 3, Connections: app.FireConnectUp | app.FireConnectLeft | app.FireConnectRight},
 	})
-	want := []string{"cross", "up", "vertical", "down", "left", "horizontal", "right"}
+	want := []string{"cross", "up", "vertical", "down", "left", "horizontal", "right", "cross"}
 	for index, fire := range fires {
 		if fire.Sprite != want[index] {
 			t.Fatalf("fire[%d]=%q want=%q", index, fire.Sprite, want[index])
@@ -77,7 +80,7 @@ func TestMatchViewEncoderMatchesFullContractFixture(t *testing.T) {
 	view := app.MatchView{
 		Phase: "playing", Winner: "Ada", MatchID: "match-1", AtUS: 25_000, Sequence: 7, ArenaCode: "fields-2", ServerEpochID: "epoch-1", ProducedAtMS: 42,
 		Players: []app.MatchPlayerView{{InvulnerableUntilUS: 99, Name: "Ada", PositionX: 60_000, PositionY: 90_000, Health: 8, Alive: true, ColorIndex: 0, Cursor: 4, Held: []string{"left"}, Speed: 123, Carry: 5, MaxHealth: 10, Charges: 2, Capacity: 3, Character: "joe", Camouflage: true, Path: []app.MatchPathSegmentView{{FromUS: 1, ToUS: 2, FromX: 3, FromY: 4, ToX: 5, ToY: 6}}, PathComplete: true, AppliedCursor: 3, AppliedAtUS: 24_000, OrdinaryPowerCells: 1, Level: 7}},
-		Bombs:   []app.MatchBombView{{X: 1, Y: 2, Owner: "Ada", Kind: "ordinary"}}, Fires: []app.MatchFireView{{X: 3, Y: 4, OriginX: 1, OriginY: 4, Continues: true}}, Tiles: []app.MatchTileView{{X: 5, Y: 6, Kind: "wall", Bonus: "gold"}},
+		Bombs:   []app.MatchBombView{{X: 1, Y: 2, Owner: "Ada", Kind: "ordinary"}}, Fires: []app.MatchFireView{{X: 3, Y: 4, Connections: app.FireConnectLeft | app.FireConnectRight}}, Tiles: []app.MatchTileView{{X: 5, Y: 6, Kind: "wall", Bonus: "gold"}},
 		Equipment: app.MatchEquipmentView{Selected: "smoke", Items: []app.MatchItemUsesView{{Total: 2, Code: "smoke", Uses: 1}}, Action: app.MatchActionResultView{Cursor: 4, Error: "no uses"}}, Mines: []app.MatchMineView{{X: 7, Y: 8, Own: false, Armed: true}}, Smoke: []app.MatchSmokeView{{ID: "smoke-1", X: 9, Y: 10, StartsAtUS: 11, ExpiresAtUS: 12}}, Spiral: app.MatchSpiralView{StartsAtUS: 13, Active: true}, PickupTotals: app.MatchPickupTotalsView{Capacity: 1, PowerCells: 2, SpeedMilliCellsPerSecond: 3, HealedHealth: 4, Gold: 5, Collected: app.MatchPickupCollectionsView{Capacity: 1, Range: 2, Speed: 3, Health: 4, Gold: 5}},
 	}
 	got, err := EncodeMatchView(view)
