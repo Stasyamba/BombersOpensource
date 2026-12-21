@@ -61,3 +61,41 @@ export function AudioControls({ compact = false }: { compact?: boolean }) {
     })}
   </div>
 }
+
+export function HomeAudioShortcuts() {
+  const preferences = useSyncExternalStore(subscribeAudioPreferences, getAudioPreferences)
+  const [active, setActive] = useState<AudioChannel>()
+  const dialog = useRef<HTMLDialogElement>(null)
+  const opener = useRef<HTMLButtonElement>(null)
+
+  useLayoutEffect(() => {
+    const element = dialog.current
+    if (!element || !active) return
+    const button = opener.current
+    element.showModal()
+    return () => {
+      element.close()
+      if (button?.isConnected) button.focus({ preventScroll: true })
+    }
+  }, [active])
+
+  return <div className="home-audio-shortcuts" role="group" aria-label="Звук">
+    {visibleChannels.map(channel => {
+      const level = preferences[channel].level
+      return <button key={channel} type="button" className="home-audio-shortcut" aria-haspopup="dialog"
+        aria-label={`${labels[channel]}, ${level ? level + '%' : 'Выкл.'}`}
+        onClick={event => { opener.current = event.currentTarget; setActive(channel) }}>
+        <span className={`audio-icon audio-icon--${channel}`} aria-hidden="true"><span /></span>
+        <span>{labels[channel]}</span><small>{level ? `${level}%` : 'Выкл.'}</small>
+      </button>
+    })}
+    {active&&<dialog className="quick-dialog menu-polish home-audio-dialog" ref={dialog} aria-labelledby="home-audio-heading"
+      onCancel={event => { event.preventDefault(); setActive(undefined) }}>
+      <header><h2 id="home-audio-heading">{labels[active]}</h2><button type="button" aria-label="Закрыть" onClick={() => setActive(undefined)}>×</button></header>
+      <div className="audio-settings"><div className="audio-channel">
+        <ChannelToggle channel={active} preference={preferences[active]} compact={false}/>
+        <LevelSlider key={active} channel={active} level={preferences[active].level}/>
+      </div></div>
+    </dialog>}
+  </div>
+}

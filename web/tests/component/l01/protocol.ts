@@ -412,6 +412,8 @@ export type BrowserInputObservation = {
   input_at_ms: number
   handler_started_ms: number
   raf_frame_timestamp_ms: number
+  animation_timeline_ms: number
+  raf_callback_started_ms: number
   first_raf_handoff_ms: number
   rendered_position: WirePoint
   reaction: InputReactionObservation
@@ -423,6 +425,8 @@ export type BrowserRenderObservation = {
   mode: 'prediction' | 'reconcile' | 'correction' | 'interpolate' | 'extrapolate' | 'hold' | 'recovery'
   rendered_at_ms: number
   raf_frame_timestamp_ms: number
+  animation_timeline_ms: number
+  raf_callback_started_ms: number
   from: WirePoint
   to: WirePoint
 }

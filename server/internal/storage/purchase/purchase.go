@@ -8,6 +8,7 @@ import (
 	"fmt"
 
 	"github.com/Stasyamba/BombersOpensource/server/internal/catalog"
+	domainenergy "github.com/Stasyamba/BombersOpensource/server/internal/energy"
 	"github.com/Stasyamba/BombersOpensource/server/internal/storage/operation"
 	"github.com/jackc/pgx/v5"
 )
@@ -322,15 +323,24 @@ func credit(ctx context.Context, tx pgx.Tx, effect operation.EffectContext, prof
 	return nil
 }
 func creditEnergy(ctx context.Context, tx pgx.Tx, effect operation.EffectContext, profileID string, amount int64) error {
-	var before int64
-	if err := tx.QueryRow(ctx, "SELECT units FROM profile_energy WHERE profile_id=$1 FOR UPDATE", profileID).Scan(&before); err != nil {
+	var before domainenergy.State
+	if err := tx.QueryRow(ctx, `SELECT units,reserved_units,regen_anchor_at
+		FROM profile_energy WHERE profile_id=$1 FOR UPDATE`, profileID).
+		Scan(&before.Units, &before.ReservedUnits, &before.RegenAnchorAt); err != nil {
 		return fmt.Errorf("lock profile energy: %w", err)
 	}
-	after := before + amount
-	if _, err := tx.Exec(ctx, "UPDATE profile_energy SET units=$1,regen_anchor_at=CASE WHEN $1::bigint >= 40 THEN NULL ELSE regen_anchor_at END WHERE profile_id=$2", after, profileID); err != nil {
+	after, err := domainenergy.Credit(before, effect.Now, amount)
+	if err != nil {
+		return fmt.Errorf("calculate energy credit: %w", err)
+	}
+	if _, err := tx.Exec(ctx, `UPDATE profile_energy SET units=$1,regen_anchor_at=$2 WHERE profile_id=$3`,
+		after.Units, after.RegenAnchorAt, profileID); err != nil {
 		return fmt.Errorf("credit energy: %w", err)
 	}
-	if _, err := tx.Exec(ctx, "INSERT INTO energy_entries(operation_id,profile_id,units_delta,reserved_delta,units_after,reserved_after,reason,created_at) SELECT $1,$2,$3,0,$4,reserved_units,$5,$6 FROM profile_energy WHERE profile_id=$2", effect.OperationID, profileID, amount, after, "catalog_offer_grant", effect.Now); err != nil {
+	if _, err := tx.Exec(ctx, `INSERT INTO energy_entries
+		(operation_id,profile_id,units_delta,reserved_delta,units_after,reserved_after,reason,created_at)
+		VALUES($1,$2,$3,0,$4,$5,'catalog_offer_grant',$6)`,
+		effect.OperationID, profileID, after.Units-before.Units, after.Units, after.ReservedUnits, effect.Now); err != nil {
 		return fmt.Errorf("journal energy credit: %w", err)
 	}
 	return nil

@@ -5,6 +5,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/Stasyamba/BombersOpensource/server/internal/app"
 	"github.com/Stasyamba/BombersOpensource/server/internal/app/ownership"
 	"github.com/Stasyamba/BombersOpensource/server/internal/catalog"
 	"github.com/Stasyamba/BombersOpensource/server/internal/game"
@@ -67,18 +68,21 @@ func TestEquipmentMineReceiptIsPrivateToVictim(t *testing.T) {
 
 func TestFireSpritesUseRetainedOriginAndRayCaps(t *testing.T) {
 	items := fireFacts([]game.ActiveFire{{Origin: geometry.Cell{Col: 1, Row: 1}, Cells: []geometry.Cell{{Col: 1, Row: 1}, {Col: 1, Row: 0}, {Col: 1, Row: 2}, {Col: 1, Row: 3}, {Col: 0, Row: 1}, {Col: 2, Row: 1}, {Col: 3, Row: 1}}}})
-	wantContinues := map[[2]int]bool{{1, 1}: false, {1, 0}: false, {1, 2}: true, {1, 3}: false, {0, 1}: false, {2, 1}: true, {3, 1}: false}
-	if len(items) != len(wantContinues) {
-		t.Fatalf("facts=%d want=%d", len(items), len(wantContinues))
+	wantLinks := map[[2]int]app.FireConnections{
+		{1, 1}: app.FireConnectUp | app.FireConnectDown | app.FireConnectLeft | app.FireConnectRight,
+		{1, 0}: app.FireConnectDown, {1, 2}: app.FireConnectUp | app.FireConnectDown, {1, 3}: app.FireConnectUp,
+		{0, 1}: app.FireConnectRight, {2, 1}: app.FireConnectLeft | app.FireConnectRight, {3, 1}: app.FireConnectLeft,
 	}
-	seen := make(map[[2]int]bool, len(items))
+	if len(items) != len(wantLinks) {
+		t.Fatalf("facts=%d want=%d", len(items), len(wantLinks))
+	}
 	for _, item := range items {
 		key := [2]int{item.X, item.Y}
-		want, found := wantContinues[key]
-		if !found || seen[key] || item.OriginX != 1 || item.OriginY != 1 || item.Continues != want {
+		want, found := wantLinks[key]
+		if !found || item.Center != (key == [2]int{1, 1}) || item.Connections != want {
 			t.Fatalf("fire fact=%+v", item)
 		}
-		seen[key] = true
+		delete(wantLinks, key)
 	}
 }
 

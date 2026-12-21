@@ -389,9 +389,9 @@ func (result fixtureResult) result() blast.Result {
 	for index, fire := range result.Fires {
 		fires[index] = blast.Fire{ID: fire.ID, SourceID: fire.SourceID, Cells: append([]geometry.Cell(nil), fire.Cells...), ExpiresAtUS: fire.ExpiresAtUS}
 	}
-	destructions := make([]blast.CrateDestruction, len(result.Destructions))
+	destructions := make([]blast.TileDestruction, len(result.Destructions))
 	for index, destruction := range result.Destructions {
-		destructions[index] = blast.CrateDestruction{ID: destruction.ID, Cell: destruction.Cell, SourceIDs: append([]string(nil), destruction.SourceIDs...), ExpiresAtUS: destruction.ExpiresAtUS}
+		destructions[index] = blast.TileDestruction{ID: destruction.ID, Cell: destruction.Cell, SourceIDs: append([]string(nil), destruction.SourceIDs...), ExpiresAtUS: destruction.ExpiresAtUS}
 	}
 	return blast.Result{
 		Fires:        fires,

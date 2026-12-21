@@ -1,31 +1,25 @@
 import { expect, test, type Page } from '@playwright/test'
 import { randomUUID } from 'node:crypto'
 import { economySQL, fundTestProfile, sqlLiteral } from './economy-fixtures'
-import { battle, closePanels, groupRoom, openGear, openShop, roomAPI, selectBattleItem, selectShopItem } from './rooms-helpers'
+import { battle, closePanels, confirmForfeit, equipShopItem, groupRoom, openGear, openShop, roomAPI, selectShopItem } from './rooms-helpers'
+import { login } from './ui-helpers'
 import type { Snapshot } from '../../src/network/playableTransport'
 
-async function login(page: Page, name: string) {
-  await page.goto('/'); await page.getByLabel('Имя игрока', { exact: true }).fill(name)
-  await page.getByRole('button', { name: 'Войти', exact: true }).click()
-  await expect(page.locator('.profile')).toContainText(name)
-}
 async function state(page: Page) { return (await roomAPI(page, '/api/state')).body }
 async function buy(page: Page, body: object) {
   const reply = await roomAPI(page, '/api/purchase', { operation_id: randomUUID(), ...body })
   expect(reply.status).toBe(200); return reply.body
 }
 async function colors(page: Page, hero = 'Джо') {
-  const closeResult = page.getByRole('button', {name:'Закрыть итоги',exact:true})
-  if (await closeResult.isVisible()) await closeResult.click()
   await openShop(page, 'Расцветки')
-  await page.locator('.color-character-options').getByRole('button', { name: hero, exact: true }).click()
+  await page.locator('.shop-color-heroes').getByRole('button', { name: hero, exact: true }).click()
 }
 async function paint(page: Page, code: string) {
   await page.locator(`[data-color-option="${code}"]`).click()
   const response = page.waitForResponse(value => value.url().endsWith('/api/purchase') && value.request().method() === 'POST')
   await page.getByRole('button', { name: 'Сменить цвет · 1 кристалл', exact: true }).click()
   expect((await response).status()).toBe(200)
-  await expect(page.locator('.gear-operation-status')).toContainText('Сохранено.')
+  await expect(page.locator('.shop-operation')).toContainText('Сохранено.')
 }
 function observe(page: Page) {
   let latest: Snapshot | undefined
@@ -48,29 +42,33 @@ test('economy: zero starter, geometric permanent uses, stale quote and crystal e
   expect(catalog.match_rewards.fourth).toBe(2)
   expect(catalog.levels.slice(0, 4).map((level: {required_xp: number}) => level.required_xp)).toEqual([0, 30, 60, 120])
   expect(catalog.items.find((item: {code: string}) => item.code === 'dynamite')).toMatchObject({price_gold: 25, second_use_price_gold: 500})
-  expect(initial.energy_recovery.refill_interval_ms).toBe(60_000)
+  expect(initial.energy_recovery.refill_interval_ms).toBe(180_000)
   expect(catalog.offers.some((offer: {granted_currency: string}) => offer.granted_currency === 'crystal')).toBe(false)
   expect(catalog.items.every((item: {price_multiplier: number}) => item.price_multiplier === 5)).toBe(true)
   await openGear(page); await selectShopItem(page, 'dynamite')
   const item = page.locator('[data-offer="dynamite"]')
-  await expect(item.getByRole('button')).toBeDisabled()
-  await expect(item.locator('[data-item-price-curve]')).toContainText('Первое применение — 25 золота; второе — 500')
-  // Explicit balance fixture, not a starter grant or a paid-money endpoint.
+  const firstPrice = item.getByRole('button', { name: 'Купить', exact: true })
+  const addUse = item.getByRole('button', { name: 'Добавить +1', exact: true })
+  const price = item.locator('.shop-next-price')
+  await expect(firstPrice).toBeDisabled()
+  await expect(price).toHaveText('Первое применение: 25 золота')
   fundTestProfile('EconomyPrices', { gold: 1000, crystals: 2 })
-  await expect(item.getByRole('button')).toBeEnabled()
-  await item.getByRole('button').click(); await expect(item.getByRole('button')).toHaveText('+1 · 500 золота')
-  expect((await roomAPI(page, '/api/purchase', {operation_id:randomUUID(),kind:'item',code:'dynamite',expected_price_gold:100})).status).toBe(409)
+  await expect(firstPrice).toBeEnabled()
+  await firstPrice.click()
+  await expect(price).toHaveText('До 2 применений за матч: 500 золота')
+  expect((await roomAPI(page, '/api/purchase', { operation_id: randomUUID(), kind: 'item', code: 'dynamite', expected_price_gold: 100 })).status).toBe(409)
   expect((await state(page)).profile.gold).toBe(975)
-  await item.getByRole('button').click(); await expect(item.getByRole('button')).toHaveText('+1 · 2500 золота')
-  await expect(item.getByRole('button')).toBeDisabled()
+  await addUse.click()
+  await expect(price).toHaveText('До 3 применений за матч: 2500 золота')
+  await expect(addUse).toBeDisabled()
   const operation = {operation_id:randomUUID(),kind:'offer',code:'small-gold',expected_price_crystal:1}
   expect((await roomAPI(page, '/api/purchase', operation)).status).toBe(200)
   expect((await roomAPI(page, '/api/purchase', operation)).status).toBe(200)
   expect((await state(page)).profile).toMatchObject({gold:575,crystals:1})
-  await page.reload(); await openGear(page)
-  await expect(page.locator('[data-stock="dynamite"] b')).toHaveText('2')
-  await expect(page.locator('.content-heading')).toContainText('575 золота')
-  await expect(page.locator('.content-heading')).not.toContainText('платной валюты')
+  await page.reload()
+  await selectShopItem(page, 'dynamite')
+  await expect(item).toContainText('2 применения за матч')
+  await expect(page.locator('.shop-balance')).toHaveText('575 золота · 1 кристалл')
 })
 
 test('economy: color preview, lost response, per-hero persistence and frozen battle appearance', async ({ browser, baseURL }, info) => {
@@ -94,9 +92,14 @@ test('economy: color preview, lost response, per-hero persistence and frozen bat
       if(requests.length===1)await route.abort('failed');else await route.fulfill({response})
     })
     await page.getByRole('button',{name:'Сменить цвет · 1 кристалл',exact:true}).click()
-    await expect(page.getByRole('button',{name:'Проверить результат операции'})).toBeVisible()
-    await page.reload();await openGear(page);await page.getByRole('button',{name:'Проверить результат операции'}).click()
-    await expect(page.getByRole('button',{name:'Проверить результат операции'})).toHaveCount(0)
+    const shop = page.getByRole('dialog', { name: 'Магазин', exact: true })
+    const retry = shop.getByRole('button', { name: 'Проверить результат', exact: true })
+    await expect(retry).toBeVisible()
+    await page.reload()
+    await expect(shop).toBeVisible()
+    await expect(retry).toBeVisible()
+    await retry.click()
+    await expect(retry).toHaveCount(0)
     expect(requests).toHaveLength(2);expect(requests[0]).toBe(requests[1])
     await page.unroute('**/api/purchase')
     expect((await state(page)).profile.crystals).toBe(7)
@@ -122,13 +125,16 @@ test('economy: color preview, lost response, per-hero persistence and frozen bat
     await buy(page,{kind:'color',code:'joe',color_code:'scarlet',expected_price_crystal:1})
     await peer.getByRole('button',{name:'Готов',exact:true}).click();await battle(page,2)
     const own=page.locator('.hero').filter({hasText:'EconomyColors'})
-    await expect(own.locator('.hero-body')).toHaveAttribute('data-color-code','violet')
+    await expect(own.locator('[data-color-code]')).toHaveAttribute('data-color-code', 'violet')
     await expect(own).toHaveAttribute('data-character','joe')
     const latest=await state(page)
     expect(latest.profile.character_colors.find((v:{character_code:string})=>v.character_code==='joe').color_code).toBe('scarlet')
-    expect((await roomAPI(peer,'/api/rooms/leave',{forfeit:true})).status).toBe(200)
-    await expect(page.getByRole('region',{name:'Итоги матча'})).toBeVisible({timeout:15000})
-    await expect(page.locator('[data-result-player="EconomyColors"] .hero-body')).toHaveAttribute('data-color-code','violet')
+    await confirmForfeit(peer)
+    await expect(page.getByRole('region', { name: 'Итоги матча', exact: true })).toBeVisible({ timeout: 15_000 })
+    const match = (await state(page)).last_result.match_id
+    const result = await roomAPI(page, `/api/results/${match}`)
+    expect(result.status).toBe(200)
+    expect(result.body.participants.find((value: { own: boolean }) => value.own)).toMatchObject({ character_code: 'joe', color_code: 'violet' })
     await page.reload();expect((await state(page)).profile.character_colors).toEqual(expect.arrayContaining([
       {character_code:'joe',color_code:'scarlet'},{character_code:'r2-d3',color_code:'azure'},{character_code:'zombie',color_code:'violet'},
     ]))
@@ -145,19 +151,32 @@ test('economy: actual quick results cross 99 to 100 to 101 once and preserve rew
     for(let i=0;i<pages.length;i++){
       await login(pages[i],names[i]);fundTestProfile(names[i],{gold:25})
       await buy(pages[i],{kind:'item',code:'dynamite',expected_price_gold:25})
+      await equipShopItem(pages[i], 'dynamite')
+      await closePanels(pages[i])
     }
     // Prior completed history is a fixture; the 100th and 101st are real games.
     economySQL(`WITH changed AS (UPDATE profiles SET quick_matches_completed=99,version=version+1 WHERE nickname_display='EconomyHundred' RETURNING id) SELECT to_json(count(*)) FROM changed`,true)
-    const start=async()=>{
-      await Promise.all(pages.map(async page=>{await closePanels(page);await page.getByRole('button',{name:/^Быстрая игра/}).click()}))
-      await Promise.all(pages.map(page=>battle(page,4)))
+    const start = async (first: boolean) => {
+      await Promise.all(pages.map(async page => {
+        await closePanels(page)
+        const menu = page.getByRole('region', { name: 'Итоги матча', exact: true }).getByRole('button', { name: 'В меню', exact: true })
+        if (await menu.isVisible()) await menu.click()
+        await page.getByRole('button', { name: 'Быстрая игра · 3 энергии', exact: true }).click()
+        if (first) await page.getByRole('button', { name: 'Понятно, играть', exact: true }).click()
+      }))
+      await Promise.all(pages.map(page => battle(page, 4)))
+      expect(observations[3]()?.players.map(player => player.name).sort()).toEqual([...names].sort())
     }
-    const dynamite=async(page:Page)=>{await selectBattleItem(page,'dynamite');await page.getByRole('button',{name:'Применить предмет',exact:true}).click()}
-    await start()
+    const dynamite = async (page: Page) => {
+      await expect(page.locator('.battle-item')).toContainText('1/1')
+      await page.getByRole('button', { name: 'Применить предмет', exact: true }).click()
+    }
+    await start(true)
     await expect.poll(()=>observations[3]()?.at_us??0,{timeout:45000}).toBeGreaterThanOrEqual(40_000_000)
     await dynamite(pages[0])
     await expect(pages[0].locator('.hero').filter({hasText:names[0]})).toHaveClass(/hero-dead/,{timeout:6000})
-    expect((await roomAPI(pages[0],'/api/rooms/leave',{forfeit:true})).status).toBe(200)
+    await pages[0].getByRole('button', { name: 'В меню', exact: true }).click()
+    await expect(pages[0].locator('.quick-home')).toBeVisible()
     await expect.poll(()=>observations[3]()?.at_us??0,{timeout:35000}).toBeGreaterThanOrEqual(70_000_000)
     await Promise.all([dynamite(pages[1]),dynamite(pages[2])])
     await expect(pages[3].getByRole('region',{name:'Итоги матча'})).toBeVisible({timeout:15000})
@@ -171,7 +190,9 @@ test('economy: actual quick results cross 99 to 100 to 101 once and preserve rew
     expect((await state(pages[3])).last_result.gold_survival).toBeGreaterThanOrEqual(3)
     await colors(pages[0]);await paint(pages[0],'scarlet')
     await pageSnapshot(pages[0],info.outputPath('earned-first-color.png'))
-    await start();await Promise.all(pages.slice(1).map(dynamite))
+    await start(false)
+    await expect.poll(() => observations[0]()?.at_us ?? 0).toBeGreaterThanOrEqual(3_100_000)
+    await Promise.all(pages.slice(1).map(dynamite))
     await expect(pages[0].getByRole('region',{name:'Итоги матча'})).toBeVisible({timeout:15000})
     const after=await state(pages[0]);expect(after.profile).toMatchObject({quick_matches_completed:101,crystals:0,quick_match_crystal_awarded:true})
     expect(after.last_result.milestone_crystals).toBe(0)
@@ -179,7 +200,7 @@ test('economy: actual quick results cross 99 to 100 to 101 once and preserve rew
     const accumulated = after.last_result.survival_carry_us_before + after.last_result.alive_combat_us
     expect(after.last_result.gold_survival).toBe(Math.floor(accumulated / 20_000_000))
     expect(after.last_result.survival_carry_us_after).toBe(accumulated % 20_000_000)
-    await expect(pages[0].locator('.milestone-award')).toHaveCount(0)
+    await expect(pages[0].getByRole('region', { name: 'Итоги матча', exact: true })).not.toContainText('+1 кристалл')
     await pages[0].reload();expect((await state(pages[0])).profile.crystals).toBe(0)
     const milestone= economySQL<number>(`SELECT to_json(count(*)) FROM wallet_entries e JOIN profiles p ON p.id=e.profile_id WHERE p.nickname_display=${sqlLiteral(names[0])} AND e.currency='crystal' AND e.delta>0`)
     expect(milestone).toBe(1)
@@ -187,7 +208,7 @@ test('economy: actual quick results cross 99 to 100 to 101 once and preserve rew
   } finally {await context.close()}
 })
 
-test('economy: saved time crosses a gold boundary and result explains it after reload', async ({ browser, baseURL }, info) => {
+test('economy: saved time crosses a gold boundary and the current reward survives reload', async ({ browser, baseURL }, info) => {
   test.setTimeout(90_000)
   const context = await browser.newContext({ baseURL })
   try {
@@ -201,7 +222,7 @@ test('economy: saved time crosses a gold boundary and result explains it after r
     await peer.getByRole('button', { name: 'Готов', exact: true }).click()
     await battle(page, 2)
     await expect.poll(() => observed()?.at_us ?? 0).toBeGreaterThanOrEqual(2_000_000)
-    expect((await roomAPI(peer, '/api/rooms/leave', { forfeit: true })).status).toBe(200)
+    await confirmForfeit(peer)
     await expect(page.getByRole('region', { name: 'Итоги матча' })).toBeVisible()
     const result = (await state(page)).last_result
     expect(result.survival_carry_us_before).toBe(19_000_000)
@@ -209,11 +230,14 @@ test('economy: saved time crosses a gold boundary and result explains it after r
     expect(result.alive_combat_us).toBeLessThan(20_000_000)
     expect(result.gold_survival).toBe(1)
     expect(result.survival_carry_us_after).toBe(result.alive_combat_us - 1_000_000)
-    const details = page.locator('[data-survival-carry]')
-    await expect(details).toContainText('Остаток до расчёта: 19 с.')
+    const screen = page.getByRole('region', { name: 'Итоги матча', exact: true })
+    await expect(screen.locator('.quick-result-awards span').filter({ hasText: 'золота' }).locator('b')).toHaveText('+1')
+    const details = await roomAPI(page, `/api/results/${result.match_id}`)
+    expect(details.status).toBe(200)
+    expect(details.body).toMatchObject({ gold_survival: 1, survival_carry_us_before: 19_000_000, survival_carry_us_after: result.survival_carry_us_after })
     await page.reload()
-    await expect(details).toContainText('Остаток до расчёта: 19 с.')
-    expect((await state(page)).last_result).toMatchObject(result)
+    await expect(screen.locator('.quick-result-awards span').filter({ hasText: 'золота' }).locator('b')).toHaveText('+1')
+    expect(await roomAPI(page, `/api/results/${result.match_id}`)).toEqual(details)
     await info.attach('carry-result', { contentType: 'application/json', body: JSON.stringify(result) })
   } finally { await context.close() }
 })

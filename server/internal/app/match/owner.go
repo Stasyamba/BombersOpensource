@@ -818,36 +818,52 @@ func wirePickupTotalsFromDelta(delta game.PickupDelta) app.MatchPickupTotalsView
 
 func fireFacts(fires []game.ActiveFire) []app.MatchFireView {
 	result := make([]app.MatchFireView, 0)
+	if len(fires) == 0 {
+		return result
+	}
+	indices := make(map[geometry.Cell]int)
 	for _, fire := range fires {
 		cells := make(map[geometry.Cell]struct{}, len(fire.Cells))
 		for _, cell := range fire.Cells {
 			cells[cell] = struct{}{}
 		}
 		for _, cell := range fire.Cells {
-			result = append(result, app.MatchFireView{X: int(cell.Col), Y: int(cell.Row), OriginX: int(fire.Origin.Col), OriginY: int(fire.Origin.Row), Continues: fireContinues(fire.Origin, cell, cells)})
+			links := fireConnections(cell, cells)
+			if index, exists := indices[cell]; exists {
+				result[index].Connections |= links
+				result[index].Center = result[index].Center || cell == fire.Origin
+				continue
+			}
+			indices[cell] = len(result)
+			result = append(result, app.MatchFireView{
+				X: int(cell.Col), Y: int(cell.Row), Connections: links, Center: cell == fire.Origin,
+			})
 		}
 	}
 	return result
 }
-func fireContinues(origin, cell geometry.Cell, cells map[geometry.Cell]struct{}) bool {
-	if cell == origin {
-		return false
-	}
-	if cell.Col == origin.Col {
-		step := int64(1)
-		if cell.Row < origin.Row {
-			step = -1
-		}
-		_, more := cells[geometry.Cell{Col: cell.Col, Row: cell.Row + step}]
-		return more
-	}
-	step := int64(1)
-	if cell.Col < origin.Col {
-		step = -1
-	}
-	_, more := cells[geometry.Cell{Col: cell.Col + step, Row: cell.Row}]
-	return more
+
+var fireNeighbors = [...]struct {
+	offset geometry.Cell
+	link   app.FireConnections
+}{
+	{geometry.Cell{Row: -1}, app.FireConnectUp},
+	{geometry.Cell{Row: 1}, app.FireConnectDown},
+	{geometry.Cell{Col: -1}, app.FireConnectLeft},
+	{geometry.Cell{Col: 1}, app.FireConnectRight},
 }
+
+func fireConnections(cell geometry.Cell, cells map[geometry.Cell]struct{}) app.FireConnections {
+	var links app.FireConnections
+	for _, neighbor := range fireNeighbors {
+		other := geometry.Cell{Col: cell.Col + neighbor.offset.Col, Row: cell.Row + neighbor.offset.Row}
+		if _, found := cells[other]; found {
+			links |= neighbor.link
+		}
+	}
+	return links
+}
+
 func directionName(value geometry.Direction) string {
 	switch value {
 	case geometry.Up:

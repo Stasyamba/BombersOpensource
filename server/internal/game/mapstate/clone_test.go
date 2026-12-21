@@ -91,14 +91,14 @@ func TestState_ClonePreservesClosedStateAndOwnership(t *testing.T) {
 	assertClonePassability(t, clone, cloneOnlyFloor, false)
 	assertClonePassability(t, source, cloneOnlyFloor, true)
 
-	if applied, err := source.CompleteCrateDestruction(hiddenCrate, "crate-current"); err != nil || !applied {
-		t.Fatalf("source CompleteCrateDestruction() = (%t, %v), want (true, nil)", applied, err)
+	if applied, err := source.CompleteDestruction(hiddenCrate, "crate-current"); err != nil || !applied {
+		t.Fatalf("source CompleteDestruction() = (%t, %v), want (true, nil)", applied, err)
 	}
 	if got := clone.cells[clone.index(hiddenCrate)]; got.kind != CellCrate || got.concealedBonus != wantBonus {
 		t.Errorf("clone hidden crate after source reveal = %#v, want crate with hidden %q", got, wantBonus)
 	}
-	if applied, err := clone.CompleteCrateDestruction(hiddenCrate, "crate-current"); err != nil || !applied {
-		t.Fatalf("clone CompleteCrateDestruction() = (%t, %v), want (true, nil)", applied, err)
+	if applied, err := clone.CompleteDestruction(hiddenCrate, "crate-current"); err != nil || !applied {
+		t.Fatalf("clone CompleteDestruction() = (%t, %v), want (true, nil)", applied, err)
 	}
 	if got := cloneVisibleBonus(t, clone, hiddenCrate); got != wantBonus {
 		t.Errorf("clone revealed bonus = %q, want preserved hidden %q", got, wantBonus)
@@ -156,8 +156,8 @@ func cloneTestState(t *testing.T) (*State, geometry.Cell, geometry.Cell, geometr
 			t.Fatalf("StartEffect(%q): %v", effect.ID, err)
 		}
 	}
-	if err := state.StartCrateDestruction(hiddenCrate, "crate-current"); err != nil {
-		t.Fatalf("StartCrateDestruction(%+v): %v", hiddenCrate, err)
+	if err := state.StartDestruction(hiddenCrate, "crate-current"); err != nil {
+		t.Fatalf("StartDestruction(%+v): %v", hiddenCrate, err)
 	}
 	return state, hiddenCrate, sourceOnlyFloor, cloneOnlyFloor
 }

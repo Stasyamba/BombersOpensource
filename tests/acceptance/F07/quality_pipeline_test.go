@@ -155,7 +155,7 @@ func TestF07K01AllSkippedMandatoryNativeSuiteCannotPass(t *testing.T) {
 
 func TestF07K02EachAcceptedPinMismatchFailsIndependently(t *testing.T) {
 	accepted := []pinExpectation{
-		{name: "go", expected: "1.26.8"},
+		{name: "go", expected: "1.26.12"},
 		{name: "node", expected: "22.20.0"},
 		{name: "npm", expected: "10.9.3"},
 		{name: "postgres_image", expected: acceptedPostgresImage},
@@ -222,7 +222,7 @@ func TestF07K02FirstFullStageRequiresRealPostgresAndBrowserReceipts(t *testing.T
 func TestF07K02FailedProbeCannotMatchExpectedVersion(t *testing.T) {
 	manifest := loadObjectFixture(t, "pin-mismatch-template.json")
 	probes := newPinProbes(t, []pinExpectation{
-		{name: "go", expected: "1.26.8"}, {name: "node", expected: "22.20.0"}, {name: "npm", expected: "10.9.3"},
+		{name: "go", expected: "1.26.12"}, {name: "node", expected: "22.20.0"}, {name: "npm", expected: "10.9.3"},
 		{name: "postgres_image", expected: acceptedPostgresImage}, {name: "golangci_lint", expected: "2.12.2"}, {name: "govulncheck", expected: "1.8.0"},
 	}, "")
 	path := probes.commands["go"][0]
@@ -240,10 +240,10 @@ func TestF07K02FailedProbeCannotMatchExpectedVersion(t *testing.T) {
 	}
 	report, _ := result.readReport(t)
 	pin := findPin(t, report.PinChecks, "go")
-	if pin.State != "failed" || pin.Expected != "1.26.8" || pin.ChildExitCode == nil || *pin.ChildExitCode != 23 || pin.EvidenceSource != "test_owned_version_probe" || !slices.Equal(pin.ProbeCommand, probes.commands["go"]) {
+	if pin.State != "failed" || pin.Expected != "1.26.12" || pin.ChildExitCode == nil || *pin.ChildExitCode != 23 || pin.EvidenceSource != "test_owned_version_probe" || !slices.Equal(pin.ProbeCommand, probes.commands["go"]) {
 		t.Fatalf("F07-K02 failed probe with valid version output = %#v", pin)
 	}
-	assertProbeArtifact(t, result, pin, "1.26.8")
+	assertProbeArtifact(t, result, pin, "1.26.12")
 }
 
 func TestF07K02PostgresWaitsForPublishedTCPDuringSlowInitialization(t *testing.T) {
@@ -371,7 +371,7 @@ func TestF07SentinelEmitterWritesEveryChannel(t *testing.T) {
 }
 
 func TestF07PinProbeWrappersEmitChallenge(t *testing.T) {
-	pins := []pinExpectation{{name: "go", expected: "1.26.8"}, {name: "postgres_image", expected: acceptedPostgresImage}}
+	pins := []pinExpectation{{name: "go", expected: "1.26.12"}, {name: "postgres_image", expected: acceptedPostgresImage}}
 	probes := newPinProbes(t, pins, "")
 	for _, raw := range probes.manifestValue {
 		probe := raw.(map[string]any)
@@ -960,7 +960,7 @@ func assertActualPinnedProbes(t *testing.T, result runResult, pins []pinCheckRep
 		name, version, source string
 		command               []string
 	}{
-		{"go", "1.26.8", "native_version_probe", []string{"go", "version"}},
+		{"go", "1.26.12", "native_version_probe", []string{"go", "version"}},
 		{"node", "22.20.0", "native_version_probe", []string{"node", "--version"}},
 		{"npm", "10.9.3", "native_version_probe", []string{"npm", "--version"}},
 		{"postgres_image", acceptedPostgresImage, "docker_image_inspect", []string{"docker", "image", "inspect", acceptedPostgresImage}},
@@ -1086,7 +1086,7 @@ func TestF07ConfiguredBrowserIsChromium(t *testing.T) {
 func TestF07NativeProbeParsersRejectVersionMentions(t *testing.T) {
 	digest := strings.SplitN(acceptedPostgresImage, "@", 2)[1]
 	cases := []struct{ name, version, output string }{
-		{"go", "1.26.8", "go version go1.26.8 darwin/arm64\n"},
+		{"go", "1.26.12", "go version go1.26.12 darwin/arm64\n"},
 		{"node", "22.20.0", "v22.20.0\n"},
 		{"npm", "10.9.3", "10.9.3\n"},
 		{"golangci_lint", "2.12.2", "golangci-lint has version 2.12.2 built with go1.26.5 from (unknown) on (unknown)\n"},

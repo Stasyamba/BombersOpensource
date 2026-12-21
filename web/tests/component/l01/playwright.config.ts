@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url'
 
 const testDirectory = dirname(fileURLToPath(import.meta.url))
 const webDirectory = resolve(testDirectory, '../../..')
+const reportFile = process.env.BOMBERS_L01_REPORT
 
 export default defineConfig({
   testDir: testDirectory,
@@ -12,6 +13,7 @@ export default defineConfig({
   workers: 1,
   outputDir: '../../../test-results/l01',
   preserveOutput: 'always',
+  reporter: reportFile ? [['list'], ['json', { outputFile: reportFile }]] : 'list',
   use: {
     baseURL: 'http://127.0.0.1:4301',
     browserName: 'chromium',

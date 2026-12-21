@@ -52,6 +52,14 @@ func (a *Coordinator) CreateRoom(ctx context.Context, token []byte, command app.
 	return a.roomPublicProjection(value, a.attemptLocked(value.ID).arenaCode), nil
 }
 
+func (a *Coordinator) PreviewInvitation(token string) (app.RoomInvitationPreview, error) {
+	value, err := a.rooms.PreviewInvitation(token)
+	if err != nil {
+		return app.RoomInvitationPreview{}, app.RoomFailure(err)
+	}
+	return app.RoomInvitationPreview{Title: value.Title, ShortCode: value.ShortCode, LocationCode: value.LocationCode}, nil
+}
+
 func (a *Coordinator) JoinRoom(ctx context.Context, token []byte, command app.JoinRoomCommand) error {
 	login, err := a.sessions.ResumeActivity(ctx, token)
 	if err != nil {
@@ -60,12 +68,23 @@ func (a *Coordinator) JoinRoom(ctx context.Context, token []byte, command app.Jo
 	if !a.LockLobby(ctx) {
 		return app.ErrBusy
 	}
+	defer a.mu.Unlock()
 	before, alreadyMember := a.rooms.Current(login.Profile.ID)
-	value, err := a.rooms.Join(ctx, login.Token, command.RoomID, command.Password)
+	var value lobbyroom.RoomView
+	if command.InviteToken != "" {
+		if command.RoomID != "" || command.Password != "" {
+			return app.ErrRoomInvalid
+		}
+		if quick := a.quickByProfile[login.Profile.ID]; quick != nil && (quick.status != "failed" || quick.terminalPending != "") {
+			return app.ErrRoomSessionActive
+		}
+		value, err = a.rooms.JoinInvitation(ctx, login.Token, command.InviteToken)
+	} else {
+		value, err = a.rooms.Join(ctx, login.Token, command.RoomID, command.Password)
+	}
 	if err == nil && (!alreadyMember || before.ID != value.ID || before.Revision != value.Revision) {
 		a.membershipChangedLocked(value.ID)
 	}
-	a.mu.Unlock()
 	return app.RoomFailure(err)
 }
 
@@ -87,6 +106,10 @@ func (a *Coordinator) LeaveRoomExpected(ctx context.Context, token []byte, forfe
 	if !a.LockLobby(ctx) {
 		return app.ErrBusy
 	}
+	if _, err := a.sessions.ResumeIdentity(ctx, token); err != nil {
+		a.mu.Unlock()
+		return app.SessionFailure(err)
+	}
 	current, ok := a.rooms.Current(login.Profile.ID)
 	if !ok {
 		a.mu.Unlock()
@@ -96,6 +119,10 @@ func (a *Coordinator) LeaveRoomExpected(ctx context.Context, token []byte, forfe
 	if expectedRoom != "" && current.ID != expectedRoom || expectedMatch != "" && attempt.matchID != expectedMatch {
 		a.mu.Unlock()
 		return app.ErrQuickStale
+	}
+	if attempt.pendingStart != nil {
+		a.mu.Unlock()
+		return app.ErrBusy
 	}
 	if current.Kind == "quick" && !login.Profile.IsBot && attempt.phase != "playing" {
 		a.mu.Unlock()
@@ -125,13 +152,6 @@ func (a *Coordinator) LeaveRoomExpected(ctx context.Context, token []byte, forfe
 	a.membershipChangedLocked(current.ID)
 	a.mu.Unlock()
 	return nil
-}
-
-// leavePlayingProfile attempts an actor-authorized forfeit before normal
-// leave admission. Its false result deliberately falls back to ResumeActivity
-// for a lobby leave, preserving the old session activity semantics.
-func (a *Coordinator) leavePlayingProfile(ctx context.Context, token []byte) (bool, error) {
-	return a.leavePlayingProfileExpected(ctx, token, "", "")
 }
 
 func (a *Coordinator) leavePlayingProfileExpected(ctx context.Context, token []byte, expectedRoom, expectedMatch string) (bool, error) {
@@ -166,7 +186,8 @@ func (a *Coordinator) leavePlayingProfileExpected(ctx context.Context, token []b
 	switch ack {
 	case match.ForfeitAccepted, match.ForfeitAlreadyAccepted:
 		a.mu.Lock()
-		if latest, stillMember := a.rooms.Current(identity.ProfileID); stillMember && latest.ID == current.ID {
+		_, sessionErr := a.sessions.ResumeIdentity(ctx, token)
+		if latest, stillMember := a.rooms.Current(identity.ProfileID); sessionErr == nil && stillMember && latest.ID == current.ID {
 			if attempt := a.attempts[current.ID]; forfeitCleanupMatches(attempt, actor) {
 				actor.RevokeParticipation(identity.ProfileID, identity.SessionID)
 				a.rooms.LeaveProfile(identity.ProfileID)

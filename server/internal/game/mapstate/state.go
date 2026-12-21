@@ -17,7 +17,7 @@ var (
 	ErrInvalidCell         = errors.New("mapstate: invalid cell")
 	ErrInvalidEffect       = errors.New("mapstate: invalid effect")
 	ErrInvalidTime         = errors.New("mapstate: invalid logical time")
-	ErrNotCrate            = errors.New("mapstate: cell is not a crate")
+	ErrNotDestructible     = errors.New("mapstate: cell cannot be destroyed")
 )
 
 // Config contains the catalog arena and deterministic inputs for one local
@@ -209,9 +209,9 @@ func (state *State) PublicSnapshot() PublicSnapshot {
 	return snapshot
 }
 
-// StartCrateDestruction records the effect that is currently allowed to open a
-// crate. A later ID supersedes an earlier one for the same crate.
-func (state *State) StartCrateDestruction(cell geometry.Cell, effectID string) error {
+// StartDestruction records the effect currently allowed to open a crate or
+// stone. A later ID supersedes an earlier one for the same tile.
+func (state *State) StartDestruction(cell geometry.Cell, effectID string) error {
 	if effectID == "" {
 		return ErrInvalidEffect
 	}
@@ -219,17 +219,17 @@ func (state *State) StartCrateDestruction(cell geometry.Cell, effectID string) e
 	if !ok {
 		return ErrInvalidCell
 	}
-	if state.cells[index].kind != CellCrate {
-		return ErrNotCrate
+	if kind := state.cells[index].kind; kind != CellCrate && kind != CellHardWall {
+		return ErrNotDestructible
 	}
 	state.destroying[cell] = effectID
 	return nil
 }
 
-// CompleteCrateDestruction opens a crate only when effectID is still current.
+// CompleteDestruction opens an obstacle only when effectID is still current.
 // An obsolete completion is not an error because competing world transitions
 // may have legitimately replaced the source layer.
-func (state *State) CompleteCrateDestruction(cell geometry.Cell, effectID string) (bool, error) {
+func (state *State) CompleteDestruction(cell geometry.Cell, effectID string) (bool, error) {
 	if effectID == "" {
 		return false, ErrInvalidEffect
 	}
@@ -237,7 +237,7 @@ func (state *State) CompleteCrateDestruction(cell geometry.Cell, effectID string
 	if !ok {
 		return false, ErrInvalidCell
 	}
-	if state.destroying[cell] != effectID || state.cells[index].kind != CellCrate {
+	if state.destroying[cell] != effectID {
 		return false, nil
 	}
 	delete(state.destroying, cell)
@@ -265,7 +265,7 @@ func (state *State) ConsumeVisibleBonus(cell geometry.Cell, expected BonusKind) 
 }
 
 // PlaceDeadlyWall replaces every non-hard layer at a valid arena cell and
-// invalidates a pending crate completion for that location.
+// invalidates a pending destruction for that location.
 func (state *State) PlaceDeadlyWall(cell geometry.Cell) error {
 	index, ok := state.cellIndex(cell)
 	if !ok {

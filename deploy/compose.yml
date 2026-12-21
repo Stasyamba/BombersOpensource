@@ -21,12 +21,16 @@ services:
       dockerfile: deploy/Dockerfile
       secrets: [npm_ca]
       args:
-        BOMBERS_BUILD_VERSION: ${BOMBERS_BUILD_VERSION:-development}
-        BOMBERS_AUDIO_SET: ${BOMBERS_AUDIO_SET:-legacy}
+        - BOMBERS_BUILD_VERSION=${BOMBERS_BUILD_VERSION:-development}
+        - BOMBERS_AUDIO_SET=${BOMBERS_AUDIO_SET:-legacy}
+        - BOMBERS_PLATFORM=${BOMBERS_PLATFORM-web}
+        - BOMBERS_AUTH_PROVIDER
+        - BOMBERS_PAYMENTS_PROVIDER
     environment:
       DATABASE_URL: ${DATABASE_URL:-}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-}
       BOMBERS_COOKIE_SECURE: ${BOMBERS_COOKIE_SECURE:-false}
+      BOMBERS_LEGACY_NICKNAME_LOGIN: ${BOMBERS_LEGACY_NICKNAME_LOGIN:-true}
       BOMBERS_TELEMETRY_DIR: ${BOMBERS_TELEMETRY_DIR:-/app/telemetry}
       BOMBERS_DIAGNOSTICS_TOKEN: ${BOMBERS_DIAGNOSTICS_TOKEN:-}
       BOMBERS_BOTS_URL: http://bots:18103
@@ -54,8 +58,11 @@ services:
       dockerfile: deploy/Dockerfile
       secrets: [npm_ca]
       args:
-        BOMBERS_BUILD_VERSION: ${BOMBERS_BUILD_VERSION:-development}
-        BOMBERS_AUDIO_SET: ${BOMBERS_AUDIO_SET:-legacy}
+        - BOMBERS_BUILD_VERSION=${BOMBERS_BUILD_VERSION:-development}
+        - BOMBERS_AUDIO_SET=${BOMBERS_AUDIO_SET:-legacy}
+        - BOMBERS_PLATFORM=${BOMBERS_PLATFORM-web}
+        - BOMBERS_AUTH_PROVIDER
+        - BOMBERS_PAYMENTS_PROVIDER
     entrypoint: ["/usr/local/bin/bots"]
     environment:
       BOMBERS_BOTS_LISTEN_ADDR: 0.0.0.0:18103

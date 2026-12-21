@@ -1,10 +1,10 @@
 import { expect, test, type Page } from '@playwright/test'
 import { economySQL, fundTestProfile, sqlLiteral } from './economy-fixtures'
-import { roomAPI, roomState, selectBattleItem } from './rooms-helpers'
+import { closePanels, equipShopItem, roomAPI, roomState } from './rooms-helpers'
 import type { Snapshot } from '../../src/network/playableTransport'
 
 async function login(page:Page,name:string){await page.goto('/');await page.getByLabel('Имя игрока',{exact:true}).fill(name);await page.getByRole('button',{name:'Войти',exact:true}).click();await expect(page.locator('.quick-home')).toBeVisible()}
-const play=(page:Page)=>page.getByRole('button',{name:'Играть · 3 энергии',exact:true})
+const play=(page:Page)=>page.getByRole('button',{name:'Быстрая игра · 3 энергии',exact:true})
 const intro=(page:Page)=>page.getByRole('dialog').filter({has:page.locator('#controls-intro-heading')})
 async function accept(page:Page){await expect(intro(page)).toBeVisible();await page.getByRole('button',{name:'Понятно, играть',exact:true}).click()}
 const search=(page:Page)=>page.getByRole('dialog',{name:'Поиск игры',exact:true})
@@ -22,11 +22,11 @@ test('first Play is above carousel; one real controls hint, manual acknowledgeme
   await page.screenshot({path:info.outputPath('home-desktop.png'),fullPage:true})
   await page.getByRole('button',{name:'Сменить героя',exact:true}).click()
   await page.getByRole('dialog').getByRole('button',{name:/R2-D3/}).click()
-  await expect(page.locator('.quick-launch')).toContainText('R2-D3')
+  await expect(page.locator('.home-hero-summary')).toContainText('R2-D3')
   await page.getByRole('button',{name:'Следующая локация',exact:true}).click()
   await expect(play(page)).toBeEnabled()
   await expect(page.locator('[data-location-code=castle]')).toHaveAttribute('aria-disabled','true')
-  await expect(page.locator('.quick-launch')).toContainText('Поля')
+  await expect(page.locator('.quick-location-card[aria-pressed=true]')).toContainText('Поля')
   await page.locator('.quick-location-card').filter({hasText:'Поля'}).click()
   await play(page).click();await expect(intro(page)).toBeVisible()
   expect(quickRequests).toBe(0);expect((await roomState(page)).profile.energy).toBe(40)
@@ -69,12 +69,13 @@ test('ordinary quick death supports Enter and Menu; old bots finish normally wit
   try{
     await login(page,name);fundTestProfile(name,{gold:25})
     expect((await roomAPI(page,'/api/purchase',{operation_id:crypto.randomUUID(),kind:'item',code:'dynamite',expected_price_gold:25})).status).toBe(200)
+    await equipShopItem(page,'dynamite');await closePanels(page)
     await play(page).click();await accept(page);await expect(page.locator('.game')).toHaveAttribute('data-phase','playing',{timeout:35_000})
     const old=(await roomAPI(page,'/api/state')).body;const oldID=old.match_id as string
     const die=async()=>{
       await page.waitForTimeout(3100)
       const own=frames.get((await roomAPI(page,'/api/state')).body.match_id)?.players.find(p=>p.name===name)
-      if(own?.alive){await selectBattleItem(page,'dynamite');await page.getByRole('button',{name:'Применить предмет',exact:true}).click()}
+      if(own?.alive){await expect(page.locator('.battle-item[data-item-state=ready]')).toContainText('Динамит');await page.getByRole('button',{name:'Применить предмет',exact:true}).click()}
       await expect(page.locator('.quick-spectator')).toBeVisible({timeout:12_000})
     }
     await die();await page.screenshot({path:info.outputPath('quick-spectator.png'),fullPage:true})
@@ -97,7 +98,7 @@ test('ordinary quick death supports Enter and Menu; old bots finish normally wit
     // NotificationCenter is off. The independent /api/state poll still replaces
     // the authoritative profile after the old world's real finalization.
     const committed=(await roomState(page)).profile
-    await page.locator('.quick-header button').first().click()
+    await page.getByRole('button',{name:'Открыть профиль',exact:true}).click()
     await expect(page.locator('.progress-heading')).toContainText(`${committed.experience} опыта`)
     await expect(page.locator('.progress-level')).toContainText(String(committed.level))
     await expect(page.getByRole('dialog',{name:'Профиль',exact:true})).toContainText(`${committed.gold} золота`)
@@ -108,9 +109,9 @@ test('ordinary quick death supports Enter and Menu; old bots finish normally wit
     const botState=()=>economySQL<{state:string;held:number}>(`SELECT json_build_object('state',m.state,'held',(SELECT count(*) FROM bot_assignments a WHERE a.match_id=m.id AND a.status='playing')) FROM matches m WHERE m.id=${sqlLiteral(oldID)}`)
     await expect.poll(botState,{timeout:10_000}).toEqual({state:'finished',held:0})
     const bots=botState()
-    await expect(page.getByRole('button',{name:'Все итоги матча',exact:true})).toBeVisible()
-    await page.getByRole('button',{name:'Все итоги матча',exact:true}).click();await expect(page.getByRole('region',{name:'Итоги матча',exact:true})).toBeVisible()
-    await page.screenshot({path:info.outputPath('confirmed-results.png'),fullPage:true})
+    await expect(page.getByRole('button',{name:'Все итоги матча',exact:true})).toHaveCount(0)
+    await expect(page.getByRole('region',{name:'Итоги матча',exact:true})).toHaveCount(0)
+    await page.screenshot({path:info.outputPath('home-after-late-reward.png'),fullPage:true})
     await info.attach('real-quick-loop',{contentType:'application/json',body:JSON.stringify({oldMatch:oldID,newMatch:next.match_id,oldResult,bots,quickRequests,committedProfile:committed,notificationRequests})})
     expect(failed).toEqual([])
   }finally{await context.close()}
@@ -144,11 +145,12 @@ test('touch controls and explicit new-match button work in a real touch emulatio
   try{
     await login(page,name);fundTestProfile(name,{gold:25})
     expect((await roomAPI(page,'/api/purchase',{operation_id:crypto.randomUUID(),kind:'item',code:'dynamite',expected_price_gold:25})).status).toBe(200)
+    await equipShopItem(page,'dynamite');await closePanels(page)
     await play(page).tap();await expect(intro(page)).toBeVisible()
     await expect(page.getByText('Двигайся экранными стрелками. Кнопка с бомбой ставит бомбу.',{exact:true})).toBeVisible()
     await page.getByRole('button',{name:'Понятно, играть',exact:true}).tap()
     await expect(page.locator('.game')).toHaveAttribute('data-phase','playing',{timeout:35_000});await page.waitForTimeout(3100)
-    await selectBattleItem(page,'dynamite');expect(await page.evaluate(()=>scrollY)).toBe(0)
+    await expect(page.locator('.battle-item[data-item-state=ready]')).toContainText('Динамит');expect(await page.evaluate(()=>scrollY)).toBe(0)
     const liveArena=await page.locator('.arena').boundingBox()
     await page.getByRole('button',{name:'Применить предмет',exact:true}).tap()
     await expect(page.locator('.quick-spectator')).toBeVisible({timeout:12_000})

@@ -1,5 +1,7 @@
 import { expect, type Page } from '@playwright/test'
 
+export { expectLoggedIn } from './ui-helpers'
+
 export async function closePanels(page: Page) {
   const dialog=page.locator('.original-dialog[open]')
   if (await dialog.isVisible()) await dialog.getByRole('button', { name: /^Закрыть (окно|уведомления)$/ }).click()
@@ -7,37 +9,56 @@ export async function closePanels(page: Page) {
 export async function openRooms(page: Page) {
   await expect(page.locator('.original-home')).toBeVisible()
   await closePanels(page)
-  if (!await page.getByRole('region', { name: 'Список комнат', exact: true }).isVisible()) {
-    await page.getByRole('button', { name: 'С друзьями', exact: true }).click()
+  const list = page.getByRole('region', { name: 'Список комнат', exact: true })
+  const preparation = page.getByRole('region', { name: 'Подготовка матча', exact: true })
+  if (!await list.or(preparation).isVisible()) {
+    await page.getByRole('button', { name: 'Играть с друзьями', exact: true }).click()
   }
+  await expect(list.or(preparation)).toBeVisible()
 }
 export async function openGear(page: Page) {
-  await expect(page.locator('.original-home')).toBeVisible()
-  if (await page.locator('.content-panel').isVisible()) return
-  await closePanels(page)
-  const backpack = page.getByRole('button', { name: 'Рюкзак: комплект и покупки', exact: true })
-  if (await backpack.isVisible()) await backpack.click()
-  else await page.getByRole('button', { name: 'Снаряжение и магазин', exact: true }).click()
-  await expect(page.locator('.content-panel')).toBeVisible()
+  const home = page.locator('.quick-home')
+  const shop = page.getByRole('region', { name: 'Магазин', exact: true })
+  await expect(home).toBeVisible()
+  // Pending purchases restore the dialog before the catalog makes its contents visible.
+  if (!await home.locator('.shop-dialog').count()) {
+    await closePanels(page)
+    const sections = page.getByRole('navigation', { name: 'Разделы игры', exact: true })
+    await sections.getByRole('button', { name: 'Магазин', exact: true }).click()
+  }
+  await expect(shop).toBeVisible()
 }
 
-export async function selectBattleItem(page: Page, code: string) {
-  await page.locator('.classic-bag').click()
-  await expect(page.getByRole('dialog')).toBeVisible()
-  await page.locator(`[data-item="${code}"]`).click()
-  await expect(page.getByRole('dialog')).not.toBeVisible()
-  await expect(page.locator(`[data-item="${code}"]`)).toHaveAttribute('aria-pressed', 'true')
-}
-
-export async function openShop(page: Page, category: 'Оружие' | 'Бомбастеры' | 'Расцветки' = 'Оружие') {
+export async function openShop(page: Page, category: 'Предметы' | 'Герои' | 'Расцветки' = 'Предметы') {
   await openGear(page)
-  await page.getByRole('tab', { name: 'Магазин', exact: true }).click()
-  await page.getByRole('tab', { name: category, exact: true }).click()
+  const shop = page.getByRole('region', { name: 'Магазин', exact: true })
+  await shop.getByRole('tab', { name: category, exact: true }).click()
 }
 export async function selectShopItem(page: Page, code: string) {
   await openShop(page)
   await page.locator(`[data-shop-item="${code}"]`).click()
   await expect(page.locator(`[data-offer="${code}"]`)).toBeVisible()
+}
+
+export async function equipShopItem(page: Page, code: string) {
+  await selectShopItem(page, code)
+  const offer = page.locator(`[data-offer="${code}"]`)
+  await offer.getByRole('button', { name: 'Взять в матч', exact: true }).click()
+  await expect(offer.getByRole('button', { name: 'Выбран', exact: true })).toBeDisabled()
+}
+
+export async function openForfeitConfirmation(page: Page) {
+  await page.getByRole('button', { name: 'Выйти', exact: true }).click()
+  const dialog = page.getByRole('dialog', { name: 'Выйти из боя?', exact: true })
+  await expect(dialog).toContainText('Герой погибнет')
+  return dialog
+}
+
+export async function confirmForfeit(page: Page) {
+  const dialog = await openForfeitConfirmation(page)
+  const response = page.waitForResponse(value => value.url().endsWith('/api/rooms/leave') && value.request().method() === 'POST')
+  await dialog.getByRole('button', { name: 'Выйти', exact: true }).click()
+  expect((await response).status()).toBe(200)
 }
 
 export async function createRoom(page: Page, title = 'Проверка комнаты', password?: string): Promise<string> {
@@ -80,11 +101,11 @@ export async function battle(page: Page, count: number) {
 }
 
 export type RoomState = {
-  phase: string; arena_code: string; profile: { nickname: string; energy: number; ready: boolean };
-  room: { id: string; kind?: 'quick' | 'friend'; short_code: string; member_count: number } | null;
+  phase: string; match_id?: string; arena_code: string; profile: { nickname: string; energy: number; ready: boolean; gold: number; experience: number; level: number };
+  room: { id: string; kind?: 'quick' | 'friend'; short_code: string; member_count: number; location_code: string } | null;
   quick_search?: { search_id: string; status: string; error: string | null; elapsed_ms: number } | null;
   players: { nickname: string; ready: boolean }[]; auto_ready_remaining_ms: number | null;
-  countdown_remaining_ms: number | null; last_result: { match_id: string; state: string } | null;
+  countdown_remaining_ms: number | null; last_result: { match_id: string; state: string; xp: number; outcome: string; arena_code: string } | null;
   preview: { match_id: string; at_us: number; bombs: unknown[]; players: { name: string; x: number; y: number }[]; tiles: unknown[] } | null;
 }
 export async function roomAPI(page: Page, path: string, body?: object) {

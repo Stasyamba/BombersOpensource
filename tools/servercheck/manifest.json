@@ -167,6 +167,16 @@
       "github.com/Stasyamba/BombersOpensource/server/internal/app/session::TestResumeProfileReadDoesNotBlockExistingControllerActivity",
       "github.com/Stasyamba/BombersOpensource/server/internal/app/session::TestS01ContractConstants",
       "github.com/Stasyamba/BombersOpensource/server/internal/app::TestAcceptedCatalogAndOperationIDs",
+      "github.com/Stasyamba/BombersOpensource/server/internal/app::TestPaymentSKUDefinesImmutableGrant/alternative_decimal_spelling",
+      "github.com/Stasyamba/BombersOpensource/server/internal/app::TestPaymentSKUDefinesImmutableGrant/empty_version",
+      "github.com/Stasyamba/BombersOpensource/server/internal/app::TestPaymentSKUDefinesImmutableGrant/exact_transport_limit",
+      "github.com/Stasyamba/BombersOpensource/server/internal/app::TestPaymentSKUDefinesImmutableGrant/existing_SKU",
+      "github.com/Stasyamba/BombersOpensource/server/internal/app::TestPaymentSKUDefinesImmutableGrant/explicit_sign",
+      "github.com/Stasyamba/BombersOpensource/server/internal/app::TestPaymentSKUDefinesImmutableGrant/negative",
+      "github.com/Stasyamba/BombersOpensource/server/internal/app::TestPaymentSKUDefinesImmutableGrant/over_transport_limit",
+      "github.com/Stasyamba/BombersOpensource/server/internal/app::TestPaymentSKUDefinesImmutableGrant/untyped_vendor_ID",
+      "github.com/Stasyamba/BombersOpensource/server/internal/app::TestPaymentSKUDefinesImmutableGrant/versioned_product",
+      "github.com/Stasyamba/BombersOpensource/server/internal/app::TestPaymentSKUDefinesImmutableGrant/zero",
       "github.com/Stasyamba/BombersOpensource/server/internal/app::TestNotificationPayloadWhitelist",
       "github.com/Stasyamba/BombersOpensource/server/internal/app::TestNotificationViews_UnsupportedPayloadNeverLeaksRawJSON",
       "github.com/Stasyamba/BombersOpensource/server/internal/app::TestSessionFailurePreservesCauseAndStage",
@@ -1060,6 +1070,7 @@
       "github.com/Stasyamba/BombersOpensource/server/internal/energy::TestMaterialize_RetainsRecoveryRemainderAndSoftCap/ENE-03-soft-cap-65-180-policy"
     ],
     "go-integration": [
+      "github.com/Stasyamba/BombersOpensource/server/internal/app/room::TestIntegrationDistributionVerifiedProfilesAndPayments",
       "github.com/Stasyamba/BombersOpensource/server/cmd/loadplayable::TestConnectReturnsPromptlyBeforeTheWorldStarts",
       "github.com/Stasyamba/BombersOpensource/server/cmd/loadplayable::TestCursorReceiptKeepsTheSendingPhase",
       "github.com/Stasyamba/BombersOpensource/server/cmd/loadplayable::TestHTTPBudgetCancelsWaitingRequestsAndReleasesSlots",
@@ -1267,6 +1278,16 @@
       "github.com/Stasyamba/BombersOpensource/server/internal/app/session::TestResumeProfileReadDoesNotBlockExistingControllerActivity",
       "github.com/Stasyamba/BombersOpensource/server/internal/app/session::TestS01ContractConstants",
       "github.com/Stasyamba/BombersOpensource/server/internal/app::TestAcceptedCatalogAndOperationIDs",
+      "github.com/Stasyamba/BombersOpensource/server/internal/app::TestPaymentSKUDefinesImmutableGrant/alternative_decimal_spelling",
+      "github.com/Stasyamba/BombersOpensource/server/internal/app::TestPaymentSKUDefinesImmutableGrant/empty_version",
+      "github.com/Stasyamba/BombersOpensource/server/internal/app::TestPaymentSKUDefinesImmutableGrant/exact_transport_limit",
+      "github.com/Stasyamba/BombersOpensource/server/internal/app::TestPaymentSKUDefinesImmutableGrant/existing_SKU",
+      "github.com/Stasyamba/BombersOpensource/server/internal/app::TestPaymentSKUDefinesImmutableGrant/explicit_sign",
+      "github.com/Stasyamba/BombersOpensource/server/internal/app::TestPaymentSKUDefinesImmutableGrant/negative",
+      "github.com/Stasyamba/BombersOpensource/server/internal/app::TestPaymentSKUDefinesImmutableGrant/over_transport_limit",
+      "github.com/Stasyamba/BombersOpensource/server/internal/app::TestPaymentSKUDefinesImmutableGrant/untyped_vendor_ID",
+      "github.com/Stasyamba/BombersOpensource/server/internal/app::TestPaymentSKUDefinesImmutableGrant/versioned_product",
+      "github.com/Stasyamba/BombersOpensource/server/internal/app::TestPaymentSKUDefinesImmutableGrant/zero",
       "github.com/Stasyamba/BombersOpensource/server/internal/app::TestNotificationPayloadWhitelist",
       "github.com/Stasyamba/BombersOpensource/server/internal/app::TestNotificationViews_UnsupportedPayloadNeverLeaksRawJSON",
       "github.com/Stasyamba/BombersOpensource/server/internal/app::TestSessionFailurePreservesCauseAndStage",
@@ -2361,6 +2382,9 @@
       "github.com/Stasyamba/BombersOpensource/server/internal/energy::TestMaterialize_RetainsRecoveryRemainderAndSoftCap/ENE-03-soft-cap-65-180-policy"
     ],
     "web-unit": [
+      "distribution build rejects hosted payments with the default web nickname login",
+      "distribution build supports hosted payments in the web build with provider login",
+      "keeps native purchases unavailable when the V1 host supplies checkout alone",
       "F02 release contracts F02-K01: produces identical bundles from two isolated lockfile installs without legacy peer mode",
       "F02 release contracts F02-K02: TypeScript returns a nonzero status for the intentional type error fixture",
       "F02 release contracts F02-K03: excludes server and test sentinels from a production bundle",
@@ -2400,7 +2424,7 @@
       "L01 independent evidence validator controls R3 rejects one run ID reused by all four A/B executions",
       "L01 independent evidence validator controls R4 rejects incomplete and non-comparable constant-RTT turn series",
       "L01 independent evidence validator controls R4 retains complete per-turn series for four unique A/B runs without forcing a winner",
-      "L01 independent evidence validator controls T10 preserves raw clocks while accepting captured representation uncertainty",
+      "L01 independent evidence validator controls T10 preserves archived clocks and rejects missing timeline and callback evidence",
       "L01 independent evidence validator controls T10 rejects meaningful cross-clock and raw-cadence false measurements",
       "L01 independent evidence validator controls T11 rejects server decisions that predict a future disconnect or lack monotonic provenance",
       "L01 independent evidence validator controls T13 derives A coverage after the first valid receive in each connected epoch",
@@ -2418,6 +2442,7 @@
       "L01 independent evidence validator controls rejects an all-zero fabricated delivery receipt",
       "L01 independent evidence validator controls rejects canned authoritative samples",
       "L01 independent evidence validator controls rejects close/reconnect evidence that reuses one server epoch",
+      "L01 independent evidence validator controls links each native input and its actual handoff to the matching captured frame",
       "L01 independent evidence validator controls retains the captured 100us clock boundary without accepting a 101us reversal",
       "L01 typed experiment contract L01-K01 defines causal acknowledgement and reconnect policy without selecting production behavior",
       "L01 typed experiment contract L01-K01 gives A/B the same explicit map, input, and network trace",
@@ -2608,6 +2633,10 @@
       "L01 network observation delivery clock captures the delivered snapshot before render or later sends and ignores an undelivered ack"
     ],
     "browser-components": [
+      "distribution/checkout.spec.ts / checks recovery before a new checkout and settles each recovered proof individually",
+      "distribution/checkout.spec.ts / keeps a receipt on session expiry and confirms it after sign-in",
+      "distribution/checkout.spec.ts / keeps new checkout closed while recovery fails and retries a transient confirmation",
+      "distribution/checkout.spec.ts / recovers the charge after closing the document without a second checkout",
       "f02/bootstrap.smoke.spec.ts / F02 browser smoke waits for Pixi readiness, canvas attachment, and page errors",
       "f02/bootstrap.smoke.spec.ts / F02 does not turn renderer initialization failure into a destroy page error",
       "f02/bootstrap.smoke.spec.ts / F02-K02 detects a blocked JavaScript module even when index.html returns HTTP 200",
@@ -2667,7 +2696,7 @@
       "playable/notifications.spec.ts / notifications: lost ACK, repeated identity, historical ledger, reload and foreign-profile isolation"
     ],
     "browser-gear": [
-      "playable/original-inventory.spec.ts / original inventory: source geometry, keyboard tabs, local icons, real purchase and narrow layouts"
+      "playable/original-inventory.spec.ts / shop: stable layout, keyboard tabs, local icons, real purchase and one equipped item"
     ],
     "browser-hud": [
       "playable/original-battle.spec.ts / controlled HUD wire gains coalesce once, survive reload without repetition and show unknown metadata",
@@ -2675,11 +2704,18 @@
     ],
     "browser-home": [
       "playable/original-home.spec.ts / expired energy countdown never grants units or starts a match without server confirmation",
-      "playable/original-home.spec.ts / original world geometry, profile, keyboard dialogs and narrow layout",
+      "playable/original-home.spec.ts / home launch and carousel geometry, profile, keyboard dialogs and narrow layout",
       "playable/original-home.spec.ts / sound choice survives reload and actual room entry preserves the profile"
     ],
     "browser-content": [
+      "playable/castle.spec.ts / castle-1: room selection, original textures, combat, reload and durable result",
+      "playable/castle.spec.ts / castle-2: room selection, original textures, combat, reload and durable result",
+      "playable/castle.spec.ts / castle: a new search after a Fields result uses Castle even without location storage",
+      "playable/castle.spec.ts / castle: eligible persistent bots connect through the external service and play",
+      "playable/castle.spec.ts / castle: level four gate is visible and enforced for direct requests",
+      "playable/castle.spec.ts / castle: selected quick location survives cancel, reload and uncertain retry",
       "playable/content.spec.ts / content catalog: purchases, R2-D3, fields-2 and server-owned equipment",
+      "playable/content.spec.ts / content equipment: a full-health medkit refusal preserves its match use",
       "playable/content.spec.ts / purchase outcome survives reload and retries the same operation"
     ],
     "browser-visuals": [
@@ -2694,8 +2730,8 @@
       "playable/rooms.spec.ts / two simultaneous rooms keep arenas, input and results separate and support the next match"
     ],
     "browser-results": [
-      "playable/results.spec.ts / normal match shows every result, actual level award and stable progress through reload and replay",
-      "playable/results.spec.ts / persisted four-player tables display shared places and every outcome without re-awarding"
+      "playable/results.spec.ts / current friend result shows the place and level award, persists through reload and returns for a rematch",
+      "playable/results.spec.ts / historical four-player results preserve shared places and outcomes without reopening in the menu"
     ],
     "browser-recovery": [
       "playable/recovery.spec.ts / death during a short disconnect returns as a spectator without revival or item refill",
@@ -2707,6 +2743,10 @@
     "browser-io": [
       "playable/io-isolation.spec.ts / confirmed battle leave reaches the world while profile SQL remains blocked",
       "playable/io-isolation.spec.ts / profile SQL remains blocked while authoritative movement and world snapshots advance"
+    ],
+    "browser-items-friend-invites": [
+      "playable/items-friend-invites.spec.ts / friend links share one private room and survive nickname entry or an existing session",
+      "playable/items-friend-invites.spec.ts / two permanent mine tiers enter battle as six single placements"
     ],
     "browser-api": [
       "playable/api-contract.spec.ts / HTTP contract /c/contract-scope: every route, refusals, replay and preparation refund",
@@ -2730,10 +2770,45 @@
       "playable/economy.spec.ts / economy: zero starter, geometric permanent uses, stale quote and crystal exchange",
       "playable/economy.spec.ts / economy: color preview, lost response, per-hero persistence and frozen battle appearance",
       "playable/economy.spec.ts / economy: actual quick results cross 99 to 100 to 101 once and preserve rewards after spectator exit",
-      "playable/economy.spec.ts / economy: saved time crosses a gold boundary and result explains it after reload"
+      "playable/economy.spec.ts / economy: saved time crosses a gold boundary and the current reward survives reload"
     ]
   },
   "explicit_replacements": [
+  {
+    "old_test": "L01 independent evidence validator controls T10 preserves raw clocks while accepting captured representation uncertainty",
+    "new_test": "L01 independent evidence validator controls T10 preserves archived clocks and rejects missing timeline and callback evidence",
+    "reason": "Archived clocks keep their original values. New acceptance requires a separately read document timeline, callback entry, and actual render handoff."
+  },
+  {
+    "old_test": "playable/original-inventory.spec.ts / original inventory: source geometry, keyboard tabs, local icons, real purchase and narrow layouts",
+    "new_test": "playable/original-inventory.spec.ts / shop: stable layout, keyboard tabs, local icons, real purchase and one equipped item",
+    "reason": "The single-item shop replaces the inventory grid. Check the current shop geometry at narrow widths, keyboard tabs, local icons, purchase and one equipped item."
+  },
+  {
+    "old_test": "playable/original-home.spec.ts / original world geometry, profile, keyboard dialogs and narrow layout",
+    "new_test": "playable/original-home.spec.ts / home launch and carousel geometry, profile, keyboard dialogs and narrow layout",
+    "reason": "The launch actions and arena carousel now define the home geometry. Keep the profile, keyboard dialogs and narrow layout checks."
+  },
+  {
+    "old_test": "playable/castle.spec.ts / castle: replay of an old Fields result uses the newly selected Castle even without location storage",
+    "new_test": "playable/castle.spec.ts / castle: a new search after a Fields result uses Castle even without location storage",
+    "reason": "Old results are no longer reopened from the menu. Check the next search on Castle after a Fields result and verify the current choice on the wire when location storage is absent."
+  },
+  {
+    "old_test": "playable/results.spec.ts / normal match shows every result, actual level award and stable progress through reload and replay",
+    "new_test": "playable/results.spec.ts / current friend result shows the place and level award, persists through reload and returns for a rematch",
+    "reason": "The current result shows only the player’s own placement and reward. Check the real award and rematch path in Chrome, with all participant results checked through the result API."
+  },
+  {
+    "old_test": "playable/results.spec.ts / persisted four-player tables display shared places and every outcome without re-awarding",
+    "new_test": "playable/results.spec.ts / historical four-player results preserve shared places and outcomes without reopening in the menu",
+    "reason": "The menu no longer renders a result history. Check persisted ties and all four outcomes through the result API and verify that the menu remains clear after reload."
+  },
+  {
+    "old_test": "playable/economy.spec.ts / economy: saved time crosses a gold boundary and result explains it after reload",
+    "new_test": "playable/economy.spec.ts / economy: saved time crosses a gold boundary and the current reward survives reload",
+    "reason": "The short result shows combined gold. Verify carry and its settlement through the persisted result, then check the current award after reload."
+  },
     {
       "old_test": "TestStep_G13K03RejectsDivergentCanonicalAdapters/alive",
       "new_test": "TestStep_G13K03UsesOneCanonicalPlayerRecord/alive",

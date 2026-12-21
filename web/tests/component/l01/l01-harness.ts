@@ -51,7 +51,6 @@ import type {
   ServerMessage,
   TurnComparisonObservation,
   WireIdentity,
-  WireInterval,
   WireLocalInput,
   WireMovementState,
   WireOpponentSnapshot,
@@ -62,7 +61,6 @@ import type {
 declare global {
   interface Window {
     __l01Harness?: {
-      armInput(intervalID: string): void
       inputCount(): number
       startExperimentSchedule(): Promise<number>
       finishExperimentSchedule(): void
@@ -95,6 +93,8 @@ const metrics = createMovementMetrics({
   detailPolicy: { maxDetailsPerWindow: 64, sampleEvery: 1 },
   maxRetainedSummaries: 256,
 })
+type FrameClocks = Pick<BrowserRenderObservation, 'raf_frame_timestamp_ms' | 'animation_timeline_ms' | 'raf_callback_started_ms'>
+
 const browserInputs: BrowserInputObservation[] = []
 const browserRenders: BrowserRenderObservation[] = []
 const turnComparisons: TurnComparisonObservation[] = []
@@ -110,13 +110,14 @@ let opponentRendererPosition: Point = { x: 0n, y: 0n }
 let serverReceipt: ExperimentReceipt | undefined
 let completedResult: ClientResult | undefined
 let harnessError: string | undefined
-let armedInterval: WireInterval | undefined
+let inputScheduleStarted = false
+let inputRenderPending = false
 let baselineIndex = 0
 let baselineStartUS = 0n
 let localCursor = 0n
 let localDirection: ControlDirection | null = null
 let lastNativeInputAtMS = 0
-let lastRafHandoffMS = performance.now()
+let lastRafCallbackStartedMS = performance.now()
 let lastOwnRenderUpdateID: string | undefined
 let snapshotChain = Promise.resolve()
 let interpolationProbeComplete = false
@@ -142,18 +143,13 @@ new InputControls({
 })
 
 window.__l01Harness = {
-  armInput(intervalID) {
-    if (actorID !== 'hero-a') throw new Error('only hero-a owns the controlled local trace')
-    if (armedInterval) throw new Error(`input ${armedInterval.id} is still armed`)
-    const expected = l01Input.baseline.intervals[baselineIndex]
-    if (!expected || expected.id !== intervalID) throw new Error(`expected baseline interval ${expected?.id ?? '<complete>'}, got ${intervalID}`)
-    armedInterval = expected
-  },
   inputCount: () => browserInputs.length,
   async startExperimentSchedule() {
     if (actorID !== 'hero-a') throw new Error('only hero-a owns the fault schedule')
     try {
-      return await transport.startExperimentSchedule()
+      const startedAtMS = await transport.startExperimentSchedule()
+      inputScheduleStarted = true
+      return startedAtMS
     } catch (error) {
       fail(error)
       throw error
@@ -177,8 +173,12 @@ function rememberNativeInput(event: KeyboardEvent): void {
 }
 
 function handleDirectionChange(direction: ControlDirection | null): void {
-  const interval = armedInterval
-  if (!interval || !prediction || !predictionAdapter || !grid) return
+  const interval = l01Input.baseline.intervals[baselineIndex]
+  if (!inputScheduleStarted || !interval || !prediction || !predictionAdapter || !grid) return
+  if (inputRenderPending) {
+    fail(new Error('L01 next native input arrived before the previous animation frame'))
+    return
+  }
   const expectedDirection = interval.held.at(-1) ?? null
   if (direction !== expectedDirection) {
     fail(new Error(`W02 emitted ${direction ?? 'stop'} for ${interval.id}, expected ${expectedDirection ?? 'stop'}`))
@@ -208,58 +208,55 @@ function handleDirectionChange(direction: ControlDirection | null): void {
   localDirection = direction
 
   const targetUS = baselineStartUS + BigInt(interval.duration_us)
-  requestAnimationFrame((frameTimestampMS) => {
-    try {
-      const handoffMS = performance.now()
-      prediction = advanceOwnHeroPrediction(prediction!, targetUS, predictionAdapter!).prediction
-      ownRendererPosition = clonePoint(prediction.current.state.position)
-      const reactionAfter = cloneMovementState(prediction.current.state)
-      ownOut.value = JSON.stringify(toWirePoint(ownRendererPosition))
-      const updateID = `local-input-${interval.id}`
-      renderMovementScene(updateID)
-      const allowedPath = metricPath(predictionSegments, from, ownRendererPosition)
-      const observations: MovementObservation[] = [
-        { kind: 'input-render', actorId: actorID, updateId: updateID, inputAtMS, handlerStartedMS, firstRafHandOffMS: handoffMS },
-        { kind: 'frame', actorId: actorID, updateId: updateID, previousRafMS: lastRafHandoffMS, rafMS: handoffMS },
-        renderObservation(updateID, targetUS, from, ownRendererPosition, allowedPath),
-      ]
-      metrics.observeBatch({ actorId: actorID, updateId: updateID, observations })
-      browserInputs.push({
-        run_id: runID,
-        input_event_id: inputEventID,
-        scenario_id: 'constant-rtt',
-        profile_id: l01Input.constant_rtt.profile_id,
-        reference_id: delivery.id.replace(/^c-/, 'constant-'),
-        delivery_id: delivery.id,
-        interval_id: interval.id,
-        input_epoch: delivery.input_epoch,
-        cursor: interval.cursor,
-        logical_at_ms: delivery.logical_at_ms!,
-        input_at_ms: inputAtMS,
-        handler_started_ms: handlerStartedMS,
-        raf_frame_timestamp_ms: frameTimestampMS,
-        first_raf_handoff_ms: handoffMS,
-        rendered_position: toWirePoint(ownRendererPosition),
-        reaction: {
-          source: reactionSource,
-          from_at_us: reactionBeforeAtUS.toString(),
-          target_at_us: targetUS.toString(),
-          before: toWireMovementState(reactionBefore),
-          actions: reactionActions.map((action) => ({ ...action })),
-          after: toWireMovementState(reactionAfter),
-          render_update_id: updateID,
-        },
-      })
-      browserRenders.push({ update_id: updateID, kind: 'own', mode: 'prediction', rendered_at_ms: handoffMS, raf_frame_timestamp_ms: frameTimestampMS, from: toWirePoint(from), to: toWirePoint(ownRendererPosition) })
-      lastOwnRenderUpdateID = updateID
-      lastRafHandoffMS = handoffMS
-      baselineStartUS = targetUS
-      baselineIndex += 1
-      armedInterval = undefined
-    } catch (error) {
-      fail(error)
-    }
-  })
+  inputRenderPending = true
+  void onAnimationFrame((clocks) => {
+    prediction = advanceOwnHeroPrediction(prediction!, targetUS, predictionAdapter!).prediction
+    ownRendererPosition = clonePoint(prediction.current.state.position)
+    const reactionAfter = cloneMovementState(prediction.current.state)
+    ownOut.value = JSON.stringify(toWirePoint(ownRendererPosition))
+    const updateID = `local-input-${interval.id}`
+    const handoffMS = recordRender(clocks, {
+      update_id: updateID, kind: 'own', mode: 'prediction', from: toWirePoint(from), to: toWirePoint(ownRendererPosition),
+    })
+    const allowedPath = metricPath(predictionSegments, from, ownRendererPosition)
+    const observations: MovementObservation[] = [
+      { kind: 'input-render', actorId: actorID, updateId: updateID, inputAtMS, handlerStartedMS, firstRafHandOffMS: handoffMS },
+      { kind: 'frame', actorId: actorID, updateId: updateID, previousRafMS: lastRafCallbackStartedMS, rafMS: clocks.raf_callback_started_ms },
+      renderObservation(updateID, targetUS, from, ownRendererPosition, allowedPath),
+    ]
+    metrics.observeBatch({ actorId: actorID, updateId: updateID, observations })
+    browserInputs.push({
+      run_id: runID,
+      input_event_id: inputEventID,
+      scenario_id: 'constant-rtt',
+      profile_id: l01Input.constant_rtt.profile_id,
+      reference_id: delivery.id.replace(/^c-/, 'constant-'),
+      delivery_id: delivery.id,
+      interval_id: interval.id,
+      input_epoch: delivery.input_epoch,
+      cursor: interval.cursor,
+      logical_at_ms: delivery.logical_at_ms!,
+      input_at_ms: inputAtMS,
+      handler_started_ms: handlerStartedMS,
+      ...clocks,
+      first_raf_handoff_ms: handoffMS,
+      rendered_position: toWirePoint(ownRendererPosition),
+      reaction: {
+        source: reactionSource,
+        from_at_us: reactionBeforeAtUS.toString(),
+        target_at_us: targetUS.toString(),
+        before: toWireMovementState(reactionBefore),
+        actions: reactionActions.map((action) => ({ ...action })),
+        after: toWireMovementState(reactionAfter),
+        render_update_id: updateID,
+      },
+    })
+    lastOwnRenderUpdateID = updateID
+    lastRafCallbackStartedMS = clocks.raf_callback_started_ms
+    baselineStartUS = targetUS
+    baselineIndex += 1
+    inputRenderPending = false
+  }).catch(fail)
 }
 
 function applyPredictionAction(direction: ControlDirection, pressed: boolean, atUS: bigint): WireLocalInput {
@@ -382,10 +379,14 @@ async function renderOwnReconciliation(
   const afterState = cloneMovementState(reconciled.prediction.current.state)
   const after = clonePoint(afterState.position)
   const updateID = `own-snapshot-${message.connection_epoch}-${message.revision}-${message.logical_reference?.reference_id ?? message.opponent.at_us}`
-  await onAnimationFrame((handoffMS, frameTimestampMS) => {
+  await onAnimationFrame((clocks) => {
     ownRendererPosition = clonePoint(after)
     ownOut.value = JSON.stringify(toWirePoint(after))
     const correction = samePoint(beforeRenderer, after) ? undefined : { mode: 'snap' as const, from: beforeRenderer, to: after }
+    recordRender(clocks, {
+      update_id: updateID, kind: 'own', mode: correction ? 'correction' : 'reconcile',
+      from: toWirePoint(beforeRenderer), to: toWirePoint(after),
+    })
     const observations: MovementObservation[] = [
       {
         kind: 'prediction-comparison', actorId: actorID, updateId: updateID,
@@ -399,15 +400,13 @@ async function renderOwnReconciliation(
         targetReference: { atUS: comparison.atUS, inputCursor: comparison.cursor },
         beforeCurrent: beforeCurrent.position, afterCurrent: after,
       },
-      { kind: 'frame', actorId: actorID, updateId: updateID, previousRafMS: lastRafHandoffMS, rafMS: handoffMS },
+      { kind: 'frame', actorId: actorID, updateId: updateID, previousRafMS: lastRafCallbackStartedMS, rafMS: clocks.raf_callback_started_ms },
       renderObservation(updateID, reconciled.prediction.current.atUS, beforeRenderer, after, directPath(beforeRenderer, after), correction),
     ]
     metrics.observeBatch({ actorId: actorID, updateId: updateID, observations })
-    browserRenders.push({ update_id: updateID, kind: 'own', mode: correction ? 'correction' : 'reconcile', rendered_at_ms: handoffMS, raf_frame_timestamp_ms: frameTimestampMS, from: toWirePoint(beforeRenderer), to: toWirePoint(after) })
-    renderMovementScene(updateID)
     lastOwnRenderUpdateID = updateID
     recordTurnComparison(message, reconciled, beforeCurrent, afterState, beforeRenderer, after, updateID)
-    lastRafHandoffMS = handoffMS
+    lastRafCallbackStartedMS = clocks.raf_callback_started_ms
   })
 }
 
@@ -417,7 +416,7 @@ async function renderOpponentFrame(
   nowUS: bigint,
   requestedMode: 'interpolate' | 'extrapolate' | 'hold',
 ): Promise<void> {
-  await onAnimationFrame((handoffMS, frameTimestampMS) => {
+  await onAnimationFrame((clocks) => {
     const before = clonePoint(opponentRendererPosition)
     const rendered = renderOpponent(opponentState, nowUS)
     opponentState = rendered.state
@@ -427,16 +426,17 @@ async function renderOpponentFrame(
     const mode = recovery ? 'recovery' : rendered.mode
     const updateID = `opponent-${message.connection_epoch}-${message.revision}-${requestedMode}`
     const underflow = underflowDiagnostic(rendered.diagnostics)
+    recordRender(clocks, {
+      update_id: updateID, kind: 'opponent', mode, from: toWirePoint(before), to: toWirePoint(rendered.position),
+    })
     const observations: MovementObservation[] = [
       interpolationObservation(updateID, rendered, underflow, recovery),
-      { kind: 'frame', actorId: `${actorID}:opponent`, updateId: updateID, previousRafMS: lastRafHandoffMS, rafMS: handoffMS },
+      { kind: 'frame', actorId: `${actorID}:opponent`, updateId: updateID, previousRafMS: lastRafCallbackStartedMS, rafMS: clocks.raf_callback_started_ms },
       renderObservation(updateID, rendered.renderTimeUS, before, rendered.position, directPath(before, rendered.position),
         recovery ? { mode: 'snap', from: recovery.from, to: recovery.to } : undefined, `${actorID}:opponent`),
     ]
     metrics.observeBatch({ actorId: `${actorID}:opponent`, updateId: updateID, observations })
-    browserRenders.push({ update_id: updateID, kind: 'opponent', mode, rendered_at_ms: handoffMS, raf_frame_timestamp_ms: frameTimestampMS, from: toWirePoint(before), to: toWirePoint(rendered.position) })
-    renderMovementScene(updateID)
-    lastRafHandoffMS = handoffMS
+    lastRafCallbackStartedMS = clocks.raf_callback_started_ms
     if (requestedMode !== rendered.mode && !(requestedMode === 'interpolate' && mode === 'recovery')) {
       throw new Error(`W06 ${requestedMode} probe at snapshot ${snapshotAtUS} produced ${rendered.mode}`)
     }
@@ -579,27 +579,31 @@ async function mountMovementScene(): Promise<void> {
   }
 }
 
-function renderMovementScene(updateID: string): void {
-  if (!movementScene || movementSceneError) return
-  try {
-    const frame = {
-      update_id: updateID,
-      actor_role: actorID === 'hero-a' ? 'controller' as const : 'observer' as const,
-      own_predicted: toWirePoint(ownRendererPosition),
-      opponent_interpolated: toWirePoint(opponentRendererPosition),
-    }
-    const rendered = movementScene.render(frame)
-    if (rendered.update_id !== frame.update_id || rendered.actor_role !== frame.actor_role
-        || !sameWirePoint(rendered.own_predicted, frame.own_predicted)
-        || !sameWirePoint(rendered.opponent_interpolated, frame.opponent_interpolated)
-        || !sameWirePoint(rendered.rendered_own, frame.own_predicted)
-        || !sameWirePoint(rendered.rendered_opponent, frame.opponent_interpolated)) {
-      throw new Error(`scene render evidence mismatch for ${updateID}`)
-    }
-    sceneFrames.push(structuredClone(rendered))
-  } catch (error) {
-    movementSceneError = error instanceof Error ? error.message : String(error)
+function recordRender(clocks: FrameClocks, render: Omit<BrowserRenderObservation, keyof FrameClocks | 'rendered_at_ms'>): number {
+  const renderedAtMS = renderMovementScene(render.update_id)
+  browserRenders.push({ ...render, ...clocks, rendered_at_ms: renderedAtMS })
+  return renderedAtMS
+}
+
+function renderMovementScene(updateID: string): number {
+  if (!movementScene || movementSceneError) throw new Error('L01 canvas scene is unavailable')
+  const frame = {
+    update_id: updateID,
+    actor_role: actorID === 'hero-a' ? 'controller' as const : 'observer' as const,
+    own_predicted: toWirePoint(ownRendererPosition),
+    opponent_interpolated: toWirePoint(opponentRendererPosition),
   }
+  const rendered = movementScene.render(frame)
+  const renderedAtMS = performance.now()
+  if (rendered.update_id !== frame.update_id || rendered.actor_role !== frame.actor_role
+      || !sameWirePoint(rendered.own_predicted, frame.own_predicted)
+      || !sameWirePoint(rendered.opponent_interpolated, frame.opponent_interpolated)
+      || !sameWirePoint(rendered.rendered_own, frame.own_predicted)
+      || !sameWirePoint(rendered.rendered_opponent, frame.opponent_interpolated)) {
+    throw new Error(`scene render evidence mismatch for ${updateID}`)
+  }
+  sceneFrames.push(structuredClone(rendered))
+  return renderedAtMS
 }
 
 function sceneEvidence(): BrowserEvidence['scene'] {
@@ -733,10 +737,13 @@ function recoveryDiagnostic(diagnostics: readonly InterpolationDiagnostic[]) {
   return diagnostics.find((item): item is Extract<InterpolationDiagnostic, { kind: 'trajectory_correction' }> => item.kind === 'trajectory_correction')
 }
 
-function onAnimationFrame(action: (handoffMS: number, frameTimestampMS: number) => void): Promise<void> {
+function onAnimationFrame(action: (clocks: FrameClocks) => void): Promise<void> {
   return new Promise((resolve, reject) => requestAnimationFrame((frameTimestampMS) => {
+    const callbackStartedMS = performance.now()
     try {
-      action(performance.now(), frameTimestampMS)
+      const timelineMS = document.timeline.currentTime
+      if (typeof timelineMS !== 'number') throw new Error('L01 animation timeline is unavailable in the native callback')
+      action({ raf_frame_timestamp_ms: frameTimestampMS, animation_timeline_ms: timelineMS, raf_callback_started_ms: callbackStartedMS })
       resolve()
     } catch (error) {
       reject(error)

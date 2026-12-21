@@ -98,10 +98,6 @@ func (r *Reader) ReadMatch(ctx context.Context, profileID, matchID string) (*Sna
 	return value, nil
 }
 
-func readLastResult(ctx context.Context, tx pgx.Tx, profileID string) (*Snapshot, error) {
-	return readResult(ctx, tx, profileID, "")
-}
-
 func readResult(ctx context.Context, tx pgx.Tx, profileID, matchID string) (*Snapshot, error) {
 	var result Snapshot
 	var endedAt time.Time

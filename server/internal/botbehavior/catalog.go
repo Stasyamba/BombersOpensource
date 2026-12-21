@@ -48,8 +48,8 @@ func LoadOrdinaryCatalog(path string) (*OrdinaryCatalog, error) {
 	if err != nil {
 		return nil, err
 	}
-	defer f.Close()
 	raw, err := io.ReadAll(io.LimitReader(f, 32769))
+	_ = f.Close()
 	if err != nil || len(raw) > 32768 {
 		return nil, ErrPreviewCompatibility
 	}
@@ -95,8 +95,10 @@ func ParseOrdinaryCatalog(raw []byte) (*OrdinaryCatalog, error) {
 		binding.Variant, binding.ModelID, binding.Safety = variant, want, botcontrol.SafetySpiralTransit
 		result.entries[i+1] = catalogEntry{binding, facts}
 	}
-	for i := range result.entries {
+	// Percent of eligible late-fire waits shortened by the ordinary executor.
+	for i, percent := range []int{24, 12, 12} {
 		result.entries[i].facts.ordinary = true
+		result.entries[i].facts.lateFirePercent = percent
 	}
 	return result, nil
 }

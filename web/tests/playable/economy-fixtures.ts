@@ -5,7 +5,8 @@ import { execFileSync } from 'node:child_process'
 export function economySQL<T>(query: string, write = false): T {
   const url = new URL(process.env.PLAYABLE_SQL_URL ?? '')
   if (!/^\/bombers_smoke_\d+_\d+$/.test(url.pathname) || !['127.0.0.1', 'localhost'].includes(url.hostname)) throw new Error('Economy fixture requires the isolated smoke database')
-  const output = execFileSync(process.env.PLAYABLE_PSQL_BIN ?? 'psql', ['-X', '-t', '-A', '-v', 'ON_ERROR_STOP=1', '-c', query], {
+  // Suppress command tags so multi-statement fixtures can end with one JSON row.
+  const output = execFileSync(process.env.PLAYABLE_PSQL_BIN ?? 'psql', ['-X', '-q', '-t', '-A', '-v', 'ON_ERROR_STOP=1', '-c', query], {
     encoding: 'utf8', timeout: 5000, env: { ...process.env, PGHOST: url.hostname, PGPORT: url.port,
       PGUSER: decodeURIComponent(url.username), PGPASSWORD: decodeURIComponent(url.password), PGDATABASE: url.pathname.slice(1),
       PGSSLMODE: 'disable', PGOPTIONS: `-c default_transaction_read_only=${write ? 'off' : 'on'} -c statement_timeout=3000` },

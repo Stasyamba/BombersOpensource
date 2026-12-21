@@ -56,7 +56,7 @@ func activateExplosions(state *World, now int64) error {
 		return err
 	}
 	for _, destruction := range resolved.Destructions {
-		if err := state.Map.StartCrateDestruction(destruction.Cell, destruction.ID); err != nil {
+		if err := state.Map.StartDestruction(destruction.Cell, destruction.ID); err != nil {
 			return err
 		}
 		state.PendingDestructions = replaceDestruction(state.PendingDestructions, destruction)
@@ -70,7 +70,7 @@ func activateExplosions(state *World, now int64) error {
 	return nil
 }
 
-func replaceDestruction(destructions []blast.CrateDestruction, replacement blast.CrateDestruction) []blast.CrateDestruction {
+func replaceDestruction(destructions []blast.TileDestruction, replacement blast.TileDestruction) []blast.TileDestruction {
 	replacement.SourceIDs = append([]string(nil), replacement.SourceIDs...)
 	for index := range destructions {
 		if destructions[index].Cell == replacement.Cell {
@@ -89,7 +89,7 @@ func expireDestructions(state *World, now int64) ([]geometry.Cell, error) {
 			pending = append(pending, destruction)
 			continue
 		}
-		completed, err := state.Map.CompleteCrateDestruction(destruction.Cell, destruction.ID)
+		completed, err := state.Map.CompleteDestruction(destruction.Cell, destruction.ID)
 		if err != nil {
 			return nil, err
 		}

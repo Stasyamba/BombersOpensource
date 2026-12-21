@@ -52,7 +52,11 @@ func TestOrdinaryCatalogExactModelsAndAdmission(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if !reflect.DeepEqual(g0, original.Decide(memory)) {
+		// A fresh frame retains the same calibrated decision. Only the
+		// ordinary executor prepares to continue the selected goal.
+		firstOrdinary := g0
+		firstOrdinary.Memory.ordinary = ordinaryMemory{}
+		if !reflect.DeepEqual(firstOrdinary, original.Decide(memory)) {
 			t.Fatal("ordinary changes accepted G0 decision")
 		}
 		o.Items = []Item{{Code: "dynamite", Uses: 3}, {Code: "mine", Uses: 2}, {Code: "medium-medkit", Uses: 1}}

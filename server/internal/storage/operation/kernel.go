@@ -20,10 +20,11 @@ const (
 )
 
 type kernelRequest struct {
-	input  EffectInput
-	effect Effect
-	encode func(EffectReceipt) (json.RawMessage, error)
-	legacy bool
+	input      EffectInput
+	effect     Effect
+	encode     func(EffectReceipt) (json.RawMessage, error)
+	legacy     bool
+	replayOnly bool
 }
 
 type operationRecord struct {
@@ -120,6 +121,9 @@ func (s *Store) executeKernelAttempt(ctx context.Context, request kernelRequest,
 			return kernelResult{}, true, false, err
 		}
 		return kernelResult{record: existing, replay: true}, true, false, nil
+	}
+	if request.replayOnly {
+		return kernelResult{}, false, false, ErrReplayNotFound
 	}
 
 	if err := lockExistingMatch(ctx, tx, request.input.ExistingMatchID); err != nil {
@@ -444,7 +448,8 @@ func (e legacyWalletEffect) Apply(ctx context.Context, tx pgx.Tx, effect EffectC
 		return EffectResult{}, err
 	}
 	newBalance := balance + e.request.Delta
-	if (e.request.Delta > 0 && newBalance < balance) || (e.request.Delta < 0 && newBalance > balance) || newBalance < 0 {
+	if (e.request.Delta > 0 && newBalance < balance) || (e.request.Delta < 0 && newBalance > balance) ||
+		newBalance < 0 || (e.request.MaxBalance > 0 && newBalance > e.request.MaxBalance) {
 		return EffectResult{}, fmt.Errorf("wallet balance would become invalid")
 	}
 	if _, err := tx.Exec(ctx, "UPDATE wallets SET balance=$1 WHERE profile_id=$2 AND currency=$3", newBalance, e.request.ProfileID, e.request.Currency); err != nil {

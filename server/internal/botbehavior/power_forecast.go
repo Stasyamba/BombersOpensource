@@ -5,9 +5,9 @@ import (
 	"math/bits"
 )
 
-// Public power changes ordinary and dynamite range by the same one cell.
+// Public power grows the owner’s ordinary bomb rays by one cell per pickup.
 // Positive addBomb ranges belong only to self or a proposed self placement;
-// foreign zero-range rays and already emitted fire never grow here.
+// Dynamite, foreign zero-range rays and already emitted fire never grow here.
 func (field *hazards) afterPowerGain(gain int) *hazards {
 	if gain == 0 || len(field.ownedPowers) == 0 {
 		return field

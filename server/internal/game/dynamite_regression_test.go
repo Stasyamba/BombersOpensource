@@ -43,10 +43,10 @@ type dynamiteRegressionFixture struct {
 
 func TestRegressionFixture_G13T8CalibratesPreparedDynamiteRay(t *testing.T) {
 	fixture := loadDynamiteRegressionFixture(t)
-	if fixture.Version != "g13-world-compose/dynamite-regressions-v8" || fixture.TimeUnit != "match-relative integer microseconds" || fixture.Dynamite.ID != "pending-dynamite#opaque" || fixture.Dynamite.OwnerID != "anna" || fixture.Dynamite.PlacedAtUS != 0 || fixture.Dynamite.PreFuseObserveAtUS != 1 || fixture.Dynamite.FuseUS != 2_000_000 || fixture.Dynamite.Damage != 15 || fixture.Dynamite.BaseRangeCells != 5 || fixture.Dynamite.FireDurationUS != 1_500_000 || fixture.Dynamite.FireExpiresAtUS != 3_500_000 || fixture.Dynamite.SourceCell != (geometry.Cell{}) || fixture.Dynamite.BlockingCrateCell != (geometry.Cell{Col: 4}) || fixture.Occupancy.Cell != (geometry.Cell{}) || fixture.Occupancy.ExitObserveAtUS != 400_000 || fixture.Occupancy.ReentryObserveAtUS != 800_000 || fixture.Occupancy.ReentryStop != (geometry.Point{X: 40_000}) {
+	if fixture.Version != "g13-world-compose/dynamite-regressions-v8" || fixture.TimeUnit != "match-relative integer microseconds" || fixture.Dynamite.ID != "pending-dynamite#opaque" || fixture.Dynamite.OwnerID != "anna" || fixture.Dynamite.PlacedAtUS != 0 || fixture.Dynamite.PreFuseObserveAtUS != 1 || fixture.Dynamite.FuseUS != 2_000_000 || fixture.Dynamite.Damage != 15 || fixture.Dynamite.BaseRangeCells != 7 || fixture.Dynamite.FireDurationUS != 1_500_000 || fixture.Dynamite.FireExpiresAtUS != 3_500_000 || fixture.Dynamite.SourceCell != (geometry.Cell{}) || fixture.Dynamite.BlockingCrateCell != (geometry.Cell{Col: 4}) || fixture.Occupancy.Cell != (geometry.Cell{}) || fixture.Occupancy.ExitObserveAtUS != 400_000 || fixture.Occupancy.ReentryObserveAtUS != 800_000 || fixture.Occupancy.ReentryStop != (geometry.Point{X: 40_000}) {
 		t.Fatalf("dynamite regression fixture=%#v", fixture)
 	}
-	wantCells := []geometry.Cell{{}, {Col: 1}, {Col: 2}, {Col: 3}, {Col: 4}, {Row: 1}, {Row: 2}, {Row: 3}, {Row: 4}}
+	wantCells := []geometry.Cell{{}, {Col: 1}, {Col: 2}, {Col: 3}, {Col: 4}, {Row: 1}, {Col: 3, Row: 1}, {Row: 2}, {Row: 3}, {Col: 1, Row: 3}, {Row: 4}}
 	if !reflect.DeepEqual(fixture.Dynamite.ExpectedFireCells, wantCells) {
 		t.Fatalf("literal fire cells=%#v, want %#v", fixture.Dynamite.ExpectedFireCells, wantCells)
 	}
@@ -63,8 +63,15 @@ func TestRegressionFixture_G13T8CalibratesPreparedDynamiteRay(t *testing.T) {
 	if len(resolved.Fires) != 1 || resolved.Fires[0].SourceID != fixture.Dynamite.ID || resolved.Fires[0].ExpiresAtUS != fixture.Dynamite.FireExpiresAtUS || !reflect.DeepEqual(resolved.Fires[0].Cells, fixture.Dynamite.ExpectedFireCells) {
 		t.Fatalf("G05 calibrated fire=%#v", resolved.Fires)
 	}
-	if len(resolved.Destructions) != 1 || resolved.Destructions[0].Cell != fixture.Dynamite.BlockingCrateCell || resolved.Destructions[0].ExpiresAtUS != fixture.Dynamite.FireExpiresAtUS || !reflect.DeepEqual(resolved.Destructions[0].SourceIDs, []string{fixture.Dynamite.ID}) {
+	wantDestructions := []geometry.Cell{fixture.Dynamite.BlockingCrateCell, {Col: 3, Row: 1}, {Col: 1, Row: 3}}
+	if len(resolved.Destructions) != len(wantDestructions) {
 		t.Fatalf("G05 calibrated destruction=%#v", resolved.Destructions)
+	}
+	for index, destruction := range resolved.Destructions {
+		if destruction.Cell != wantDestructions[index] || destruction.ExpiresAtUS != fixture.Dynamite.FireExpiresAtUS ||
+			!reflect.DeepEqual(destruction.SourceIDs, []string{fixture.Dynamite.ID}) {
+			t.Fatalf("G05 calibrated destruction=%#v", resolved.Destructions)
+		}
 	}
 }
 

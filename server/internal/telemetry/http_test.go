@@ -25,6 +25,7 @@ func TestHTTPAggregateReceiptAndClosedMetrics(t *testing.T) {
 	actor.ObserveStep(100, 600, 0, 25_000)
 	actor.ObserveWriter(26_000, true)
 	receiver.config.ActorMetrics = func() []ActorSnapshot { return []ActorSnapshot{actor.Snapshot()} }
+	receiver.config.QuickBotShortfalls = func() uint64 { return 2 }
 	window := validWindow()
 	body, _ := json.Marshal(window)
 	record := httptest.NewRecorder()
@@ -40,8 +41,18 @@ func TestHTTPAggregateReceiptAndClosedMetrics(t *testing.T) {
 	}
 	metrics := httptest.NewRecorder()
 	receiver.Handler().ServeHTTP(metrics, httptest.NewRequest(http.MethodGet, "/internal/telemetry/metrics", nil))
-	if metrics.Code != http.StatusOK || !bytes.Contains(metrics.Body.Bytes(), []byte("bombers_telemetry_archive_stored_total 1")) || !bytes.Contains(metrics.Body.Bytes(), []byte("bombers_telemetry_actor_step_seconds_bucket{le=\"0.001000\"} 1")) || !bytes.Contains(metrics.Body.Bytes(), []byte("bombers_telemetry_actor_writer_seconds_bucket{le=\"+Inf\"} 1")) {
+	if metrics.Code != http.StatusOK {
 		t.Fatalf("metrics=%d %s", metrics.Code, metrics.Body.String())
+	}
+	for _, want := range []string{
+		"bombers_telemetry_archive_stored_total 1",
+		"bombers_telemetry_actor_step_seconds_bucket{le=\"0.001000\"} 1",
+		"bombers_telemetry_actor_writer_seconds_bucket{le=\"+Inf\"} 1",
+		"bombers_quick_bot_shortfall_rooms_total 2",
+	} {
+		if !bytes.Contains(metrics.Body.Bytes(), []byte(want)) {
+			t.Fatalf("missing metric %q in %s", want, metrics.Body.String())
+		}
 	}
 }
 

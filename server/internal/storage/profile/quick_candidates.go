@@ -23,7 +23,7 @@ func (r *Reader) QuickCandidates(ctx context.Context, ids []string) ([]domain.Qu
 	}
 	defer lease.Release()
 	rows, err := lease.Query(ctx, `SELECT p.id,p.is_bot,p.level,p.selected_character_code,
- e.units,e.reserved_units,
+ e.units,e.reserved_units,e.regen_anchor_at,
  ARRAY(SELECT item_code FROM profile_items WHERE profile_id=p.id ORDER BY item_code),
  ARRAY(SELECT owned_uses::bigint FROM profile_items WHERE profile_id=p.id ORDER BY item_code),
  (SELECT COUNT(*)::integer FROM match_participants mp JOIN matches m ON m.id=mp.match_id
@@ -45,7 +45,8 @@ func (r *Reader) QuickCandidates(ctx context.Context, ids []string) ([]domain.Qu
 		var uses []int64
 		p := &candidate.Profile
 		if err := rows.Scan(&p.ID, &p.IsBot, &p.Level, &p.SelectedCharacterCode,
-			&p.Energy.Units, &p.Energy.ReservedUses, &codes, &uses, &candidate.Played, &candidate.Wins); err != nil {
+			&p.Energy.Units, &p.Energy.ReservedUses, &p.Energy.RegenAnchorAt,
+			&codes, &uses, &candidate.Played, &candidate.Wins); err != nil {
 			return nil, err
 		}
 		if len(codes) != len(uses) {

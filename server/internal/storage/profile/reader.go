@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"sync"
 
+	"github.com/Stasyamba/BombersOpensource/server/internal/identity"
 	domain "github.com/Stasyamba/BombersOpensource/server/internal/profile"
 	storagepool "github.com/Stasyamba/BombersOpensource/server/internal/storage/pool"
 	"github.com/jackc/pgx/v5"
@@ -143,12 +144,21 @@ func (r *Reader) Read(ctx context.Context, profileID string) (domain.Snapshot, e
 // NicknameResolution is the consistent durable answer required before a
 // known-profile login. Active is observed beside the exact profile snapshot.
 type NicknameResolution struct {
-	Profile domain.Snapshot
-	Found   bool
-	Active  bool
+	Profile      domain.Snapshot
+	Found        bool
+	Active       bool
+	ExternalOnly bool
 }
 
 func (r *Reader) ResolveNickname(ctx context.Context, nicknameKey string) (NicknameResolution, error) {
+	return r.resolveLoginProfile(ctx, "SELECT id FROM profiles WHERE nickname_key=$1", nicknameKey)
+}
+
+func (r *Reader) ResolveExternal(ctx context.Context, key identity.External) (NicknameResolution, error) {
+	return r.resolveLoginProfile(ctx, "SELECT profile_id FROM external_identities WHERE provider=$1 AND subject=$2", key.Provider, key.Subject)
+}
+
+func (r *Reader) resolveLoginProfile(ctx context.Context, lookup string, args ...any) (NicknameResolution, error) {
 	lease, err := r.pool.Acquire(ctx)
 	if err != nil {
 		return NicknameResolution{}, err
@@ -164,13 +174,13 @@ func (r *Reader) ResolveNickname(ctx context.Context, nicknameKey string) (Nickn
 		return NicknameResolution{}, err
 	}
 	var profileID string
-	if err := readTx.QueryRow(ctx, "SELECT id FROM profiles WHERE nickname_key=$1", nicknameKey).Scan(&profileID); errors.Is(err, pgx.ErrNoRows) {
+	if err := readTx.QueryRow(ctx, lookup, args...).Scan(&profileID); errors.Is(err, pgx.ErrNoRows) {
 		if err := tx.Commit(ctx); err != nil {
 			return NicknameResolution{}, err
 		}
 		return NicknameResolution{}, nil
 	} else if err != nil {
-		return NicknameResolution{}, fmt.Errorf("resolve profile nickname: %w", err)
+		return NicknameResolution{}, fmt.Errorf("resolve login profile: %w", err)
 	}
 	profile, err := r.store.Read(ctx, readTx, profileID)
 	if err != nil {
@@ -179,14 +189,15 @@ func (r *Reader) ResolveNickname(ctx context.Context, nicknameKey string) (Nickn
 	if err = r.readShopEligibility(ctx, readTx, &profile); err != nil {
 		return NicknameResolution{}, err
 	}
-	var active bool
-	if err := readTx.QueryRow(ctx, "SELECT EXISTS (SELECT 1 FROM sessions WHERE profile_id=$1 AND ended_at IS NULL)", profile.ID).Scan(&active); err != nil {
-		return NicknameResolution{}, fmt.Errorf("resolve active session: %w", err)
+	var active, externalOnly bool
+	if err := readTx.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM sessions WHERE profile_id=$1 AND ended_at IS NULL),
+		login_kind='external' FROM profiles WHERE id=$1`, profile.ID).Scan(&active, &externalOnly); err != nil {
+		return NicknameResolution{}, fmt.Errorf("resolve login admission: %w", err)
 	}
 	if err := tx.Commit(ctx); err != nil {
 		return NicknameResolution{}, err
 	}
-	return NicknameResolution{Profile: profile, Found: true, Active: active}, nil
+	return NicknameResolution{Profile: profile, Found: true, Active: active, ExternalOnly: externalOnly}, nil
 }
 
 func (r *Reader) observe(ctx context.Context, tx pgx.Tx) (pgx.Tx, error) {

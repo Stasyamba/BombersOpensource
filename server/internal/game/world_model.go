@@ -106,7 +106,7 @@ type World struct {
 	Smoke               smoke.State
 	Dynamites           []Dynamite
 	Fires               []ActiveFire
-	PendingDestructions []blast.CrateDestruction
+	PendingDestructions []blast.TileDestruction
 	Spiral              SpiralProgress
 	Round               round.State
 	pendingIntents      []Intent

@@ -50,7 +50,7 @@ test('touch shop equip enters quick, short result and replay with the chosen ite
   await login(page,name);await equipSmoke(page,name);await page.screenshot({path:info.outputPath('home-equipped-touch.png')})
   // Four ordinary human profiles enter together: deterministic matchup, without
   // changing quick policy, bot models, world state, or production test hooks.
-  await Promise.all([page,...peers.map(peer=>peer.page)].map(async p=>{await p.getByRole('button',{name:'Играть · 3 энергии',exact:true}).click();await p.getByRole('button',{name:'Понятно, играть',exact:true}).click()}))
+  await Promise.all([page,...peers.map(peer=>peer.page)].map(async p=>{await p.getByRole('button',{name:'Быстрая игра · 3 энергии',exact:true}).click();await p.getByRole('button',{name:'Понятно, играть',exact:true}).click()}))
   await expect(page.locator('.game')).toHaveAttribute('data-phase','playing',{timeout:35000});await expect.poll(()=>frame?.equipment.selected).toBe('smoke');expect(frame?.equipment.items).toEqual([{code:'smoke',uses:3,total:3}]);expect(frame?.players).toHaveLength(4);expect(frame?.players.every(p=>!p.bot_type)).toBe(true)
   await page.getByRole('button',{name:'Применить предмет',exact:true}).tap();await expect.poll(()=>frame?.equipment.items[0].uses).toBe(2);await page.screenshot({path:info.outputPath('frozen-item-quick-touch.png')})
   const matchID=frame!.match_id;await Promise.all(peers.map(peer=>leave(peer.page)))

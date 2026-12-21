@@ -13,7 +13,7 @@ async function duel(context: BrowserContext, prefix: string) {
     await pages[i]!.goto('/')
     await pages[i]!.locator('#nick').fill(names[i]!)
     await pages[i]!.getByRole('button', { name: 'Войти', exact: true }).click()
-    await expect(pages[i]!.getByRole('button', { name: 'Играть · 3 энергии', exact:true })).toBeVisible()
+    await expect(pages[i]!.getByRole('button', { name: 'Быстрая игра · 3 энергии', exact:true })).toBeVisible()
     const enabled = await pages[i]!.evaluate(async () => {
       const scope = sessionStorage.getItem('bombers-playable-tab-context')
       const response = await fetch(`/c/${scope}/api/telemetry/v1/config`)

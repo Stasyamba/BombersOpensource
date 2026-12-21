@@ -6,10 +6,12 @@
 python3 tools/servercheck/run.py --output .local/servercheck-<unique-run>
 ```
 
-GitHub Actions вызывает ту же полную команду, включая smoothness;
-параллельного сокращённого списка игровых проверок в CI нет.
+GitHub Actions проверяет тот же контур отдельными заданиями для Go и
+PostgreSQL, Web, четырёх групп Chrome и smoothness. Перед запуском проверяется
+покрытие обязательных наборов из манифеста. Общий gate требует успеха всех
+заданий. В сводке доступны статусы, счётчики и проверенные сведения об ошибках.
 
-Нужны версии из `specs/tech/accepted-foundation.md`: Go 1.26.8, Node 22.20.0,
+Нужны версии из `specs/tech/accepted-foundation.md`: Go 1.26.12, Node 22.20.0,
 npm 10.9.3, Goose 3.27.3, golangci-lint 2.12.2 и govulncheck 1.8.0.
 Также нужны Docker, `psql`, зависимости `npm ci --prefix web`, Chrome
 (`web/node_modules/.bin/playwright install chrome`), загруженные Go-модули
@@ -21,8 +23,8 @@ npm 10.9.3, Goose 3.27.3, golangci-lint 2.12.2 и govulncheck 1.8.0.
 
 Полный запуск включает компиляцию всех Go-пакетов, unit/race/vet/lint,
 govulncheck, все тесты сборки с тегом `integration` с реальной PostgreSQL и L01/Chrome,
-полный Web typecheck/unit/build, 36 компонентных Chrome-случаев,
-18 игровых Chrome-наборов, включая быструю игру с отдельным процессом ботов,
+полный Web typecheck/unit/build, 40 компонентных Chrome-случаев,
+19 игровых Chrome-наборов, включая быструю игру с отдельным процессом ботов,
 HTTP-матрицу обеих форм маршрутов на реальном процессе
 и существующий smoothness gate с архивом/replay.
 `manifest.json` фиксирует имена обязательных случаев; добавление новых допустимо,
@@ -59,7 +61,9 @@ IO-прогоне она удерживала завершение worker пос
 python3 -m unittest discover -s tools/servercheck -p 'test_*.py'
 ```
 
-Наборы `quick`, `quick-recovery` и `economy` открывают собранный `web/dist` через
-`cmd/playable` с `BOMBERS_WEB_ROOT`, как установленный Docker-образ.
-Это проверяет и статический Web wrapper, включая внутренний допуск ботов;
-один только Vite не считается доказательством работы собранной связки.
+Режим клиента и минимальный результат каждого набора заданы в
+[реестре игровых проверок](../../web/tests/playable/suites.json). Наборы
+`items-friend-invites`, `quick`, `quick-recovery` и `economy` открывают готовую
+сборку через `cmd/playable` с `BOMBERS_WEB_ROOT`. Игровые проверки используют
+отдельную базу для каждого набора. Сборка Web и трёх Go-бинарников выполняется
+один раз на каждую группу.

@@ -1,16 +1,15 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Page, type TestInfo } from '@playwright/test'
 import { execFileSync, spawn, type ChildProcess } from 'node:child_process'
 import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 
 import { l01Expected, l01Input } from '../../../../tests/fixtures/L01/movement-lab.trace'
-import { validateABComparison, validateRunEvidence } from './evidence'
+import { frameClockExceedsUncertainty, validateABComparison, validateRenderTiming, validateRunEvidence } from './evidence'
 import type { BrowserEvidence, ClientResult, RunEvidence } from './protocol'
 
 type HarnessWindow = Window & {
   __l01Harness: {
-    armInput(intervalID: string): void
     inputCount(): number
     startExperimentSchedule(): Promise<number>
     finishExperimentSchedule(): void
@@ -24,6 +23,7 @@ type HarnessWindow = Window & {
 const serverDirectory = resolve(import.meta.dirname, '../../../../server')
 const inputPath = resolve(import.meta.dirname, '../../../../tests/fixtures/L01/movement-lab.input.json')
 const endpoint = 'ws://127.0.0.1:18101/l01/ws'
+const harnessPath = '/tests/component/l01/l01-harness.html'
 let lab: ChildProcess | undefined
 let labDirectory: string | undefined
 let labOutput = ''
@@ -53,13 +53,14 @@ test('L01-K01/K02/SMT-02: real sockets, local prediction, interpolation, and sem
         const runID = `${variant.id}-repeat-${repeat}`
         const query = `endpoint=${encodeURIComponent(endpoint)}&variant=${variant.id}&run=${runID}`
         await Promise.all([
-          controller.goto(`/tests/component/l01/l01-harness.html?actor=hero-a&${query}`),
-          observer.goto(`/tests/component/l01/l01-harness.html?actor=hero-b&${query}`),
+          controller.goto(`${harnessPath}?actor=hero-a&${query}`),
+          observer.goto(`${harnessPath}?actor=hero-b&${query}`),
         ])
         await Promise.all([expectConnected(controller), expectConnected(observer)])
+        await Promise.all([expectMountedScene(controller, 'controller'), expectMountedScene(observer, 'observer')])
+        await controller.bringToFront()
 
-        const constantStartedAtMS = await controller.evaluate(() => (window as unknown as HarnessWindow).__l01Harness.startExperimentSchedule())
-        await driveConstantRTTThroughNativeKeyboard(controller, constantStartedAtMS)
+        await driveConstantRTTThroughNativeKeyboard(controller)
         await controller.evaluate(() => (window as unknown as HarnessWindow).__l01Harness.finishExperimentSchedule())
         await Promise.all([expectComplete(controller), expectComplete(observer)])
 
@@ -82,6 +83,8 @@ test('L01-K01/K02/SMT-02: real sockets, local prediction, interpolation, and sem
           path: evidencePath,
           contentType: 'application/json',
         })
+        annotateValidation(testInfo, validationErrors, controllerResult.client.browser)
+        annotateFrameClocks(testInfo, validationErrors, evidence.clients)
         expect(validationErrors).toEqual([])
         await Promise.all([
           expectProductionScene(controller, 'controller'),
@@ -96,6 +99,7 @@ test('L01-K01/K02/SMT-02: real sockets, local prediction, interpolation, and sem
   }
 
   const ab = validateABComparison(runs, l01Input)
+  for (const code of ab.errors) testInfo.annotations.push({ type: 'l01-check', description: code })
   expect(ab.errors).toEqual([])
   expect(ab.comparison.receiveTimeCorrectionCells).toHaveLength(2)
   expect(ab.comparison.intervalCursorCorrectionCells).toHaveLength(2)
@@ -126,8 +130,8 @@ test('L01-K02 qualitative: production lab scene paints both actors on the contro
     const variantID = 'a-receive-time-40-20'
     const query = `endpoint=${encodeURIComponent(endpoint)}&variant=${variantID}&run=${runID}`
     await Promise.all([
-      controller.goto(`/tests/component/l01/l01-harness.html?actor=hero-a&${query}`),
-      observer.goto(`/tests/component/l01/l01-harness.html?actor=hero-b&${query}`),
+      controller.goto(`${harnessPath}?actor=hero-a&${query}`),
+      observer.goto(`${harnessPath}?actor=hero-b&${query}`),
     ])
     await Promise.all([expectConnected(controller), expectConnected(observer)])
     const [controllerBefore, observerBefore] = await Promise.all([
@@ -135,8 +139,8 @@ test('L01-K02 qualitative: production lab scene paints both actors on the contro
       expectMountedScene(observer, 'observer'),
     ])
 
-    const startedAtMS = await controller.evaluate(() => (window as unknown as HarnessWindow).__l01Harness.startExperimentSchedule())
-    await driveConstantRTTThroughNativeKeyboard(controller, startedAtMS)
+    await controller.bringToFront()
+    await driveConstantRTTThroughNativeKeyboard(controller)
     await controller.evaluate(() => (window as unknown as HarnessWindow).__l01Harness.finishExperimentSchedule())
     await Promise.all([expectComplete(controller), expectComplete(observer)])
 
@@ -281,7 +285,57 @@ async function result(page: Page): Promise<ClientResult> {
   return value!
 }
 
-async function driveConstantRTTThroughNativeKeyboard(page: Page, startedAtMS: number): Promise<void> {
+function annotateValidation(testInfo: TestInfo, codes: readonly string[], browser: BrowserEvidence): void {
+  const timingCode = 'constant-rtt-native-causality:'
+  for (const code of codes) {
+    testInfo.annotations.push({ type: 'l01-check', description: code })
+    if (!code.startsWith(timingCode)) continue
+    const deliveryID = code.slice(timingCode.length)
+    const input = browser.inputs.find(({ delivery_id }) => delivery_id === deliveryID)
+    const delivery = browser.deliveries.find(({ delivery_id }) => delivery_id === deliveryID)
+    if (!input || !delivery) continue
+    const offsetMS = input.input_at_ms - delivery.queued_at_ms - Number(input.logical_at_ms)
+    if (Number.isFinite(offsetMS)) testInfo.annotations.push({ type: 'l01-native-offset', description: `${deliveryID} ${offsetMS.toFixed(2)}` })
+  }
+}
+
+function annotateFrameClocks(testInfo: TestInfo, codes: readonly string[], clients: RunEvidence['clients']): void {
+  for (const { actor_id, browser } of clients) {
+    const annotate = (mode: string, comparison: string, deltaMS?: number) => {
+      const detail = deltaMS === undefined ? 'invalid-clock' : String(Math.round(deltaMS * 1000))
+      testInfo.annotations.push({ type: 'l01-frame-clock', description: `${actor_id} ${mode} ${comparison} ${detail}` })
+    }
+    if (codes.includes('render-frame-clock')) {
+      const render = browser.renders.find((sample) => validateRenderTiming(sample).length)
+      if (render) {
+        const errors = validateRenderTiming(render)
+        if (errors.includes('raf-timeline-mismatch')) {
+          annotate(render.mode, 'timeline-mismatch', Math.abs(render.raf_frame_timestamp_ms - render.animation_timeline_ms))
+        } else if (errors.includes('raf-render-before-callback')) {
+          annotate(render.mode, 'render-before-callback', render.raf_callback_started_ms - render.rendered_at_ms)
+        } else annotate(render.mode, 'timeline-mismatch')
+      }
+    }
+    if (codes.includes('render-frame-cadence')) {
+      const index = browser.renders.findIndex((render, index, renders) => index > 0
+        && frameClockExceedsUncertainty(renders[index - 1]!.raf_frame_timestamp_ms, render.raf_frame_timestamp_ms))
+      if (index > 0) {
+        const render = browser.renders[index]!
+        annotate(render.mode, 'frame-reversal', browser.renders[index - 1]!.raf_frame_timestamp_ms - render.raf_frame_timestamp_ms)
+      }
+    }
+    if (codes.includes('render-callback-order')) {
+      const index = browser.renders.findIndex((render, index, renders) => index > 0
+        && renders[index - 1]!.rendered_at_ms > render.raf_callback_started_ms)
+      if (index > 0) {
+        const render = browser.renders[index]!
+        annotate(render.mode, 'callback-order', browser.renders[index - 1]!.rendered_at_ms - render.raf_callback_started_ms)
+      }
+    }
+  }
+}
+
+async function driveConstantRTTThroughNativeKeyboard(page: Page): Promise<void> {
   const actions: Readonly<Record<string, () => Promise<void>>> = {
     'b-right-main': async () => { await page.keyboard.down('ArrowRight') },
     'b-reverse-left': async () => { await page.keyboard.down('ArrowLeft'); await page.keyboard.up('ArrowRight') },
@@ -289,28 +343,23 @@ async function driveConstantRTTThroughNativeKeyboard(page: Page, startedAtMS: nu
     'b-turn-right': async () => { await page.keyboard.down('ArrowRight'); await page.keyboard.up('ArrowDown') },
     'b-stop': async () => { await page.keyboard.up('ArrowRight') },
   }
-  for (const [index, interval] of l01Input.baseline.intervals.entries()) {
-    const logicalAtMS = Number(l01Input.constant_rtt.delivery[index]!.logical_at_ms)
-    const clockReadStartedAtMS = performance.now()
-    const pageClockMS = await page.evaluate((intervalID) => {
-      (window as unknown as HarnessWindow).__l01Harness.armInput(intervalID)
-      return performance.now()
-    }, interval.id)
-    const clockReadEndedAtMS = performance.now()
-    if (clockReadEndedAtMS - clockReadStartedAtMS > Number(l01Input.constant_rtt.input_event_tolerance_ms)) {
-      throw new Error(`native input clock calibration exceeded the fixed budget for ${interval.id}`)
-    }
-    // Schedule on the driver clock so reaching the deadline does not first
-    // require a page -> driver reply before the native driver -> page event.
-    // This midpoint estimate only schedules input; the existing validator still
-    // checks unmodified KeyboardEvent timestamps against the page's 25ms bound.
-    const driverDeadlineMS = (clockReadStartedAtMS + clockReadEndedAtMS) / 2
-      + startedAtMS + logicalAtMS - pageClockMS
+  const clockReadStartedAtMS = performance.now()
+  const pageClockMS = await page.evaluate(() => performance.now())
+  const clockReadEndedAtMS = performance.now()
+  if (clockReadEndedAtMS - clockReadStartedAtMS > Number(l01Input.constant_rtt.input_event_tolerance_ms)) {
+    throw new Error('native input clock calibration exceeded the fixed budget')
+  }
+  const pageToDriverOffsetMS = (clockReadStartedAtMS + clockReadEndedAtMS) / 2 - pageClockMS
+  const startedAtMS = await page.evaluate(() => (window as unknown as HarnessWindow).__l01Harness.startExperimentSchedule())
+  // The trace is prepared before time zero. Send native keys at their deadlines without polling the page between inputs.
+  for (const instruction of l01Input.constant_rtt.delivery) {
+    const driverDeadlineMS = startedAtMS + pageToDriverOffsetMS + Number(instruction.logical_at_ms)
     const delayMS = driverDeadlineMS - performance.now()
     if (delayMS > 0) await new Promise<void>((resolve) => setTimeout(resolve, delayMS))
-    const action = actions[interval.id]
-    if (!action) throw new Error(`no native keyboard action for ${interval.id}`)
+    const action = instruction.interval_id && actions[instruction.interval_id]
+    if (!action) throw new Error(`no native keyboard action for ${instruction.interval_id}`)
     await action()
-    await expect.poll(() => page.evaluate(() => (window as unknown as HarnessWindow).__l01Harness.inputCount())).toBe(index + 1)
   }
+  await page.waitForFunction(count => (window as unknown as HarnessWindow).__l01Harness.inputCount() === count,
+    l01Input.constant_rtt.delivery.length)
 }

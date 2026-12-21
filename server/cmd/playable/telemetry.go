@@ -38,7 +38,9 @@ func newTelemetryClock() telemetryarchive.Clock {
 	return telemetryarchive.Clock{Origin: time.Now(), Epoch: uuid.NewString()}
 }
 
-func (a *telemetryRuntime) enable(options TelemetryOptions, authorize app.TelemetryAuthorizer) error {
+func (a *telemetryRuntime) enable(
+	options TelemetryOptions, authorize app.TelemetryAuthorizer, quickBotShortfalls func() uint64,
+) error {
 	if options.Directory == "" {
 		return nil
 	}
@@ -62,7 +64,7 @@ func (a *telemetryRuntime) enable(options TelemetryOptions, authorize app.Teleme
 		},
 		Validation:    telemetryarchive.ValidationConfig{CounterNames: counterNames, HistogramNames: histogramNames},
 		CapabilityTTL: time.Minute, MaxCapabilities: 2048, MaxCapabilityRequest: 2048,
-		ActorMetrics: a.telemetryActorMetrics,
+		ActorMetrics: a.telemetryActorMetrics, QuickBotShortfalls: quickBotShortfalls,
 		ServerTimingStats: func() telemetryarchive.ServerTimingSnapshot {
 			if a.telemetryReporter == nil {
 				return telemetryarchive.ServerTimingSnapshot{}

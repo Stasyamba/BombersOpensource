@@ -541,8 +541,12 @@ func newPlayControl(assignment botcontrol.Assignment) *playControl {
 	case botcontrol.BehaviorAdvancedV1:
 		profile = botbehavior.AdvancedV1
 	}
+	adaptiveMemory := botbehavior.NewAdaptiveMemory(assignment.ProfileID, assignment.MatchID)
+	if assignment.Catalog != nil {
+		adaptiveMemory = botbehavior.NewOrdinaryAdaptiveMemory(assignment.ProfileID, assignment.MatchID)
+	}
 	return &playControl{legacy: assignment.Catalog == nil && assignment.Behavior == botcontrol.BehaviorGreedyV1, legacyMemory: legacybotbehavior.NewMemory(assignment.ProfileID, assignment.MatchID), matchID: assignment.MatchID, preview: assignment.Catalog != nil || botcontrol.PreviewBehavior(assignment.Behavior),
-		adaptiveMemory: botbehavior.NewAdaptiveMemory(assignment.ProfileID, assignment.MatchID),
+		adaptiveMemory: adaptiveMemory,
 		memory:         botbehavior.NewMemory(assignment.ProfileID, assignment.MatchID), profile: profile,
 		profileID: assignment.ProfileID, resetHeld: true}
 }
@@ -597,6 +601,9 @@ func (control *playControl) onSnapshot(snapshot wireSnapshot, decisionAt time.Ti
 			control.compatibilityError = err
 			return nil, false, false
 		}
+	}
+	if control.preview {
+		control.adaptiveMemory = adaptiveFrame.ObservePublicFire(control.adaptiveMemory)
 	}
 	if control.preparedTrace != nil && control.preview {
 		control.preparedTrace(adaptiveFrame)
@@ -736,21 +743,6 @@ func (s *Service) play(ctx context.Context, client *http.Client, self string, co
 		return true
 	}
 	return result.Err == nil
-}
-
-func enqueueLatest(updates chan wireSnapshot, snapshot wireSnapshot) {
-	select {
-	case updates <- snapshot:
-	default:
-		select {
-		case <-updates:
-		default:
-		}
-		select {
-		case updates <- snapshot:
-		default:
-		}
-	}
 }
 
 func observationFromSnapshot(snapshot wireSnapshot, nickname, profileID string) botbehavior.Observation {

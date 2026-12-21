@@ -30,7 +30,7 @@
     {"code": "small-medkit", "max_uses_per_match": 5},
     {"code": "medium-medkit", "max_uses_per_match": 3}
   ],
-  "dynamite": {"damage": 15, "base_range_cells": 5, "fuse_us": 2000000, "fire_duration_us": 1500000},
+  "dynamite": {"damage": 15, "base_range_cells": 7, "fuse_us": 2000000, "fire_duration_us": 1500000},
   "chameleon": {"duration_us": 15000000},
   "medkits": {"small_heal": 5, "medium_heal": 10},
   "scenarios": [

@@ -26,6 +26,7 @@ import (
 	"github.com/Stasyamba/BombersOpensource/server/internal/app/ownership"
 	"github.com/Stasyamba/BombersOpensource/server/internal/app/session"
 	"github.com/Stasyamba/BombersOpensource/server/internal/catalog"
+	"github.com/Stasyamba/BombersOpensource/server/internal/identity"
 	"github.com/Stasyamba/BombersOpensource/server/internal/identity/nickname"
 	domain "github.com/Stasyamba/BombersOpensource/server/internal/profile"
 	"github.com/Stasyamba/BombersOpensource/server/internal/storage/operation"
@@ -281,6 +282,84 @@ func TestIntegrationS01K01D03RollbackAfterPreparedProfileAndSession(t *testing.T
 	}
 	assertLoginRowCounts(t, ctx, database.conn, loginRowCounts{})
 	assertNoRawTokenDurable(t, ctx, database.conn, rawToken)
+}
+
+func TestIntegrationS01CancelledLoginReconcilesCommittedSession(t *testing.T) {
+	_, ctx, db := setup(t, true)
+	clock := newManualClock(time.Now())
+	pool := openPool(t, ctx, db.url)
+	var loseReply context.CancelFunc
+	ops := operation.NewForIntegrationTests(pool, operation.IntegrationFaults{AfterCommit: func(context.Context, int) error {
+		if loseReply == nil {
+			return nil
+		}
+		cancel := loseReply
+		loseReply = nil
+		cancel()
+		return operation.ErrCommitResponseLost
+	}})
+	manager := newManagerWith(t, clock, true, validOwnership(clock), ops, profilestore.NewReader(pool, profilestore.New()), &tokens{})
+	for _, tc := range []struct {
+		name     string
+		external bool
+		known    bool
+	}{
+		{name: "First Nickname"},
+		{name: "Known Nickname", known: true},
+		{name: "First Verified", external: true},
+		{name: "Known Verified", external: true, known: true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			login := func(loginCtx context.Context) (session.LoginResult, error) {
+				if tc.external {
+					return manager.LoginExternal(loginCtx, identity.External{Provider: "test-authority", Subject: tc.name}, tc.name, nil)
+				}
+				return manager.Login(loginCtx, validLoginRequest(t, tc.name))
+			}
+			var known string
+			if tc.known {
+				first, err := login(ctx)
+				if err != nil {
+					t.Fatal(err)
+				}
+				known = first.Profile.ID
+				clock.Advance(session.InactivityTimeout + time.Microsecond)
+				if _, err := manager.Expire(ctx); err != nil {
+					t.Fatal(err)
+				}
+			}
+
+			request, cancel := context.WithCancel(ctx)
+			defer cancel()
+			loseReply = cancel
+			result, err := login(request)
+			if !errors.Is(err, context.Canceled) || result.SessionID != "" || loseReply != nil {
+				t.Fatalf("cancelled login = %+v, %v", result, err)
+			}
+			next, err := login(ctx)
+			if err != nil || known != "" && next.Profile.ID != known {
+				t.Fatalf("repeat login = %+v, %v", next, err)
+			}
+			var sessionCount, activeCount, gifts int
+			if err := db.conn.QueryRow(ctx, "SELECT count(*), count(*) FILTER (WHERE ended_at IS NULL) FROM sessions WHERE profile_id=$1", next.Profile.ID).Scan(&sessionCount, &activeCount); err != nil {
+				t.Fatal(err)
+			}
+			if err := db.conn.QueryRow(ctx, "SELECT count(*) FROM outbox_events WHERE profile_id=$1 AND type='profile.created'", next.Profile.ID).Scan(&gifts); err != nil {
+				t.Fatal(err)
+			}
+			wantSessions := 2
+			if tc.known {
+				wantSessions++
+			}
+			if sessionCount != wantSessions || activeCount != 1 || gifts != 1 {
+				t.Fatalf("durable sessions/active/gifts = %d/%d/%d want %d/1/1", sessionCount, activeCount, gifts, wantSessions)
+			}
+			clock.Advance(session.InactivityTimeout + time.Microsecond)
+			if _, err := manager.Expire(ctx); err != nil {
+				t.Fatal(err)
+			}
+		})
+	}
 }
 
 func TestIntegrationS01K01TokenSourceFailuresLeaveNoState(t *testing.T) {

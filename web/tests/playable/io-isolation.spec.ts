@@ -1,6 +1,7 @@
 import { execFileSync, spawn, type ChildProcessWithoutNullStreams } from 'node:child_process'
 import { expect, test, type BrowserContext } from '@playwright/test'
-import { battle, groupRoom } from './rooms-helpers'
+import { battle, groupRoom, openForfeitConfirmation } from './rooms-helpers'
+import { login } from './ui-helpers'
 
 type Player = { name: string; x: number; y: number; cursor: number; alive: boolean }
 type Frame = { type: string; match_id: string; phase: string; sequence: number; at_us: number; players: Player[]; tiles: { x: number; y: number; kind: string }[] }
@@ -54,10 +55,7 @@ test('profile SQL remains blocked while authoritative movement and world snapsho
     const link = await observe(firstContext)
     const first = await firstContext.newPage(), second = await secondContext.newPage()
     for (const [page, nickname] of [[first, 'IOAlpha'], [second, 'IOBravo']] as const) {
-      await page.goto('/')
-      await page.getByLabel('Имя игрока', { exact: true }).fill(nickname)
-      await page.getByRole('button', { name: 'Войти', exact: true }).click()
-      await expect(page.locator('.profile')).toContainText(nickname)
+      await login(page, nickname)
     }
     await groupRoom([first, second])
     for (const page of [first, second]) await page.getByRole('button', { name: 'Готов', exact: true }).click()
@@ -121,15 +119,12 @@ test('confirmed battle leave reaches the world while profile SQL remains blocked
   let heldRead: Promise<number> | undefined
   let heldReadDone = false, heldReadError: string | undefined
   try {
-    const link = await observe(firstContext)
+    const link = await observe(secondContext)
     const first = await firstContext.newPage(), second = await secondContext.newPage()
     for (const [page, nickname] of [[first, 'LeaveAlpha'], [second, 'LeaveBravo']] as const) {
-      await page.goto('/')
-      await page.getByLabel('Имя игрока', { exact: true }).fill(nickname)
-      await page.getByRole('button', { name: 'Войти', exact: true }).click()
-      await expect(page.locator('.profile')).toContainText(nickname)
+      await login(page, nickname)
     }
-    await groupRoom([first, second])
+    const roomID = await groupRoom([first, second])
     for (const page of [first, second]) await page.getByRole('button', { name: 'Готов', exact: true }).click()
     await battle(first, 2); await battle(second, 2)
     await expect.poll(() => link.frame()?.players.find(player => player.name === 'LeaveAlpha')?.alive).toBe(true)
@@ -159,12 +154,12 @@ test('confirmed battle leave reaches the world while profile SQL remains blocked
     }, { timeout: 1500, intervals: [20, 50, 100] }).toBeGreaterThan(0)
     expect(heldReadDone).toBe(false)
     const before = link.frame()!
-    first.once('dialog', dialog => dialog.accept())
+    const confirmation = await openForfeitConfirmation(first)
     const [request] = await Promise.all([
       first.waitForRequest(value => value.method() === 'POST' && value.url().endsWith('/api/rooms/leave')),
-      first.getByRole('button', { name: 'Выйти', exact: true }).click(),
+      confirmation.getByRole('button', { name: 'Выйти', exact: true }).click(),
     ])
-    expect(request.postDataJSON()).toEqual({ forfeit: true })
+    expect(request.postDataJSON()).toEqual({ forfeit: true, room_id: roomID, match_id: before.match_id })
     await expect.poll(() => {
       const frame = link.frame(), player = frame?.players.find(value => value.name === 'LeaveAlpha')
       return !!frame && frame.match_id === before.match_id && frame.sequence > before.sequence &&

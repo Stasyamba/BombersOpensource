@@ -5,6 +5,7 @@ import (
 
 	"github.com/Stasyamba/BombersOpensource/server/internal/app"
 	"github.com/Stasyamba/BombersOpensource/server/internal/app/match"
+	"github.com/Stasyamba/BombersOpensource/server/internal/app/session"
 	domainprofile "github.com/Stasyamba/BombersOpensource/server/internal/profile"
 	"github.com/Stasyamba/BombersOpensource/server/internal/storage/preparation"
 )
@@ -19,6 +20,15 @@ type pendingReadyParticipant struct {
 	profile domainprofile.Snapshot
 	input   preparation.ReadyInput
 }
+type pendingRoomStart struct {
+	input       preparation.StartInput
+	bindings    []session.ActorBinding
+	epoch       time.Time
+	quick       bool
+	uncertain   bool
+	rollingBack bool
+}
+
 type roomAttempt struct {
 	roomID       string
 	matchID      string
@@ -29,6 +39,7 @@ type roomAttempt struct {
 	readyVersion map[string]int
 	actor        *match.Owner
 	pendingActor *match.Owner
+	pendingStart *pendingRoomStart
 	phase        string
 	revision     uint64
 	autoReadyAt  map[string]time.Time

@@ -43,7 +43,7 @@ func TestStepRejectedResultPreservesInvalidNilAndEmptyShapes(t *testing.T) {
 			Bombs:               game.BombState{Bombs: []bomb.Bomb{}},
 			Pickups:             game.PickupState{Bonuses: []pickup.Bonus{}, Receipts: []pickup.Receipt{}},
 			Fires:               []game.ActiveFire{},
-			PendingDestructions: []blast.CrateDestruction{},
+			PendingDestructions: []blast.TileDestruction{},
 			Round:               round.State{Participants: []round.Participant{}},
 		},
 	} {

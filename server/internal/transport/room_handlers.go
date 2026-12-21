@@ -93,9 +93,35 @@ func (h RoomHandlers) CancelQuick(w http.ResponseWriter, r *http.Request) {
 	jsonOut(w, http.StatusOK, map[string]bool{"ok": true})
 }
 
+func (h RoomHandlers) Invitation(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Cache-Control", "no-store")
+	var request struct {
+		InviteToken string `json:"invite_token"`
+	}
+	if DecodeJSONBody(w, r, 256, &request) != nil || request.InviteToken == "" {
+		fail(w, http.StatusBadRequest, "Некорректная ссылка на комнату.")
+		return
+	}
+	invitations, ok := h.service.(app.RoomInvitations)
+	if !ok {
+		h.roomError(w, app.ErrRoomUnavailable)
+		return
+	}
+	room, err := invitations.PreviewInvitation(request.InviteToken)
+	if err != nil {
+		h.roomError(w, err)
+		return
+	}
+	jsonOut(w, http.StatusOK, map[string]string{
+		"title": room.Title, "short_code": room.ShortCode, "location_code": room.LocationCode,
+	})
+}
+
 func (h RoomHandlers) Join(w http.ResponseWriter, r *http.Request) {
 	var request JoinRoomRequest
-	if DecodeJSONBody(w, r, 1024, &request) != nil || request.RoomID == "" {
+	if DecodeJSONBody(w, r, 1024, &request) != nil ||
+		(request.RoomID == "") == (request.InviteToken == "") ||
+		request.InviteToken != "" && request.Password != "" {
 		fail(w, http.StatusBadRequest, "Некорректный идентификатор комнаты.")
 		return
 	}
@@ -104,7 +130,9 @@ func (h RoomHandlers) Join(w http.ResponseWriter, r *http.Request) {
 		sessionError(w, err)
 		return
 	}
-	if err := h.service.JoinRoom(r.Context(), token, app.JoinRoomCommand{RoomID: request.RoomID, Password: request.Password}); err != nil {
+	if err := h.service.JoinRoom(r.Context(), token, app.JoinRoomCommand{
+		RoomID: request.RoomID, Password: request.Password, InviteToken: request.InviteToken,
+	}); err != nil {
 		h.roomError(w, err)
 		return
 	}

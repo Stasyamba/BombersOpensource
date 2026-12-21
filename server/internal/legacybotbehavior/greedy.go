@@ -481,6 +481,3 @@ func abs(v int) int {
 	}
 	return v
 }
-
-// risk remains a small observation-level check for the behavior contract.
-func risk(c Cell, o Observation) int { return newField(o).danger[c] }

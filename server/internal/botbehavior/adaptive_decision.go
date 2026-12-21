@@ -57,6 +57,16 @@ func (frame AdaptiveFrame) decide(memory AdaptiveMemory, hook adaptiveNavigation
 func (frame AdaptiveFrame) decideV1(memory AdaptiveMemory, hook adaptiveNavigationHook) AdaptiveResult {
 	board := frame.board
 	board.potentialObservation = frame.observation
+	board.centreBand = adaptiveCentreTolerance
+	board.motionFrameGapUS = memory.ordinary.frameGapUS
+	if board.facts.ordinary && !frame.Urgent {
+		// At sparse delivery cadences the two nearest samples can both
+		// miss the normal centre band. Keep the acceptance band within a
+		// quarter-cell of centre; the planned retreat still uses the
+		// actual public position and only the resolved cell can place.
+		sampledHalfStep := float64(memory.ordinary.frameGapUS) * float64(board.self.Speed) / 2_000_000_000
+		board.centreBand = max(adaptiveCentreTolerance, min(.25, sampledHalfStep+.02))
+	}
 	diagnostics := AdaptiveDiagnostics{Reason: "no_verified_action", Safety: "unverified", Action: "wait"}
 	if board.facts.contextCounters {
 		diagnostics.ContextMode = board.facts.utility.ContextCounterMode()
@@ -99,10 +109,14 @@ func (frame AdaptiveFrame) decideV1(memory AdaptiveMemory, hook adaptiveNavigati
 	for _, source := range board.sources {
 		avoidPower = avoidPower || source.own
 	}
+	if board.facts.ordinary && frame.Urgent {
+		memory.BlockedValid = false
+	}
 	routes := board.routes(memory, avoidPower)
 	diagnostics.Visits = routes.visits
 	root := adaptiveIndex(board.start)
 	if frame.Urgent {
+		memory.ordinary.goal = ordinaryGoal{}
 		if board.facts.potential != nil {
 			diagnostics.Potential.Urgent++
 			board.cancelPotential(&memory)
@@ -170,12 +184,18 @@ func (frame AdaptiveFrame) decideV1(memory AdaptiveMemory, hook adaptiveNavigati
 	}
 
 	board.resolveEvolution(len(routes.order))
+	if board.facts.ordinary {
+		if result, ok := board.continueOrdinaryGoal(&memory, routes, &budget); ok {
+			return result
+		}
+	}
+
 	if board.facts.potential != nil && board.facts.potential.legacy() {
 		diagnostics.Potential.Legacy = 1
 	}
 	if board.facts.potential != nil {
 		if chosen, handled := board.decidePotential(&memory, routes, &budget); handled {
-			return chosen
+			return board.finishOrdinary(chosen, routes)
 		}
 	}
 	if hook != nil {
@@ -342,7 +362,7 @@ func (frame AdaptiveFrame) decideV1(memory AdaptiveMemory, hook adaptiveNavigati
 		}
 	}
 	result.Memory, result.Diagnostics = memory, diagnostics
-	return result
+	return board.finishOrdinary(result, routes)
 }
 
 // Called only for the final, path-verified C that strictly beat admitted positive B.
@@ -427,7 +447,7 @@ func (board *adaptiveBoard) proposedRetreat(memory AdaptiveMemory, budget *adapt
 			break
 		}
 		path := routes.path(goal)
-		if board.validatePath(path, &board.start) {
+		if (!board.facts.ordinary || proposed.refugeMargin(routes, goal)) && board.validatePath(path, &board.start) {
 			return path, routes.visits
 		}
 	}
@@ -438,6 +458,7 @@ func (board *adaptiveBoard) proposedRetreat(memory AdaptiveMemory, budget *adapt
 // work on the one reachability map. Only shortlisted goals get full path checks.
 func (board *adaptiveBoard) refugeCandidates(routes adaptiveRoutes) []int {
 	goals := make([]int, 0, len(routes.order))
+	var margin [adaptiveCells]bool
 	for _, goal := range routes.order {
 		if board.potential(goal) > 0 || board.blocked[goal] || board.bomb[goal] {
 			continue
@@ -446,8 +467,14 @@ func (board *adaptiveBoard) refugeCandidates(routes adaptiveRoutes) []int {
 			continue
 		}
 		goals = append(goals, goal)
+		if board.facts.ordinary {
+			margin[goal] = board.refugeMargin(routes, goal)
+		}
 	}
 	sort.SliceStable(goals, func(i, j int) bool {
+		if a, b := margin[goals[i]], margin[goals[j]]; a != b {
+			return a
+		}
 		if routes.depth[goals[i]] != routes.depth[goals[j]] {
 			return routes.depth[goals[i]] < routes.depth[goals[j]]
 		}
@@ -555,7 +582,9 @@ func (board *adaptiveBoard) observeProgress(memory *AdaptiveMemory, urgent bool)
 		memory.Visited[memory.VisitedIndex] = board.start
 		memory.VisitedIndex = (memory.VisitedIndex + 1) % 12
 		memory.VisitedCount = min(12, memory.VisitedCount+1)
-		if !skipRepeat && !memory.RepeatPending && memory.VisitedCount >= 6 {
+		// A crossing of a recently visited junction does not by itself
+		// invalidate an ordinary bot's verified destination.
+		if !board.facts.ordinary && !skipRepeat && !memory.RepeatPending && memory.VisitedCount >= 6 {
 			matches := 0
 			for _, cell := range memory.Visited {
 				if cell == board.start {
@@ -591,7 +620,8 @@ func (board *adaptiveBoard) follow(path []Cell, memory *AdaptiveMemory, escape b
 		if board.audit != nil {
 			board.audit.RepeatCancelled = "escape_or_retreat"
 		}
-	} else if memory.WaypointValid && board.safeCentreStep(memory.Waypoint) && board.centreDistance(memory.Waypoint) > adaptiveCentreTolerance {
+	} else if (!board.facts.ordinary || len(path) == 1 || !board.passedOrdinaryWaypoint(*memory)) &&
+		memory.WaypointValid && board.safeCentreStep(memory.Waypoint) && board.centreDistance(memory.Waypoint) > board.centreTolerance() {
 		waypoint = memory.Waypoint
 		if board.audit != nil {
 			board.audit.CentrePreserved = true
@@ -600,7 +630,11 @@ func (board *adaptiveBoard) follow(path []Cell, memory *AdaptiveMemory, escape b
 
 	dx, dy := float64(waypoint.X)-board.self.X, float64(waypoint.Y)-board.self.Y
 	direction := ""
-	if math.Abs(dx) > adaptiveCentreTolerance || math.Abs(dy) > adaptiveCentreTolerance {
+	tolerance := board.centreTolerance()
+	if escape {
+		tolerance = adaptiveCentreTolerance
+	}
+	if math.Abs(dx) > tolerance || math.Abs(dy) > tolerance {
 		if math.Abs(dx) > math.Abs(dy) {
 			if dx > 0 {
 				direction = "right"
@@ -638,9 +672,14 @@ func (board *adaptiveBoard) monotoneCentreStep(cell Cell) bool {
 	return true
 }
 
+func (board *adaptiveBoard) centreTolerance() float64 {
+	return max(adaptiveCentreTolerance, board.centreBand)
+}
+
 func (board *adaptiveBoard) centred() bool {
-	return math.Abs(board.self.X-float64(board.start.X)) <= adaptiveCentreTolerance &&
-		math.Abs(board.self.Y-float64(board.start.Y)) <= adaptiveCentreTolerance
+	tolerance := board.centreTolerance()
+	return math.Abs(board.self.X-float64(board.start.X)) <= tolerance &&
+		math.Abs(board.self.Y-float64(board.start.Y)) <= tolerance
 }
 
 func (board *adaptiveBoard) fullHealthCombatBonusExtra() float64 {

@@ -1,6 +1,6 @@
 module github.com/Stasyamba/BombersOpensource/server/tools/httpgen
 
-go 1.26.5
+go 1.26.12
 
 tool github.com/oapi-codegen/oapi-codegen/v2/cmd/oapi-codegen
 

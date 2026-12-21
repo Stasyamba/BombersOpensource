@@ -49,7 +49,11 @@ func TestBotAssignedPurchaseUsesOrdinaryHTTPAndOperationIdempotency(t *testing.T
 		t.Fatal(err)
 	}
 	assignmentID := uuid.NewString()
-	directive := runtime.botPostMatchPurchase(botID, assignmentID)
+	profile, err := runtime.readProfile(ctx, botID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	directive := runtime.botPostMatchPurchase(profile, assignmentID)
 	if directive == nil || directive.Kind != "item" || directive.Code != "small-medkit" || directive.ExpectedPriceGold != 10 {
 		t.Fatalf("wrong game-owned purchase directive: %+v", directive)
 	}
@@ -96,9 +100,18 @@ func TestQuickOriginAndFourHumanStartAreDurable(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer runtime.Close()
-	runtime.Coordinator.mu.Lock()
-	runtime.Coordinator.quickAttempts = quicksearch.New(runtime.pool)
-	runtime.Coordinator.mu.Unlock()
+	bots, err := runtime.sessions.ProvisionBots(ctx, 2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	dispatch := captureBotDispatcher{assignments: make(chan botcontrol.Assignment, 8)}
+	runtime.mu.Lock()
+	runtime.botProfiles, runtime.bots = bots, dispatch
+	runtime.quickPolicy.FirstBotDelay = time.Hour
+	for _, bot := range bots {
+		runtime.botHeld[bot.ID] = "other quick room"
+	}
+	runtime.mu.Unlock()
 	var humans []session.LoginResult
 	for i := 0; i < 4; i++ {
 		login, err := runtime.sessions.Login(ctx, session.LoginRequest{Nickname: fmt.Sprintf("Origin Human %d", i)})
@@ -109,10 +122,38 @@ func TestQuickOriginAndFourHumanStartAreDurable(t *testing.T) {
 		if err := runtime.StartQuick(ctx, login.Token, application.QuickCommand{LocationCode: "fields", SearchID: uuid.NewString()}); err != nil {
 			t.Fatal(err)
 		}
+		if i == 0 {
+			room, present := runtime.rooms.Current(login.Profile.ID)
+			if !present {
+				t.Fatal("first human could not open a quick room with an occupied bot pool")
+			}
+			runtime.mu.Lock()
+			quick := runtime.quickRooms[room.ID]
+			openedAt := quick.openedAt
+			quick.openedAt = openedAt.Add(-time.Hour)
+			quick.nextBotAt = runtime.clock.Now()
+			runtime.mu.Unlock()
+			runtime.advanceQuick()
+			if got := runtime.QuickBotShortfalls(); got != 1 {
+				t.Fatalf("shortfall count = %d, want 1", got)
+			}
+			state, err := runtime.LobbyState(ctx, login.Token)
+			if err != nil || state.QuickSearch == nil || state.QuickSearch.Status != "searching" {
+				t.Fatalf("solo search past old deadline = %+v, %v", state.QuickSearch, err)
+			}
+			runtime.mu.Lock()
+			quick.openedAt = openedAt
+			runtime.mu.Unlock()
+		}
 	}
 	room, ok := runtime.rooms.Current(humans[0].Profile.ID)
-	if !ok || room.Kind != "quick" {
-		t.Fatalf("missing quick room: %+v", room)
+	if !ok || room.Kind != "quick" || len(room.Members) != 4 {
+		t.Fatalf("quick room without four humans: %+v", room)
+	}
+	select {
+	case assignment := <-dispatch.assignments:
+		t.Fatalf("assigned bot despite occupied pool: %+v", assignment)
+	default:
 	}
 	var matchID, kind string
 	if err := db.conn.QueryRow(ctx, `SELECT id,room_kind FROM matches WHERE room_id=$1`, room.ID).Scan(&matchID, &kind); err != nil || kind != "quick" {
@@ -529,11 +570,11 @@ func TestPrestartSessionExpiryTerminalizesQuickAndRefunds(t *testing.T) {
 		t.Fatal(err)
 	}
 	clock.Set(time.Now())
-	expired, err := runtime.sessions.Expire(ctx)
+	expired, err := runtime.sessions.ExpireForLobby(ctx)
 	if err != nil || len(expired) != 1 {
 		t.Fatalf("session did not expire: events=%+v err=%v", expired, err)
 	}
-	runtime.expireRoomMember(human.Profile.ID)
+	runtime.expireRoomMember(expired[0])
 	if _, occupied := runtime.rooms.Current(human.Profile.ID); occupied {
 		t.Fatal("expired human retained room")
 	}
@@ -687,6 +728,121 @@ func (d captureBotDispatcher) Assign(_ context.Context, a botcontrol.Assignment)
 	return nil
 }
 func (d captureBotDispatcher) Cancel(context.Context, string) error { return nil }
+
+type lostQuickReserveResponse struct {
+	QuickAttemptStore
+	searchID string
+	cancel   context.CancelFunc
+	fail     atomic.Bool
+	aborts   atomic.Int32
+}
+
+func (s *lostQuickReserveResponse) Reserve(
+	ctx context.Context, profileID, searchID string, generation int64, at time.Time,
+) (bool, error) {
+	created, err := s.QuickAttemptStore.Reserve(ctx, profileID, searchID, generation, at)
+	if err != nil || !created || searchID != s.searchID {
+		return created, err
+	}
+	s.cancel()
+	return false, fmt.Errorf("%w: %w", quicksearch.ErrReserveOutcomeUnknown, context.Canceled)
+}
+
+func (s *lostQuickReserveResponse) AbortUnlinked(
+	ctx context.Context, intent quicksearch.ReserveIntent, reason string, now time.Time,
+) error {
+	if s.aborts.Add(1) == 1 || s.fail.Load() {
+		return errors.New("fixture: quick reserve cleanup temporarily unavailable")
+	}
+	return s.QuickAttemptStore.AbortUnlinked(ctx, intent, reason, now)
+}
+
+func TestQuickReserveResponseLossRetiresOnlyUnlinkedAttempt(t *testing.T) {
+	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
+	defer cancel()
+	db := newGearDatabase(t, ctx)
+	runtime, err := newRuntimeFixture(ctx, db.url, "../../../..")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer runtime.Close()
+	human, err := runtime.sessions.Login(ctx, session.LoginRequest{Nickname: "Uncertain Quick Reserve"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	lost := application.QuickCommand{LocationCode: "fields", SearchID: uuid.NewString()}
+	requestCtx, cancelRequest := context.WithCancel(ctx)
+	defer cancelRequest()
+	store := quicksearch.New(runtime.pool)
+	fault := &lostQuickReserveResponse{QuickAttemptStore: store, searchID: lost.SearchID, cancel: cancelRequest}
+	fault.fail.Store(true)
+	runtime.mu.Lock()
+	runtime.quickAttempts = fault
+	runtime.mu.Unlock()
+	if err := runtime.StartQuick(requestCtx, human.Token, lost); !errors.Is(err, application.ErrRoomUnavailable) {
+		t.Fatalf("lost Reserve reply = %v, want room unavailable", err)
+	}
+	if _, occupied := runtime.rooms.Current(human.Profile.ID); occupied {
+		t.Fatal("abandoned Reserve admitted a room member")
+	}
+	var abandonedStatus string
+	if err := db.conn.QueryRow(ctx, `SELECT status FROM quick_search_attempts
+		WHERE profile_id=$1 AND search_id=$2 AND room_id IS NULL AND match_id IS NULL`,
+		human.Profile.ID, lost.SearchID).Scan(&abandonedStatus); err != nil || abandonedStatus != "active" {
+		t.Fatalf("fault did not leave an unlinked active row: status=%q err=%v", abandonedStatus, err)
+	}
+	if err := runtime.StartQuick(ctx, human.Token, lost); !errors.Is(err, application.ErrQuickStale) {
+		t.Fatalf("unresolved ID reused: %v", err)
+	}
+
+	current := application.QuickCommand{LocationCode: "fields", SearchID: uuid.NewString()}
+	if err := runtime.StartQuick(ctx, human.Token, current); err != nil {
+		t.Fatalf("unrelated ID after uncertain Reserve = %v", err)
+	}
+	for fault.aborts.Load() == 0 && ctx.Err() == nil {
+		time.Sleep(10 * time.Millisecond)
+	}
+	if ctx.Err() != nil {
+		t.Fatal("initial abort was not attempted")
+	}
+	fault.fail.Store(false)
+	for ctx.Err() == nil {
+		if err := db.conn.QueryRow(ctx, `SELECT status FROM quick_search_attempts WHERE profile_id=$1 AND search_id=$2`,
+			human.Profile.ID, lost.SearchID).Scan(&abandonedStatus); err != nil {
+			t.Fatal(err)
+		}
+		if abandonedStatus == "failed" {
+			break
+		}
+		time.Sleep(25 * time.Millisecond)
+	}
+	if abandonedStatus != "failed" || fault.aborts.Load() < 2 {
+		t.Fatalf("abandoned reserve after retry = %q, abort calls = %d", abandonedStatus, fault.aborts.Load())
+	}
+
+	intent := quicksearch.ReserveIntent{ProfileID: human.Profile.ID, SearchID: current.SearchID}
+	var roomID string
+	if err := db.conn.QueryRow(ctx, `SELECT owner_generation,started_at,room_id FROM quick_search_attempts
+		WHERE profile_id=$1 AND search_id=$2`, human.Profile.ID, current.SearchID).
+		Scan(&intent.Generation, &intent.StartedAt, &roomID); err != nil {
+		t.Fatal(err)
+	}
+	if err := store.AbortUnlinked(ctx, intent, "must not overwrite an admitted search", time.Now().UTC()); err != nil {
+		t.Fatal(err)
+	}
+	var active, abandoned int
+	if err := db.conn.QueryRow(ctx, `SELECT count(*) FILTER (WHERE status='active' AND room_id=$2),
+		count(*) FILTER (WHERE status='active' AND room_id IS NULL)
+		FROM quick_search_attempts WHERE profile_id=$1`, human.Profile.ID, roomID).Scan(&active, &abandoned); err != nil {
+		t.Fatal(err)
+	}
+	if active != 1 || abandoned != 0 {
+		t.Fatalf("active linked = %d, active unlinked = %d; want 1 and 0", active, abandoned)
+	}
+	if err := runtime.CancelQuick(ctx, human.Token, current.SearchID); err != nil {
+		t.Fatal(err)
+	}
+}
 
 func TestQuickSearchIDsSurviveReorderedRequestsAndGenerationChange(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)

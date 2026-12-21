@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/Stasyamba/BombersOpensource/server/internal/app"
@@ -35,8 +36,19 @@ type CoordinatorProfileReader interface {
 	Version(context.Context, string) (int64, error)
 }
 
+type preparationStore interface {
+	Create(context.Context, preparation.CreateInput) error
+	Ready(context.Context, preparation.ReadyInput) (preparation.ReadyReceipt, error)
+	ResolveReady(context.Context, preparation.ReadyInput) (preparation.ReadyReceipt, error)
+	Leave(context.Context, preparation.LeaveInput) (preparation.LeaveReceipt, error)
+	Start(context.Context, preparation.StartInput) (preparation.StartReceipt, error)
+	ResolveStart(context.Context, preparation.StartInput) (preparation.StartReceipt, error)
+}
+
 type QuickAttemptStore interface {
+	Used(context.Context, string, string) (bool, error)
 	Reserve(context.Context, string, string, int64, time.Time) (bool, error)
+	AbortUnlinked(context.Context, quicksearch.ReserveIntent, string, time.Time) error
 	Link(context.Context, string, string, string, string, time.Time) error
 	Cancel(context.Context, string, string, int64, time.Time) error
 	Finish(context.Context, string, string, string, string, time.Time) error
@@ -75,29 +87,32 @@ type CoordinatorDependencies struct {
 // Coordinator is the sole owner of room composition, preparation attempts,
 // actors and their lifecycle work. It has no transport, HTTP or pool handle.
 type Coordinator struct {
-	requeue         RequeueStore
-	sessions        *session.Manager
-	owner           *ownership.Manager
-	preparation     *preparation.Store
-	results         *resultstore.Store
-	resultReader    *resultstore.Reader
-	loot            *lootstore.Store
-	profileReader   CoordinatorProfileReader
-	release         catalog.Release
-	clock           session.Clock
-	rooms           *lobbyroom.Registry
-	botCatalog      *botbehavior.OrdinaryCatalog
-	quickPolicy     matchmaking.Config
-	botProfiles     []domainprofile.Snapshot
-	bots            botcontrol.Dispatcher
-	quickAttempts   QuickAttemptStore
-	assignmentStore *botassignments.Store
-	quickByProfile  map[string]*quickSearch
-	quickRooms      map[string]*quickRoom
-	quickUsed       map[string]map[string]struct{}
-	botHeld         map[string]string
-	botQuarantine   map[string]string
-	botAssignments  map[string]*botAssignment
+	requeue               RequeueStore
+	sessions              *session.Manager
+	owner                 *ownership.Manager
+	preparation           preparationStore
+	results               *resultstore.Store
+	resultReader          *resultstore.Reader
+	loot                  *lootstore.Store
+	profileReader         CoordinatorProfileReader
+	release               catalog.Release
+	clock                 session.Clock
+	rooms                 *lobbyroom.Registry
+	botCatalog            *botbehavior.OrdinaryCatalog
+	quickPolicy           matchmaking.Config
+	botProfiles           []domainprofile.Snapshot
+	bots                  botcontrol.Dispatcher
+	quickAttempts         QuickAttemptStore
+	assignmentStore       *botassignments.Store
+	quickByProfile        map[string]*quickSearch
+	quickRooms            map[string]*quickRoom
+	quickBotShortfalls    atomic.Uint64
+	quickReserveAborts    []quickReserveAbort
+	quickReserveAbortLive bool
+	quickReserveRetryAt   time.Time
+	botHeld               map[string]string
+	botQuarantine         map[string]string
+	botAssignments        map[string]*botAssignment
 
 	telemetryProcessMetrics *telemetryarchive.ActorMetrics
 	telemetryClock          telemetryarchive.Clock
@@ -108,14 +123,14 @@ type Coordinator struct {
 	attempts      map[string]*roomAttempt
 	actorRooms    map[*match.Owner]string
 	activeActors  activeActorIndex
-	pendingExpiry map[string]struct{}
+	pendingExpiry map[string]session.Expiration
 	workers       sync.WaitGroup
 	stopping      bool
 	done          chan struct{}
 }
 
 func NewCoordinator(deps CoordinatorDependencies) (*Coordinator, error) {
-	if deps.Sessions == nil || deps.Owner == nil || deps.Preparation == nil || deps.Results == nil || deps.ResultReader == nil || deps.Loot == nil || deps.ProfileReader == nil || deps.Clock == nil || deps.Rooms == nil || deps.RememberParticipation == nil || deps.ExtendParticipation == nil {
+	if deps.Sessions == nil || deps.Owner == nil || deps.Preparation == nil || deps.Results == nil || deps.ResultReader == nil || deps.Loot == nil || deps.ProfileReader == nil || deps.Clock == nil || deps.Rooms == nil || deps.QuickAttempts == nil || deps.RememberParticipation == nil || deps.ExtendParticipation == nil {
 		return nil, errors.New("playable room coordinator: invalid dependencies")
 	}
 	if deps.QuickPolicy.FirstBotDelay <= 0 || deps.QuickPolicy.NextBotInterval <= 0 || deps.QuickPolicy.FallbackWait <= 0 {
@@ -127,13 +142,19 @@ func NewCoordinator(deps CoordinatorDependencies) (*Coordinator, error) {
 		results: deps.Results, resultReader: deps.ResultReader, loot: deps.Loot, profileReader: deps.ProfileReader,
 		release: deps.Release, clock: deps.Clock, rooms: deps.Rooms,
 		botCatalog: deps.BotCatalog, quickPolicy: deps.QuickPolicy, botProfiles: deps.BotProfiles, bots: deps.Bots, quickAttempts: deps.QuickAttempts, assignmentStore: deps.BotAssignments,
-		quickByProfile: map[string]*quickSearch{}, quickRooms: map[string]*quickRoom{}, quickUsed: map[string]map[string]struct{}{}, botHeld: map[string]string{}, botQuarantine: map[string]string{}, botAssignments: map[string]*botAssignment{},
+		quickByProfile: map[string]*quickSearch{}, quickRooms: map[string]*quickRoom{}, botHeld: map[string]string{}, botQuarantine: map[string]string{}, botAssignments: map[string]*botAssignment{},
 		telemetryProcessMetrics: deps.ActorMetrics,
 		rememberParticipation:   deps.RememberParticipation,
 		extendParticipation:     deps.ExtendParticipation, attempts: map[string]*roomAttempt{},
 		actorRooms: map[*match.Owner]string{}, activeActors: newActiveActorIndex(),
-		pendingExpiry: map[string]struct{}{}, done: make(chan struct{}),
+		pendingExpiry: map[string]session.Expiration{}, done: make(chan struct{}),
 	}, nil
+}
+
+// QuickBotShortfalls counts rooms in which a due bot assignment found no
+// eligible free profile. Actual time-to-start remains in quick_search_attempts.
+func (c *Coordinator) QuickBotShortfalls() uint64 {
+	return c.quickBotShortfalls.Load()
 }
 
 func (c *Coordinator) readProfile(ctx context.Context, profileID string) (domainprofile.Snapshot, error) {

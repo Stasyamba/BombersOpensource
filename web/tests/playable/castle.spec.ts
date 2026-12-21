@@ -1,14 +1,42 @@
-import { randomUUID } from 'node:crypto'
-import { expect, test, type Page } from '@playwright/test'
+import { createHash, randomUUID } from 'node:crypto'
+import { readFileSync } from 'node:fs'
+import { expect, test, type Locator, type Page } from '@playwright/test'
+import { login } from './ui-helpers'
 import { economySQL, fundTestProfile, sqlLiteral } from './economy-fixtures'
-import { battle, closePanels, createRoom, joinRoom, openGear, roomAPI, roomState } from './rooms-helpers'
+import { battle, createRoom, joinRoom, roomAPI, roomState, confirmForfeit } from './rooms-helpers'
 import type { Snapshot } from '../../src/network/playableTransport'
 
-async function login(page: Page, nickname: string) {
-  await page.goto('/')
-  await page.getByLabel('Имя игрока', { exact: true }).fill(nickname)
-  await page.getByRole('button', { name: 'Войти', exact: true }).click()
-  await expect(page.locator('.profile')).toContainText(nickname)
+const manifest = JSON.parse(readFileSync(new URL('../../public/generated/art/hd-v1/manifest.json', import.meta.url), 'utf8')) as { assets: { id: string; sha256: string }[] }
+
+const castle = (page: Page) => page.locator('[data-location-code="castle"]')
+const quickPlay = (page: Page) => page.getByRole('button', { name: 'Быстрая игра · 3 энергии', exact: true })
+const selectedLocation = (page: Page) => page.locator('.quick-location-card[aria-pressed="true"]')
+
+async function selectCastle(page: Page) {
+  await expect(castle(page)).not.toHaveAttribute('aria-disabled', 'true')
+  await castle(page).click()
+  await expect(selectedLocation(page)).toHaveAttribute('data-location-code', 'castle')
+}
+
+async function beginFirstQuick(page: Page) {
+  await quickPlay(page).click()
+  await page.getByRole('button', { name: 'Понятно, играть', exact: true }).click()
+}
+
+async function expectCastleTexture(page: Page, target: Locator, assetID: string, legacyPath: string) {
+  const asset = manifest.assets.find(value => value.id === assetID)
+  if (!asset) throw new Error(`Missing artwork ${assetID}`)
+  const hd = await page.locator('.arena').getAttribute('data-art-mode') === 'hd'
+  const expected = hd ? asset.sha256 : createHash('sha256')
+    .update(readFileSync(new URL(`../../public${legacyPath}`, import.meta.url))).digest('hex')
+  await expect(target).toBeVisible()
+  await expect.poll(() => target.evaluate(async element => {
+    const source = /^url\("(.*)"\)$/.exec(getComputedStyle(element).backgroundImage)?.[1]
+    if (!source) return null
+    const data = await (await fetch(source)).arrayBuffer()
+    const digest = await crypto.subtle.digest('SHA-256', data)
+    return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('')
+  })).toBe(expected)
 }
 
 async function unlockCastle(page: Page, nickname: string) {
@@ -17,7 +45,8 @@ async function unlockCastle(page: Page, nickname: string) {
   expect(Number.isSafeInteger(level.required_xp)).toBe(true)
   expect(economySQL<number>(`WITH changed AS (UPDATE profiles SET level=4,experience=${level.required_xp},version=version+1 WHERE nickname_display=${sqlLiteral(nickname)} RETURNING id) SELECT to_json(count(*)) FROM changed`, true)).toBe(1)
   await page.reload()
-  await expect(page.getByRole('button', { name: 'Подземелья замка — список комнат', exact: true })).toBeEnabled()
+  await expect(castle(page)).toContainText('Подземелья замка')
+  await expect(castle(page)).not.toHaveAttribute('aria-disabled', 'true')
 }
 
 async function unlockCastleBotPool(page: Page) {
@@ -29,8 +58,14 @@ async function unlockCastleBotPool(page: Page) {
 
 test('castle: level four gate is visible and enforced for direct requests', async ({ page }, info) => {
   await login(page, 'CastleLocked')
-  const gate = page.getByRole('button', { name: 'Подземелья замка — с 4-го уровня', exact: true })
-  await expect(gate).toBeDisabled()
+  const gate = castle(page)
+  await page.getByRole('button', { name: 'Следующая локация', exact: true }).click()
+  await expect(gate).toHaveAttribute('data-browsed', 'true')
+  await expect(gate).toHaveAccessibleName(/с 4-го уровня/)
+  await expect(gate).toHaveAttribute('aria-disabled', 'true')
+  await gate.focus()
+  await page.keyboard.press('Enter')
+  await expect(selectedLocation(page)).toHaveAttribute('data-location-code', 'fields')
   const before = await roomState(page)
   expect((await roomAPI(page, '/api/rooms/create', { location_code: 'castle', capacity: 4 })).status).toBe(403)
   expect((await roomAPI(page, '/api/rooms/quick', { location_code: 'castle', search_id: randomUUID() })).status).toBe(403)
@@ -61,29 +96,23 @@ for (const number of [1, 2]) {
       fundTestProfile(firstName, { crystals: 1 })
       expect((await roomAPI(first, '/api/purchase', { operation_id: randomUUID(), kind: 'color', code: 'joe', color_code: 'azure', expected_price_crystal: 1 })).status).toBe(200)
       expect((await roomAPI(second, '/api/character', { operation_id: randomUUID(), character_code: 'r2-d3' })).status).toBe(200)
-      await first.getByRole('button', { name: 'Подземелья замка — список комнат', exact: true }).click()
-      await expect(first.getByLabel('Локация', { exact: true })).toHaveValue('castle')
+      await selectCastle(first)
+      await selectCastle(second)
       const id = await createRoom(first, `Замок ${number}`)
-      await openGear(first)
-      await expect(first.locator('.arena-options button')).toHaveCount(2)
-      const choice = first.locator('.arena-options button').filter({ hasText: `Подземелья замка ${number}` })
-      await choice.click()
-      await expect(choice).toHaveAttribute('aria-pressed', 'true')
-      const rejected = await roomAPI(first, '/api/arena', { arena_code: 'fields-1' })
-      expect(rejected.status).toBeGreaterThanOrEqual(400)
+      expect((await roomState(first)).room?.location_code).toBe('castle')
+      expect((await roomAPI(first, '/api/arena', { arena_code: `castle-${number}` })).status).toBe(200)
+      expect((await roomAPI(first, '/api/arena', { arena_code: 'fields-1' })).status).toBeGreaterThanOrEqual(400)
       expect((await roomState(first)).arena_code).toBe(`castle-${number}`)
-      await closePanels(first)
-      await second.getByRole('button', { name: 'Подземелья замка — список комнат', exact: true }).click()
       await joinRoom(second, id)
       await first.getByRole('button', { name: 'Готов', exact: true }).click()
       await second.getByRole('button', { name: 'Готов', exact: true }).click()
       await battle(first, 2)
       await expect.poll(() => latest?.arena_code).toBe(`castle-${number}`)
       await expect(first.locator('.arena')).toHaveClass(/arena-castle/)
-      await expect(first.locator('.arena')).toHaveCSS('background-image', /\/castle\/background.jpg/)
-      await expect(first.locator('.tile-crate').first()).toHaveCSS('background-image', /\/castle\/box1.png/)
-      await expect(first.locator('.tile-hard_wall').first()).toHaveCSS('background-image', /\/castle\/wall1.png/)
-      await expect(first.locator('.hero', { hasText: firstName }).locator('.hero-body')).toHaveAttribute('data-color-code', 'azure')
+      await expectCastleTexture(first, first.locator('.arena'), 'world.castle.ground', '/castle/background.jpg')
+      await expectCastleTexture(first, first.locator('.tile-crate').first(), 'world.castle.crate', '/castle/box1.png')
+      await expectCastleTexture(first, first.locator('.tile-hard_wall').first(), 'world.castle.wall', '/castle/wall1.png')
+      await expect(first.locator('.hero', { hasText: firstName }).locator('[data-color-code]')).toHaveAttribute('data-color-code', 'azure')
       await expect(first.locator('.hero[data-character="r2-d3"]')).toBeVisible()
       await first.screenshot({ path: info.outputPath(`castle-${number}-battle-retina.png`), fullPage: true })
       const matchID = latest!.match_id
@@ -101,13 +130,16 @@ for (const number of [1, 2]) {
       await first.setViewportSize({ width: 390, height: 844 })
       expect(await first.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
       await first.screenshot({ path: info.outputPath(`castle-${number}-phone.png`), fullPage: true })
-      first.once('dialog', dialog => void dialog.accept())
-      await first.locator('.game-leave').click()
-      await expect(second.getByRole('region', { name: 'Итоги матча' })).toBeVisible({ timeout: 10000 })
-      await expect(second.locator('.results-heading .kicker')).toContainText(`Подземелья замка ${number}`)
+      await confirmForfeit(first)
+      const result = second.getByRole('region', { name: 'Итоги матча', exact: true })
+      await expect(result).toBeVisible({ timeout: 15_000 })
       expect((await roomState(second)).last_result?.match_id).toBe(matchID)
+      const durable = await roomAPI(second, `/api/results/${matchID}`)
+      expect(durable.status).toBe(200)
+      expect(durable.body).toMatchObject({ match_id: matchID, arena_code: `castle-${number}`, place_from: 1 })
       await second.reload()
-      await expect(second.locator('.results-heading .kicker')).toContainText(`Подземелья замка ${number}`)
+      await expect(result).toBeVisible()
+      expect(await roomAPI(second, `/api/results/${matchID}`)).toEqual(durable)
       expect(errors).toEqual([])
     } finally { await context.close() }
   })
@@ -131,10 +163,9 @@ test('castle: eligible persistent bots connect through the external service and 
   }))
   await login(page, nickname); await unlockCastle(page, nickname)
   await unlockCastleBotPool(page)
-  await page.getByRole('button', { name: 'Подземелья замка — список комнат', exact: true }).click()
-  await expect(page.getByLabel('Локация', { exact: true })).toHaveValue('castle')
+  await selectCastle(page)
   const quickRequest = page.waitForRequest(request => request.url().endsWith('/api/rooms/quick') && request.method() === 'POST')
-  await page.getByRole('button', { name: 'Быстрая игра', exact: true }).click()
+  await beginFirstQuick(page)
   expect((await quickRequest).postDataJSON()).toMatchObject({ location_code: 'castle' })
   await expect.poll(async () => (await roomState(page)).room?.location_code).toBe('castle')
   await expect(page.locator('.game')).toHaveAttribute('data-phase', 'playing', { timeout: 30000 })
@@ -149,21 +180,20 @@ test('castle: eligible persistent bots connect through the external service and 
     bomb_owners: [...bombOwners].length,
   }) })
   await page.screenshot({ path: info.outputPath('castle-external-bots.png'), fullPage: true })
-  if (latest!.players.find(player => player.name === nickname)?.alive) page.once('dialog', dialog => void dialog.accept())
-  await page.locator('.game-leave').click()
+  if (latest!.players.find(player => player.name === nickname)?.alive) await confirmForfeit(page)
+  else await page.getByRole('button', { name: 'В меню', exact: true }).click()
 })
 
 test('castle: selected quick location survives cancel, reload and uncertain retry', async ({ page }) => {
   await login(page, 'CastleQuickRetry'); await unlockCastle(page, 'CastleQuickRetry')
   await unlockCastleBotPool(page)
-  await page.getByRole('button', { name: 'Подземелья замка — список комнат', exact: true }).click()
-  await expect(page.getByLabel('Локация', { exact: true })).toHaveValue('castle')
+  await selectCastle(page)
   let first: { search_id: string; location_code: string } | undefined
   await page.route('**/api/rooms/quick', route => {
     first = route.request().postDataJSON() as typeof first
     return route.abort('connectionreset')
   }, { times: 1 })
-  await page.getByRole('button', { name: 'Быстрая игра', exact: true }).click()
+  await beginFirstQuick(page)
   const dialog = page.getByRole('dialog', { name: 'Поиск игры', exact: true })
   await expect(dialog.getByRole('button', { name: 'Проверить поиск' })).toBeVisible()
   expect(first?.location_code).toBe('castle')
@@ -175,27 +205,26 @@ test('castle: selected quick location survives cancel, reload and uncertain retr
   await expect.poll(async () => (await roomState(page)).room?.location_code).toBe('castle')
   await dialog.getByRole('button', { name: 'Отменить поиск' }).click()
   await expect(dialog).toHaveCount(0)
-  await page.getByRole('button', { name: 'Комнаты', exact: true }).click()
-  await expect(page.getByLabel('Локация', { exact: true })).toHaveValue('castle')
-  await page.getByLabel('Локация', { exact: true }).selectOption('fields')
+  await expect(selectedLocation(page)).toHaveAttribute('data-location-code', 'castle')
+  await page.locator('[data-location-code=fields]').click()
+  await expect(selectedLocation(page)).toHaveAttribute('data-location-code', 'fields')
   const fieldsRequest = page.waitForRequest(request => request.url().endsWith('/api/rooms/quick') && request.method() === 'POST')
-  await page.getByRole('button', { name: 'Быстрая игра', exact: true }).click()
+  await quickPlay(page).click()
   expect((await fieldsRequest).postDataJSON()).toMatchObject({ location_code: 'fields' })
   await dialog.getByRole('button', { name: 'Отменить поиск' }).click()
   await expect(dialog).toHaveCount(0)
-  await page.getByLabel('Локация', { exact: true }).selectOption('castle')
+  await selectCastle(page)
   await page.reload()
-  await page.getByRole('button', { name: 'Комнаты', exact: true }).click()
-  await expect(page.getByLabel('Локация', { exact: true })).toHaveValue('castle')
+  await expect(selectedLocation(page)).toHaveAttribute('data-location-code', 'castle')
   const next = page.waitForRequest(request => request.url().endsWith('/api/rooms/quick') && request.method() === 'POST')
-  await page.getByRole('button', { name: 'Быстрая игра', exact: true }).click()
+  await quickPlay(page).click()
   const nextBody = (await next).postDataJSON() as { search_id: string; location_code: string }
   expect(nextBody.location_code).toBe('castle')
   expect(nextBody.search_id).not.toBe(first?.search_id)
   await dialog.getByRole('button', { name: 'Отменить поиск' }).click()
 })
 
-test('castle: replay of an old Fields result uses the newly selected Castle even without location storage', async ({ browser, baseURL }) => {
+test('castle: a new search after a Fields result uses Castle even without location storage', async ({ browser, baseURL }) => {
   const context = await browser.newContext({ baseURL })
   try {
     const pages = await Promise.all(Array.from({ length: 4 }, () => context.newPage()))
@@ -205,32 +234,34 @@ test('castle: replay of an old Fields result uses the newly selected Castle even
       await unlockCastle(pages[index], `CastleReplay${index}`)
     }
     const fieldsRequest = first.waitForRequest(request => request.url().endsWith('/api/rooms/quick') && request.method() === 'POST')
-    await first.getByRole('button', { name: 'Быстрая игра', exact: true }).click()
-    expect((await fieldsRequest).postDataJSON()).toMatchObject({ location_code: 'fields' })
-    for (const page of others) await page.getByRole('button', { name: 'Быстрая игра', exact: true }).click()
+    await Promise.all(pages.map(beginFirstQuick))
+    const fieldsBody = (await fieldsRequest).postDataJSON()
+    expect(fieldsBody).toMatchObject({ location_code: 'fields' })
     await expect(first.locator('.game')).toHaveAttribute('data-phase', 'playing', { timeout: 20_000 })
     await expect(first.locator('.hero')).toHaveCount(4)
-    for (const page of others) {
-      page.once('dialog', dialog => void dialog.accept())
-      await page.locator('.game-leave').click()
-    }
-    await expect(first.getByRole('region', { name: 'Итоги матча' })).toBeVisible({ timeout: 10_000 })
-    await first.getByRole('button', { name: 'Закрыть итоги' }).click()
-    await first.getByRole('button', { name: 'Комнаты', exact: true }).click()
+    for (const page of others) await confirmForfeit(page)
+    const result = first.getByRole('region', { name: 'Итоги матча', exact: true })
+    await expect(result).toBeVisible({ timeout: 15_000 })
+    const old = (await roomState(first)).last_result
+    expect(old?.match_id).toBeTruthy()
+    await first.getByRole('button', { name: 'В меню', exact: true }).click()
+    await expect(result).toHaveCount(0)
     await first.evaluate(() => {
       const get = Storage.prototype.getItem, set = Storage.prototype.setItem
       Storage.prototype.getItem = function (name) { if (name.startsWith('bombers-selected-location:')) throw new Error('storage unavailable'); return get.call(this, name) }
       Storage.prototype.setItem = function (name, value) { if (name.startsWith('bombers-selected-location:')) throw new Error('storage unavailable'); return set.call(this, name, value) }
     })
-    await first.getByLabel('Локация', { exact: true }).selectOption('castle')
-    await expect(first.getByLabel('Локация', { exact: true })).toHaveValue('castle')
+    await selectCastle(first)
     await unlockCastleBotPool(first)
-    await first.getByRole('button', { name: 'Все итоги матча' }).click()
-    await expect(first.getByRole('region', { name: 'Итоги матча' })).toBeVisible()
-    const replayRequest = first.waitForRequest(request => request.url().endsWith('/api/rooms/quick') && request.method() === 'POST')
-    await first.getByRole('button', { name: 'Быстрая игра · 3 энергии' }).click()
-    expect((await replayRequest).postDataJSON()).toMatchObject({ location_code: 'castle' })
+    const [request] = await Promise.all([
+      first.waitForRequest(request => request.url().endsWith('/api/rooms/quick') && request.method() === 'POST'),
+      quickPlay(first).click(),
+    ])
+    expect(request.postDataJSON()).toMatchObject({ location_code: 'castle' })
+    expect(request.postDataJSON().search_id).not.toBe(fieldsBody.search_id)
     await expect.poll(async () => (await roomState(first)).room?.location_code).toBe('castle')
+    await expect(result).toHaveCount(0)
+    expect((await roomAPI(first, `/api/results/${old!.match_id}`)).status).toBe(200)
     await first.getByRole('dialog', { name: 'Поиск игры' }).getByRole('button', { name: 'Отменить поиск' }).click()
   } finally { await context.close() }
 })

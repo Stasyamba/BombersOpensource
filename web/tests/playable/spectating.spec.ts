@@ -27,7 +27,7 @@ test('death releases battle input while other players finish and only the confir
   await expect.poll(() => fixture.commands.some(command => command.type === 'move')).toBe(true)
   fixture.states({ alive: false })
   await expect(page.getByRole('heading', {name: 'Вы выбыли'})).toBeVisible()
-  await expect(page.getByText('Наблюдение · в игре 2 из 3', {exact:true})).toBeVisible()
+  await expect(page.getByRole('status', {name:'Наблюдение'}).getByText('В игре 2/3', {exact:true})).toBeVisible()
   await expect(page.getByRole('button',{name:/ArtQA.*Здоровье 0\/15.*Выбыли/})).toBeVisible()
   await expect(page.getByRole('heading',{name:'Поражение',exact:true})).toHaveCount(0)
   await expect(requeue(page)).toBeEnabled()

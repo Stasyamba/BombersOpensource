@@ -8,7 +8,7 @@
     "pre_fuse_observe_at_us": 1,
     "fuse_us": 2000000,
     "damage": 15,
-    "base_range_cells": 5,
+    "base_range_cells": 7,
     "fire_duration_us": 1500000,
     "fire_expires_at_us": 3500000,
     "source_cell": {"col": 0, "row": 0},
@@ -20,8 +20,10 @@
       {"col": 3, "row": 0},
       {"col": 4, "row": 0},
       {"col": 0, "row": 1},
+      {"col": 3, "row": 1},
       {"col": 0, "row": 2},
       {"col": 0, "row": 3},
+      {"col": 1, "row": 3},
       {"col": 0, "row": 4}
     ]
   },
